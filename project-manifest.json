@@ -1,0 +1,28 @@
+{
+  "name": "MST Eğitim Üretim Stüdyosu",
+  "version": "0.1.0",
+  "status": "ui-prototype",
+  "production_mode": "automatic",
+  "infrastructure": "hybrid",
+  "first_test": {
+    "course": "Yüksekten ve Derinden Kurtarmada Ana Emniyet Noktaları",
+    "micro_lesson": "1.2.1",
+    "title": "Ankraj Nedir?",
+    "aspect_ratio": "16:9",
+    "resolution_target": "1080p",
+    "voice": "Turkish TTS"
+  },
+  "implemented": [
+    "mobile-ui",
+    "scene-json-export"
+  ],
+  "planned": [
+    "supabase-auth-and-storage",
+    "background-job-worker",
+    "piper-tts",
+    "whisper-subtitles",
+    "ffmpeg-mp4-render",
+    "pdf-export",
+    "quality-checks"
+  ]
+}
