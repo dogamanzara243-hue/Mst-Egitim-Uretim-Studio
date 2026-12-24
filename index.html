@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14243a">
+<title>MST Eğitim Üretim Stüdyosu</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="eyebrow">BAĞIMSIZ EĞİTİM İÇERİK ÜRETİM MERKEZİ · PROTOTİP 0.1</div><h1>MST Eğitim Üretim Stüdyosu</h1><p>Onaylı eğitim içeriğinden otomatik video, ses, altyazı ve doküman üretim iş akışı.</p></div></header>
+<main class="wrap">
+<div class="notice"><strong>Prototip aşaması:</strong> Bu sürüm mobil arayüz, sahne planlama ve JSON dışa aktarma işlevlerini içerir. Gerçek MP3, görsel veya MP4 üretimi henüz bağlanmamıştır. Bu durum arayüzde açıkça gösterilir.</div>
+<div class="layout">
+<section class="panel">
+<div class="panel-head"><h2>Mikro ders bilgileri</h2><span class="tag">Otomatik üretim</span></div>
+<label for="course">Eğitim</label><input id="course" value="Yüksekten ve Derinden Kurtarmada Ana Emniyet Noktaları">
+<div class="two">
+<div><label for="code">Mikro ders kodu</label><input id="code" value="1.2.1"></div>
+<div><label for="duration">Hedef süre</label><select id="duration"><option>4 dakika</option><option>2 dakika</option><option>3 dakika</option><option>5 dakika</option></select></div>
+</div>
+<label for="title">Video başlığı</label><input id="title" value="Ankraj Nedir?">
+<label for="script">Anlatım metni</label>
+<textarea id="script">Ankraj, bir emniyet veya kurtarma sisteminin bağlantı kurduğu doğal ya da yapısal dayanağı ifade eden teknik bir kavramdır.
+
+Ankrajı yalnızca bir bağlantı noktası olarak görmek doğru değildir. Güvenilirlik; dayanağın yapısal özelliklerine, bağlantı koşullarına, kullanılan ekipmanlara, sistem tasarımına ve çevresel şartlara bağlı olarak değerlendirilir.
+
+Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir ankraj olduğu anlamına gelmez. Teknik uygunluk, ilgili faaliyet alanının standartları ve yetkin kişilerin değerlendirmesi çerçevesinde doğrulanmalıdır.</textarea>
+<div class="two">
+<div><label for="ratio">Video oranı</label><select id="ratio"><option value="16:9">Yatay 16:9</option><option value="9:16">Dikey 9:16</option><option value="1:1">Kare 1:1</option></select></div>
+<div><label for="resolution">Çözünürlük hedefi</label><select id="resolution"><option>1080p</option><option>720p</option></select></div>
+</div>
+<label for="voice">Seslendirme</label><select id="voice"><option>Türkçe yapay zekâ sesi</option><option>Kendi sesim (sonradan dosya yükleme)</option></select>
+<div class="actions"><button id="prepare" class="primary">Senaryo paketini hazırla</button><button id="download" class="secondary" disabled>JSON indir</button></div>
+</section>
+<aside class="panel">
+<h2>Üretim aşamaları</h2><div id="steps" class="steps">
+<div class="step"><span>1</span><div><b>Metin ve senaryo</b><small>Metnin sahnelere ayrılması</small></div><em>Bekliyor</em></div>
+<div class="step"><span>2</span><div><b>Görseller</b><small>Sahne görselleri ve şemalar</small></div><em>Bekliyor</em></div>
+<div class="step"><span>3</span><div><b>Seslendirme</b><small>Türkçe TTS / ses dosyası</small></div><em>Bekliyor</em></div>
+<div class="step"><span>4</span><div><b>Altyazı</b><small>Zamanlanmış SRT</small></div><em>Bekliyor</em></div>
+<div class="step"><span>5</span><div><b>MP4 montaj</b><small>FFmpeg render</small></div><em>Bekliyor</em></div>
+<div class="step"><span>6</span><div><b>Kalite kontrol</b><small>Ses, görüntü ve dosya kontrolü</small></div><em>Bekliyor</em></div>
+</div>
+<div class="progress"><span id="progress"></span></div><p id="message" class="muted" role="status">Henüz senaryo paketi hazırlanmadı.</p>
+<h2 class="preview-title">Sahne önizlemesi</h2><div id="preview" class="preview"><div><small>İLK SAHNE</small><strong>Ankraj Nedir?</strong><small>Teknik eğitim · 1.2.1</small></div></div>
+<p class="muted tiny">Bu alan gerçek video oynatıcısı değil, senaryo önizlemesidir.</p>
+</aside>
+</div>
+<footer>API anahtarları tarayıcıda tutulmaz. Gerçek üretim servisleri sunucu tarafında çalıştırılmalıdır. Bu prototipe gizli veya operasyonel veri yüklemeyin.</footer>
+</main><script src="app.js"></script>
+</body></html>
