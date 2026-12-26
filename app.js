@@ -2,12 +2,13 @@
 const el = id => document.getElementById(id);
 let currentPackage = null;
 
+const APP_VERSION = "0.1.3";
 const SPEECH_RATE_WPM = 135;
 const PAUSE_SECONDS_PER_PARAGRAPH = 1.5;
 const DURATION_TOLERANCE_RATIO = 0.10;
 
 function escapeHtml(value) {
-  return value.replace(/[&<>"']/g, c => ({
+  return String(value).replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 }
@@ -30,25 +31,60 @@ function formatDuration(totalSeconds) {
   return `${minutes} dakika ${seconds} saniye`;
 }
 
+function formatSrtTime(totalSeconds) {
+  const milliseconds = Math.max(0, Math.round(totalSeconds * 1000));
+  const hours = Math.floor(milliseconds / 3600000);
+  const minutes = Math.floor((milliseconds % 3600000) / 60000);
+  const seconds = Math.floor((milliseconds % 60000) / 1000);
+  const millis = milliseconds % 1000;
+  return [hours, minutes, seconds].map(v => String(v).padStart(2, "0")).join(":") + "," + String(millis).padStart(3, "0");
+}
+
+function wrapSubtitle(text, maxLength = 42) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = "";
+  words.forEach(word => {
+    if (line && (line + " " + word).length > maxLength) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? line + " " + word : word;
+    }
+  });
+  if (line) lines.push(line);
+  return lines.join("\n");
+}
+
 function assessDuration(estimatedSeconds, targetSeconds) {
   const difference = targetSeconds - estimatedSeconds;
   const tolerance = targetSeconds * DURATION_TOLERANCE_RATIO;
   if (Math.abs(difference) <= tolerance) {
-    return {
-      status: "close_to_target",
-      note: "Tahmini anlatım süresi hedef süreyle uyumlu."
-    };
+    return { status: "close_to_target", note: "Tahmini anlatım süresi hedef süreyle uyumlu." };
   }
   if (difference > 0) {
-    return {
-      status: "shorter_than_target",
-      note: `Metin hedef süreden yaklaşık ${formatDuration(difference)} daha kısa. Hedef süreye ulaşmak için anlatım içeriğini geliştirin; sessizlik ekleyerek süreyi uzatmayın.`
-    };
+    return { status: "shorter_than_target", note: `Metin hedef süreden yaklaşık ${formatDuration(difference)} daha kısa. Hedef süreye ulaşmak için anlatım içeriğini geliştirin; sessizlik ekleyerek süreyi uzatmayın.` };
   }
-  return {
-    status: "longer_than_target",
-    note: `Metin hedef süreyi yaklaşık ${formatDuration(Math.abs(difference))} aşıyor. Anlatımı kısaltın veya daha uzun bir hedef süre seçin.`
-  };
+  return { status: "longer_than_target", note: `Metin hedef süreyi yaklaşık ${formatDuration(Math.abs(difference))} aşıyor. Anlatımı kısaltın veya daha uzun bir hedef süre seçin.` };
+}
+
+function makeScenes(paragraphs) {
+  let cursor = 0;
+  return paragraphs.map((paragraph, index) => {
+    const duration = estimateSpeechSeconds(paragraph);
+    const scene = {
+      scene_number: index + 1,
+      heading: index === 0 ? "Konuya giriş" : `Temel açıklama ${index + 1}`,
+      narration: paragraph,
+      visual_direction: "Kavramı sade ve etiketli bir eğitim infografiğiyle açıkla. Gerçek kurtarma uygulaması, ankraj seçimi, yük değeri veya operasyonel talimat gösterme.",
+      word_count: countWords(paragraph),
+      estimated_seconds: duration,
+      start_seconds: cursor,
+      end_seconds: cursor + duration
+    };
+    cursor += duration;
+    return scene;
+  });
 }
 
 function buildPackage() {
@@ -60,19 +96,12 @@ function buildPackage() {
 
   const paragraphs = narration.split(/\n+/).map(x => x.trim()).filter(Boolean);
   const targetSeconds = Number.parseInt(el("duration").value, 10) * 60;
-  const scenes = paragraphs.map((paragraph, index) => ({
-    scene_number: index + 1,
-    heading: index === 0 ? "Konuya giriş" : `Temel açıklama ${index + 1}`,
-    narration: paragraph,
-    visual_direction: "Metindeki kavramı açıklayan sade, etiketli eğitim görseli. Gerçek uygulama talimatı veya teknik yük değeri üretme.",
-    word_count: countWords(paragraph),
-    estimated_seconds: estimateSpeechSeconds(paragraph)
-  }));
+  const scenes = makeScenes(paragraphs);
   const estimatedTotalSeconds = scenes.reduce((sum, scene) => sum + scene.estimated_seconds, 0);
   const durationAssessment = assessDuration(estimatedTotalSeconds, targetSeconds);
 
   currentPackage = {
-    schema_version: "0.1.2",
+    schema_version: APP_VERSION,
     project: "MST Eğitim Üretim Stüdyosu",
     course: el("course").value.trim(),
     micro_lesson_code: el("code").value.trim(),
@@ -88,46 +117,92 @@ function buildPackage() {
       language: "tr-TR",
       estimated_speech_rate_wpm: SPEECH_RATE_WPM
     },
-    video: {
-      aspect_ratio: el("ratio").value,
-      resolution_target: el("resolution").value
-    },
+    video: { aspect_ratio: el("ratio").value, resolution_target: el("resolution").value },
     production_mode: "automatic",
     infrastructure: "hybrid",
     scenes,
-    outputs: ["video.mp4", "audio.mp3", "subtitles.srt", "lesson-notes.pdf", "manifest.json"],
-    production_status: "scenario_package_ready",
+    outputs: ["manifest.json", "subtitles-estimated.srt", "scene-visual-brief.txt"],
+    production_status: "preproduction_package_ready",
     limitations: [
-      "Konuşma süresi, dakikada 135 kelimelik tahmini anlatım hızına ve paragraf başına kısa geçiş payına göre hesaplanır.",
-      "Tahmini süre gerçek seslendirme üretildikten sonra ölçülerek güncellenmelidir.",
-      "Bu sürüm gerçek MP3 üretmez.",
-      "Bu sürüm gerçek görsel üretmez.",
-      "Bu sürüm gerçek SRT veya MP4 oluşturmaz.",
-      "Hedef süre ile tahmini anlatım süresi arasındaki fark kullanıcıya bildirilir; metin zorla hedef süreye yayılmaz."
+      "Sahne zamanları 135 kelime/dakika tahmini anlatım hızına göre hesaplanır; gerçek ses kaydıyla yeniden senkronize edilmelidir.",
+      "Oluşturulan SRT tahmini zaman kodları içerir; gerçek ses altyazısı değildir.",
+      "Bu sürüm gerçek MP3 veya ses dosyası üretmez.",
+      "Bu sürüm yapay zekâ görseli üretmez; sahne başına görsel üretim brief'i hazırlar.",
+      "Bu sürüm MP4 montajı yapmaz.",
+      "Hedef süre ile tahmini anlatım süresi arasındaki fark kullanıcıya bildirilir; metin sessizlik eklenerek zorla uzatılmaz."
     ]
   };
 
   el("download").disabled = false;
-  el("message").textContent = `Senaryo paketi hazır: ${scenes.length} sahne. Tahmini anlatım: ${formatDuration(estimatedTotalSeconds)}. Hedef: ${formatDuration(targetSeconds)}. ${durationAssessment.note}`;
-  el("progress").style.width = "16%";
+  el("downloadSrt").disabled = false;
+  el("downloadVisualBrief").disabled = false;
+  el("message").textContent = `Ön hazırlık paketi hazır: ${scenes.length} sahne. Tahmini anlatım: ${formatDuration(estimatedTotalSeconds)}. Hedef: ${formatDuration(targetSeconds)}. ${durationAssessment.note} Altyazı zamanları tahminidir.`;
+  el("progress").style.width = "32%";
   document.querySelectorAll(".step em").forEach((node, index) => {
-    node.textContent = index === 0 ? "Paket hazır" : "Bekliyor";
+    node.textContent = index === 0 ? "Tamamlandı" : index === 3 ? "Taslak hazır" : "Bekliyor";
   });
-  el("preview").innerHTML = `<div><small>SAHNE 1 / ${scenes.length}</small><strong>${escapeHtml(scenes[0].heading)}</strong><small>${escapeHtml(scenes[0].narration.slice(0, 150))}…</small></div>`;
+  renderScenes(scenes);
 }
 
-function downloadJson() {
-  if (!currentPackage) return;
-  const blob = new Blob([JSON.stringify(currentPackage, null, 2)], { type: "application/json" });
+function renderScenes(scenes) {
+  el("preview").innerHTML = scenes.map(scene => `
+    <article class="scene-card">
+      <div class="scene-meta">SAHNE ${scene.scene_number} · ${formatDuration(scene.start_seconds)} – ${formatDuration(scene.end_seconds)}</div>
+      <strong>${escapeHtml(scene.heading)}</strong>
+      <p>${escapeHtml(scene.narration)}</p>
+      <small>${scene.word_count} kelime · yaklaşık ${scene.estimated_seconds} sn</small>
+    </article>`).join("");
+}
+
+function downloadBlob(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `ders-${currentPackage.micro_lesson_code.replace(/\./g, "-")}-senaryo.json`;
+  anchor.download = filename;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
   URL.revokeObjectURL(url);
 }
 
+function safeFilename(value) {
+  return value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "ders";
+}
+
+function downloadJson() {
+  if (!currentPackage) return;
+  downloadBlob(`ders-${currentPackage.micro_lesson_code.replace(/\./g, "-")}-senaryo.json`, JSON.stringify(currentPackage, null, 2), "application/json;charset=utf-8");
+}
+
+function downloadSrt() {
+  if (!currentPackage) return;
+  const content = currentPackage.scenes.map((scene, index) =>
+    `${index + 1}\n${formatSrtTime(scene.start_seconds)} --> ${formatSrtTime(scene.end_seconds)}\n${wrapSubtitle(scene.narration)}`
+  ).join("\n\n") + "\n";
+  downloadBlob(`ders-${safeFilename(currentPackage.micro_lesson_code)}-tahmini-altyazi.srt`, content, "text/plain;charset=utf-8");
+}
+
+function downloadVisualBrief() {
+  if (!currentPackage) return;
+  const content = [
+    `EĞİTİM: ${currentPackage.course}`,
+    `DERS: ${currentPackage.video_title}`,
+    `ORAN: ${currentPackage.video.aspect_ratio} | ÇÖZÜNÜRLÜK: ${currentPackage.video.resolution_target}`,
+    "",
+    ...currentPackage.scenes.flatMap(scene => [
+      `SAHNE ${scene.scene_number}: ${scene.heading}`,
+      `ANLATIM: ${scene.narration}`,
+      `GÖRSEL BRIEF: ${scene.visual_direction}`,
+      "STİL: Kurumsal eğitim infografiği, sade kompozisyon, yüksek okunabilirlik, Türkçe etiketler.",
+      "GÜVENLİK: Gerçek ankraj uygulaması, bağlantı adımları, teknik yük değerleri veya operasyonel kurtarma talimatları uydurma.",
+      ""
+    ])
+  ].join("\n");
+  downloadBlob(`ders-${safeFilename(currentPackage.micro_lesson_code)}-gorsel-briefi.txt`, content, "text/plain;charset=utf-8");
+}
+
 el("prepare").addEventListener("click", buildPackage);
 el("download").addEventListener("click", downloadJson);
+el("downloadSrt").addEventListener("click", downloadSrt);
+el("downloadVisualBrief").addEventListener("click", downloadVisualBrief);
