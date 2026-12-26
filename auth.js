@@ -13,7 +13,23 @@ function showMessage(text, isError = false) {
   message.dataset.state = isError ? "error" : "success";
 }
 
-function showApp(session) {
+function roleLabel(role) {
+  const labels = {
+    admin: "Yönetici",
+    content_creator: "İçerik üreticisi",
+    reviewer: "İçerik denetçisi",
+    viewer: "Görüntüleyici"
+  };
+  return labels[role] || `Rol: ${role}`;
+}
+
+function showLogin(text = "Oturum açmanız gerekiyor.", isError = false) {
+  appShell.hidden = true;
+  loginScreen.hidden = false;
+  showMessage(text, isError);
+}
+
+function showApp(session, profile) {
   loginScreen.hidden = true;
   appShell.hidden = false;
   let bar = document.getElementById("sessionBar");
@@ -23,9 +39,11 @@ function showApp(session) {
     bar.className = "session-bar";
     document.querySelector(".hero .wrap")?.appendChild(bar);
   }
+
   bar.replaceChildren();
   const identity = document.createElement("span");
-  identity.textContent = session.user.email || "Oturum açık";
+  identity.textContent = `${session.user.email || "Oturum açık"} · ${roleLabel(profile.role)}`;
+
   const logout = document.createElement("button");
   logout.type = "button";
   logout.className = "session-logout";
@@ -38,37 +56,62 @@ function showApp(session) {
       window.alert("Çıkış yapılamadı. Lütfen tekrar deneyin.");
       return;
     }
-    appShell.hidden = true;
-    loginScreen.hidden = false;
+    showLogin("Oturum kapatıldı.");
     form.reset();
-    showMessage("Oturum kapatıldı.");
   });
   bar.append(identity, logout);
+}
+
+// studio_profiles uses user_id (not id) to reference auth.users.id.
+// Only users with a readable profile and role may enter the studio.
+async function authorizeSession(session) {
+  const { data: profile, error } = await supabase
+    .from("studio_profiles")
+    .select("role")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+
+  if (error || !profile || !profile.role) {
+    await supabase.auth.signOut();
+    showLogin(
+      "Hesap rolünüz doğrulanamadı. Yönetici, Supabase studio_profiles tablosundaki kullanıcı kaydını kontrol etmelidir.",
+      true
+    );
+    return false;
+  }
+
+  showApp(session, profile);
+  return true;
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   button.disabled = true;
-  showMessage("Giriş doğrulanıyor…");
+  showMessage("Giriş ve kullanıcı yetkisi doğrulanıyor…");
+
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  button.disabled = false;
 
-  if (error) {
+  if (error || !data.session) {
+    button.disabled = false;
     showMessage("Giriş başarısız. E-posta ve şifrenizi kontrol edin.", true);
     return;
   }
-  showMessage("Giriş başarılı.");
-  showApp(data.session);
+
+  await authorizeSession(data.session);
+  button.disabled = false;
 });
 
 const { data: { session }, error } = await supabase.auth.getSession();
 if (error) {
-  showMessage("Oturum bilgisi alınamadı. Sayfayı yenileyip tekrar deneyin.", true);
+  showLogin("Oturum bilgisi alınamadı. Sayfayı yenileyip tekrar deneyin.", true);
 } else if (session) {
-  showApp(session);
+  await authorizeSession(session);
 }
-supabase.auth.onAuthStateChange((_event, session) => {
-  if (session) showApp(session);
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT" || !session) {
+    showLogin("Oturum açmanız gerekiyor.");
+  }
 });
