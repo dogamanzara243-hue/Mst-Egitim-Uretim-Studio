@@ -2,22 +2,53 @@
 const el = id => document.getElementById(id);
 let currentPackage = null;
 
+const SPEECH_RATE_WPM = 135;
+const PAUSE_SECONDS_PER_PARAGRAPH = 1.5;
+const DURATION_TOLERANCE_RATIO = 0.10;
+
 function escapeHtml(value) {
   return value.replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 }
 
-function allocateSceneDurations(paragraphs, totalSeconds) {
-  const weights = paragraphs.map(text => Math.max(1, text.split(/\s+/).filter(Boolean).length));
-  const totalWeight = weights.reduce((sum, value) => sum + value, 0);
-  const exact = weights.map(weight => (weight / totalWeight) * totalSeconds);
-  const seconds = exact.map(value => Math.floor(value));
-  let remaining = totalSeconds - seconds.reduce((sum, value) => sum + value, 0);
-  const order = exact.map((value, index) => ({ index, fraction: value - Math.floor(value) }))
-    .sort((a, b) => b.fraction - a.fraction);
-  for (let i = 0; i < remaining; i++) seconds[order[i % order.length].index]++;
-  return seconds;
+function countWords(text) {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function estimateSpeechSeconds(text) {
+  const words = countWords(text);
+  if (!words) return 0;
+  return Math.ceil((words / SPEECH_RATE_WPM) * 60 + PAUSE_SECONDS_PER_PARAGRAPH);
+}
+
+function formatDuration(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes === 0) return `${seconds} saniye`;
+  if (seconds === 0) return `${minutes} dakika`;
+  return `${minutes} dakika ${seconds} saniye`;
+}
+
+function assessDuration(estimatedSeconds, targetSeconds) {
+  const difference = targetSeconds - estimatedSeconds;
+  const tolerance = targetSeconds * DURATION_TOLERANCE_RATIO;
+  if (Math.abs(difference) <= tolerance) {
+    return {
+      status: "close_to_target",
+      note: "Tahmini anlatım süresi hedef süreyle uyumlu."
+    };
+  }
+  if (difference > 0) {
+    return {
+      status: "shorter_than_target",
+      note: `Metin hedef süreden yaklaşık ${formatDuration(difference)} daha kısa. Hedef süreye ulaşmak için anlatım içeriğini geliştirin; sessizlik ekleyerek süreyi uzatmayın.`
+    };
+  }
+  return {
+    status: "longer_than_target",
+    note: `Metin hedef süreyi yaklaşık ${formatDuration(Math.abs(difference))} aşıyor. Anlatımı kısaltın veya daha uzun bir hedef süre seçin.`
+  };
 }
 
 function buildPackage() {
@@ -29,30 +60,37 @@ function buildPackage() {
 
   const paragraphs = narration.split(/\n+/).map(x => x.trim()).filter(Boolean);
   const targetSeconds = Number.parseInt(el("duration").value, 10) * 60;
-  const durations = allocateSceneDurations(paragraphs, targetSeconds);
   const scenes = paragraphs.map((paragraph, index) => ({
     scene_number: index + 1,
     heading: index === 0 ? "Konuya giriş" : `Temel açıklama ${index + 1}`,
     narration: paragraph,
     visual_direction: "Metindeki kavramı açıklayan sade, etiketli eğitim görseli. Gerçek uygulama talimatı veya teknik yük değeri üretme.",
-    estimated_seconds: durations[index]
+    word_count: countWords(paragraph),
+    estimated_seconds: estimateSpeechSeconds(paragraph)
   }));
+  const estimatedTotalSeconds = scenes.reduce((sum, scene) => sum + scene.estimated_seconds, 0);
+  const durationAssessment = assessDuration(estimatedTotalSeconds, targetSeconds);
 
   currentPackage = {
-    schema_version: "0.1.1",
+    schema_version: "0.1.2",
     project: "MST Eğitim Üretim Stüdyosu",
     course: el("course").value.trim(),
     micro_lesson_code: el("code").value.trim(),
     video_title: el("title").value.trim(),
     target_duration: el("duration").value,
-    estimated_total_seconds: targetSeconds,
+    target_duration_seconds: targetSeconds,
+    estimated_total_seconds: estimatedTotalSeconds,
+    duration_difference_seconds: targetSeconds - estimatedTotalSeconds,
+    duration_assessment: durationAssessment.status,
+    duration_note: durationAssessment.note,
+    narration: {
+      voice: el("voice").value,
+      language: "tr-TR",
+      estimated_speech_rate_wpm: SPEECH_RATE_WPM
+    },
     video: {
       aspect_ratio: el("ratio").value,
       resolution_target: el("resolution").value
-    },
-    narration: {
-      voice: el("voice").value,
-      language: "tr-TR"
     },
     production_mode: "automatic",
     infrastructure: "hybrid",
@@ -60,15 +98,17 @@ function buildPackage() {
     outputs: ["video.mp4", "audio.mp3", "subtitles.srt", "lesson-notes.pdf", "manifest.json"],
     production_status: "scenario_package_ready",
     limitations: [
+      "Konuşma süresi, dakikada 135 kelimelik tahmini anlatım hızına ve paragraf başına kısa geçiş payına göre hesaplanır.",
+      "Tahmini süre gerçek seslendirme üretildikten sonra ölçülerek güncellenmelidir.",
       "Bu sürüm gerçek MP3 üretmez.",
       "Bu sürüm gerçek görsel üretmez.",
       "Bu sürüm gerçek SRT veya MP4 oluşturmaz.",
-      "Sahne süreleri hedef toplam süreye göre planlanmıştır; nihai süre seslendirme ve montaj sırasında doğrulanmalıdır."
+      "Hedef süre ile tahmini anlatım süresi arasındaki fark kullanıcıya bildirilir; metin zorla hedef süreye yayılmaz."
     ]
   };
 
   el("download").disabled = false;
-  el("message").textContent = `Senaryo paketi hazır: ${scenes.length} sahne, toplam hedef ${targetSeconds} saniye. Henüz medya üretilmedi.`;
+  el("message").textContent = `Senaryo paketi hazır: ${scenes.length} sahne. Tahmini anlatım: ${formatDuration(estimatedTotalSeconds)}. Hedef: ${formatDuration(targetSeconds)}. ${durationAssessment.note}`;
   el("progress").style.width = "16%";
   document.querySelectorAll(".step em").forEach((node, index) => {
     node.textContent = index === 0 ? "Paket hazır" : "Bekliyor";
