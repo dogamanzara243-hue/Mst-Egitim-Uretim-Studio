@@ -62,12 +62,13 @@ function showApp(session, profile) {
   bar.append(identity, logout);
 }
 
-// Fail-closed: only users with a readable profile and role may enter the studio.
+// studio_profiles uses user_id (not id) to reference auth.users.id.
+// Only users with a readable profile and role may enter the studio.
 async function authorizeSession(session) {
   const { data: profile, error } = await supabase
     .from("studio_profiles")
     .select("role")
-    .eq("id", session.user.id)
+    .eq("user_id", session.user.id)
     .maybeSingle();
 
   if (error || !profile || !profile.role) {
