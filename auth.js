@@ -13,6 +13,10 @@ function showMessage(text, isError = false) {
   message.dataset.state = isError ? "error" : "success";
 }
 
+function normalizeRole(role) {
+  return typeof role === "string" ? role.trim().toLowerCase() : "";
+}
+
 function roleLabel(role) {
   const labels = {
     admin: "Yönetici",
@@ -20,7 +24,8 @@ function roleLabel(role) {
     reviewer: "İçerik denetçisi",
     viewer: "Görüntüleyici"
   };
-  return labels[role] || `Rol: ${role}`;
+  const normalized = normalizeRole(role);
+  return labels[normalized] || (normalized ? `Rol: ${role.trim()}` : "Rol tanımlanmamış");
 }
 
 function showLogin(text = "Oturum açmanız gerekiyor.", isError = false) {
@@ -41,8 +46,19 @@ function showApp(session, profile) {
   }
 
   bar.replaceChildren();
-  const identity = document.createElement("span");
-  identity.textContent = `${session.user.email || "Oturum açık"} · ${roleLabel(profile.role)}`;
+  const identity = document.createElement("div");
+  identity.className = "session-identity";
+
+  const email = document.createElement("span");
+  email.className = "session-email";
+  email.textContent = session.user.email || "Oturum açık";
+
+  const role = document.createElement("span");
+  role.className = "role-badge";
+  role.textContent = roleLabel(profile.role);
+  role.setAttribute("aria-label", `Kullanıcı rolü: ${role.textContent}`);
+
+  identity.append(email, role);
 
   const logout = document.createElement("button");
   logout.type = "button";
@@ -63,7 +79,6 @@ function showApp(session, profile) {
 }
 
 // studio_profiles uses user_id (not id) to reference auth.users.id.
-// Only users with a readable profile and role may enter the studio.
 async function authorizeSession(session) {
   const { data: profile, error } = await supabase
     .from("studio_profiles")
@@ -71,7 +86,7 @@ async function authorizeSession(session) {
     .eq("user_id", session.user.id)
     .maybeSingle();
 
-  if (error || !profile || !profile.role) {
+  if (error || !profile || !normalizeRole(profile.role)) {
     await supabase.auth.signOut();
     showLogin(
       "Hesap rolünüz doğrulanamadı. Yönetici, Supabase studio_profiles tablosundaki kullanıcı kaydını kontrol etmelidir.",
