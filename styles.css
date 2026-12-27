@@ -94,3 +94,9 @@
 #previewVoice{width:100%;margin-top:10px}
 #speechSpeedValue{font-weight:800;color:#1765b2;margin-left:5px}
 .scene-card [data-scene-voice]{background:#fff;color:#172235;border:1px solid #9aabc0;margin:5px 0 9px;min-height:42px;font-size:.88rem}
+
+/* 0.2.1 per-scene prompt helper */
+.scene-prompt-copy{width:100%;min-height:40px;margin-top:9px;font-size:.8rem}
+.scene-prompt-status{margin:7px 0 0;overflow-wrap:anywhere}
+.scene-prompt-status[data-state="success"]{color:#80d5a8}
+.scene-prompt-status[data-state="error"]{color:#ffb4ab}
