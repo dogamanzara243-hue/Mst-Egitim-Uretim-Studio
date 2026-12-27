@@ -5,16 +5,25 @@ export function mergeAudioSegments(segments, sampleRate, gapSeconds = 0.22) {
   const totalSamples = valid.reduce((sum, segment) => sum + segment.audio.length, 0) + Math.max(0, valid.length - 1) * gapSamples;
   const samples = new Float32Array(totalSamples);
   const cues = [];
+  const sceneCues = [];
   let offset = 0;
   for (let index = 0; index < valid.length; index++) {
     const segment = valid[index];
     const start = offset / sampleRate;
     samples.set(segment.audio, offset);
     offset += segment.audio.length;
-    cues.push({ start, end: offset / sampleRate, text: String(segment.text || ""), voiceId: segment.voiceId });
+    const cue = { start, end: offset / sampleRate, text: String(segment.text || ""), voiceId: segment.voiceId, sceneIndex: segment.sceneIndex ?? index };
+    cues.push(cue);
+    const previousScene = sceneCues.at(-1);
+    if (previousScene && previousScene.sceneIndex === cue.sceneIndex) {
+      previousScene.end = cue.end;
+      previousScene.text = (previousScene.text + " " + cue.text).trim();
+    } else {
+      sceneCues.push({ start: cue.start, end: cue.end, text: cue.text, sceneIndex: cue.sceneIndex });
+    }
     if (index < valid.length - 1) offset += gapSamples;
   }
-  return { samples, cues, duration: samples.length / sampleRate };
+  return { samples, cues, sceneCues, duration: samples.length / sampleRate };
 }
 
 export function wavBlob(samples, sampleRate) {
