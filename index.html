@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14243a">
 <title>MST Eğitim Üretim Stüdyosu</title>
-<link rel="stylesheet" href="styles.css?v=0.1.3">
+<link rel="stylesheet" href="styles.css?v=0.1.4">
 </head>
 <body>
 <section id="loginScreen" class="auth-screen">
@@ -48,7 +48,16 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
         <div><label for="ratio">Video oranı</label><select id="ratio"><option value="16:9">Yatay 16:9</option><option value="9:16">Dikey 9:16</option><option value="1:1">Kare 1:1</option></select></div>
         <div><label for="resolution">Çözünürlük</label><select id="resolution"><option>1080p</option><option>720p</option></select></div>
       </div>
-      <label for="voice">Seslendirme tercihi</label><select id="voice"><option>Türkçe yapay zekâ sesi</option><option>Kendi sesim (sonradan dosya yükleme)</option></select>
+      <label for="voice">Seslendirme tercihi</label><select id="voice"><option>EMA Lightning · Türkçe yapay zekâ sesi</option></select>
+<section class="tts-panel" aria-labelledby="ttsTitle">
+<h3 id="ttsTitle">Ücretsiz Türkçe yapay zekâ seslendirme</h3>
+<p class="muted">Ses cihazınızda üretilir. İlk kullanımda model dosyaları indirilir ve tarayıcı önbelleğinde saklanır.</p>
+<button id="generateAudio" class="primary" type="button">Metni seslendir</button>
+<p id="ttsStatus" class="muted" data-state="info" role="status">Ses modeli henüz yüklenmedi.</p>
+<audio id="ttsPlayer" controls hidden></audio>
+<div class="actions"><button id="downloadAudio" class="secondary" type="button" disabled>WAV indir</button><button id="downloadRealSrt" class="secondary" type="button" disabled>Ses süreli SRT indir</button></div>
+<p class="tiny muted">Model: EMA Lightning · Türkçe tek varsayılan ses · Apache-2.0.</p>
+</section>
       <div class="actions"><button id="prepare" class="primary" type="button">Sahne planını oluştur</button><button id="download" class="secondary" type="button" disabled>JSON indir</button></div>
       <div class="actions">
         <button id="downloadSrt" class="secondary" type="button" disabled>SRT indir</button>
@@ -83,6 +92,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
 </div>
 <script src="app.js?v=0.1.3"></script>
 <script type="module" src="supabase-status.js"></script>
+<script type="module" src="tts-ui.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
 </html>
