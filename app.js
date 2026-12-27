@@ -310,7 +310,7 @@ el("preview").addEventListener("input", event => {
   if (event.target.matches("[data-scene-heading],[data-scene-narration]")) refreshPackageFromEditor();
 });
 el("preview").addEventListener("change", event => {
-  if (event.target.matches("[data-scene-type]")) refreshPackageFromEditor();
+  if (event.target.matches("[data-scene-type],[data-scene-voice]")) refreshPackageFromEditor();
 });
 el("download").addEventListener("click", downloadJson);
 el("downloadSrt").addEventListener("click", downloadSrt);
