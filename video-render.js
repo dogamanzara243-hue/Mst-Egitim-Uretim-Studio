@@ -1,3 +1,4 @@
+import { buildSceneTimings } from "./audio-timeline.mjs";
 const $ = id => document.getElementById(id);
 let lastUrl = null, busy = false;
 
@@ -87,11 +88,9 @@ async function createVideo() {
     recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.min(5000000,width*height*3)});
     recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
     const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("Video kaydı sırasında hata oluştu."));});
-    const starts=scenes.map((_,i)=>{
-      if(cues[i])return Math.max(0,cues[i].start);
-      return duration*scenes.slice(0,i).reduce((sum,s)=>sum+Math.max(1,s.narration.length),0)/Math.max(1,scenes.reduce((sum,s)=>sum+Math.max(1,s.narration.length),0));
-    });
-    const ends=scenes.map((_,i)=>starts[i+1]??duration);
+    const timings=buildSceneTimings(scenes,cues,duration);
+    const starts=timings.map(item=>item.start);
+    const ends=timings.map(item=>item.end);
     setStatus("Video oluşturuluyor. Sayfayı kapatmayın; işlem telefonunuzda sürüyor…");
     recorder.start(1000);
     source.start();
@@ -99,8 +98,8 @@ async function createVideo() {
     await new Promise((resolve,reject)=>{
       function frame(){
         const elapsed=Math.min(duration,(performance.now()-startTime)/1000);
-        let index=starts.findIndex((start,i)=>elapsed>=start && elapsed<(ends[i]||duration));
-        if(index<0)index=scenes.length-1;
+        let index=0;
+        for(let i=1;i<starts.length;i++){if(elapsed>=starts[i])index=i;else break;}
         const sceneStart=starts[index]||0, sceneEnd=Math.max(sceneStart+.1,ends[index]||duration);
         drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,elapsed-sceneStart,sceneEnd-sceneStart);
         progress.value=Math.round(elapsed/duration*100);
