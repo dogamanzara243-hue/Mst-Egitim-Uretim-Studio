@@ -1,5 +1,5 @@
 import { EMA, RATE, wavBlob as emaWavBlob } from "./tts-engine.js";
-import { EnpeTTS, ENPE_VOICES } from "./enpe-tts-engine.mjs";
+import { EnpeTTS, ENPE_VOICES, releaseEnpeModelsExcept } from "./enpe-tts-engine.mjs";
 import { synthesizeEnpeScenes } from "./enpe-multi-speaker.mjs";
 import { wavBlob as timelineWavBlob } from "./audio-timeline.mjs";
 
@@ -54,6 +54,8 @@ async function loadEma() {
 }
 async function loadEnpe(mode) {
   if (!enpeEngines.has(mode)) {
+    await releaseEnpeModelsExcept(mode);
+    enpeEngines.clear();
     status("Enpe modeli ilk kez indiriliyor. Yaklaşık 88 MB veya daha fazla veri gerekebilir; bağlantıyı kesmeyin…");
     const instance = await EnpeTTS.load(mode, (stage, progress) => status(`Enpe modeli yükleniyor: ${stage} · %${Math.round(progress * 100)}`));
     enpeEngines.set(mode, instance);
