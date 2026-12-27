@@ -127,6 +127,8 @@ async function createVideo() {
   }
 }
 $("renderVideo").addEventListener("click",createVideo);
+window.addEventListener("mst:audio-cleared",updateAvailability);
+window.addEventListener("mst:audio-ready",updateAvailability);
 function updateAvailability(){
   $("renderVideo").disabled=!(window.MSTTTS?.getAudioBlob?.() && document.querySelector("[data-scene-card]"));
 }
