@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14243a">
 <title>MST Eğitim Üretim Stüdyosu</title>
-<link rel="stylesheet" href="styles.css?v=0.1.5">
+<link rel="stylesheet" href="styles.css?v=0.1.6">
 </head>
 <body>
 <section id="loginScreen" class="auth-screen">
@@ -23,7 +23,7 @@
 </section>
 <div id="appShell" hidden>
 <header class="hero"><div class="wrap">
-  <div class="eyebrow">BAĞIMSIZ EĞİTİM İÇERİK ÜRETİM MERKEZİ · SÜRÜM 0.1.5</div>
+  <div class="eyebrow">BAĞIMSIZ EĞİTİM İÇERİK ÜRETİM MERKEZİ · SÜRÜM 0.1.6</div>
   <h1>MST Eğitim Üretim Stüdyosu</h1>
   <p>Onaylı eğitim içeriğinden sahne planı, altyazı taslağı ve görsel üretim brief'i hazırlayın.</p>
 </div></header>
@@ -31,7 +31,7 @@
   <div class="notice"><strong>Üretim durumu:</strong> Bu sürüm sahne planı, ücretsiz Türkçe seslendirme, sahne görselleri ve altyazı taslağı hazırlar. MP4 dışa aktarma sonraki aşamadadır.</div>
   <div class="layout">
     <section class="panel">
-      <div class="panel-head"><h2>Mikro ders bilgileri</h2><span class="tag">Sürüm 0.1.5</span></div>
+      <div class="panel-head"><h2>Mikro ders bilgileri</h2><span class="tag">Sürüm 0.1.6</span></div>
       <label for="course">Eğitim</label><input id="course" value="Yüksekten ve Derinden Kurtarmada Ana Emniyet Noktaları">
       <div class="two">
         <div><label for="code">Mikro ders kodu</label><input id="code" value="1.2.1"></div>
@@ -57,6 +57,16 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
 <audio id="ttsPlayer" controls hidden></audio>
 <div class="actions"><button id="downloadAudio" class="secondary" type="button" disabled>WAV indir</button><button id="downloadRealSrt" class="secondary" type="button" disabled>Ses süreli SRT indir</button></div>
 <p class="tiny muted">Model: EMA Lightning · Türkçe tek varsayılan ses · Apache-2.0.</p>
+</section>
+<section class="video-export-panel" aria-labelledby="videoExportTitle">
+  <h3 id="videoExportTitle">Video oluşturma</h3>
+  <p class="muted">Hazırladığınız sahne görselleri ve Türkçe seslendirme birleştirilerek tarayıcıda video hazırlanır. İşlem cihazınızda yapılır.</p>
+  <button id="renderVideo" class="primary" type="button" disabled>Videoyu oluştur</button>
+  <p id="videoStatus" class="muted" role="status">Önce sahne planı oluşturun, görselleri ekleyin ve metni seslendirin.</p>
+  <progress id="videoProgress" max="100" value="0" hidden></progress>
+  <video id="videoPreview" controls playsinline hidden></video>
+  <a id="downloadVideo" class="video-download" hidden>Videoyu indir</a>
+  <p class="tiny muted">Bu sürüm cihaz desteğine göre WebM kaydeder. MP4 desteği yoksa MP4 olarak adlandırılmaz veya dönüştürülmüş gibi gösterilmez.</p>
 </section>
       <div class="actions"><button id="prepare" class="primary" type="button">Sahne planını oluştur</button><button id="download" class="secondary" type="button" disabled>JSON indir</button></div>
       <div class="actions">
@@ -90,10 +100,11 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
   <footer>API anahtarları tarayıcıda tutulmaz. Gerçek üretim servisleri sunucu tarafında çalıştırılmalıdır. Bu prototipe gizli veya operasyonel veri yüklemeyin.</footer>
 </main>
 </div>
-<script src="app.js?v=0.1.5"></script>
+<script src="app.js?v=0.1.6"></script>
 <script type="module" src="supabase-status.js"></script>
 <script type="module" src="tts-ui.js"></script>
 <script type="module" src="scene-visuals.js"></script>
+<script type="module" src="video-render.js?v=0.1.6"></script>
 <script type="module" src="auth.js"></script>
 </body>
 </html>
