@@ -16,6 +16,7 @@
       const nstep=Number(n.dataset.goStep);
       n.classList.toggle("active",nstep===step);
       n.classList.toggle("done",nstep<unlocked);
+      n.disabled=nstep>unlocked;
       n.setAttribute("aria-current",nstep===step?"step":"false");
     });
     $("wizardProgress").style.width=(step*20)+"%";
@@ -45,7 +46,6 @@
   }
   function advance(step){
     if(step===2&&!hasScenes()){alert("Önce 1. adımda sahne planını oluşturun.");show(1);return;}
-    if(step===3&&!hasAudio()){alert("Önce 2. adımda seslendirmeyi tamamlayın.");show(2);return;}
     if(step===4&&!hasScenes()){alert("Önce sahne planını oluşturun.");show(1);return;}
     if(step===5&&!hasAudio()){alert("Video üretmeden önce seslendirmeyi tamamlayın.");show(2);return;}
     unlocked=Math.max(unlocked,step);show(step);
@@ -54,7 +54,7 @@
   document.querySelectorAll("[data-next-step]").forEach(b=>b.addEventListener("click",()=>advance(b.dataset.nextStep)));
   document.querySelectorAll("[data-prev-step]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.prevStep)));
   $("prepare").addEventListener("click",()=>setTimeout(()=>{
-    if(hasScenes()){unlocked=Math.max(unlocked,2);updateChecks();}
+    if(hasScenes()){unlocked=Math.max(unlocked,3);updateChecks();show(1);}
   },150));
   $("generateAudio").addEventListener("click",()=>{
     const timer=setInterval(()=>{
@@ -63,7 +63,7 @@
     },400);
   });
   $("downloadRealSrtStage").addEventListener("click",()=>$("downloadRealSrt").click());
-  const observer=new MutationObserver(()=>{updateChecks();if(hasScenes())unlocked=Math.max(unlocked,2);});
+  const observer=new MutationObserver(()=>{updateChecks();if(hasScenes())unlocked=Math.max(unlocked,3);});
   observer.observe($("preview"),{childList:true,subtree:true});
   $("videoPreview").addEventListener("loadedmetadata",updateChecks);
   $("videoPreview").addEventListener("error",updateChecks);
