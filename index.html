@@ -65,7 +65,18 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
         <div class="wizard-heading"><span>ADIM 02 / 05</span><h2>Seslendirme stüdyosu</h2><p>Ders metnini Türkçe yapay zekâ sesiyle seslendirin, dinleyin ve WAV dosyasını alın.</p></div>
         <section class="tts-panel" aria-labelledby="ttsTitle">
           <h3 id="ttsTitle">Ücretsiz Türkçe yapay zekâ seslendirme</h3>
-          <p class="muted">Ses cihazınızda üretilir. İlk kullanımda model dosyaları indirilebilir; sonraki kullanımlarda tarayıcı önbelleği kullanılır.</p>
+          <p class="muted">Ses cihazınızda üretilir. EMA mevcut varsayılan motordur. Enpe seçildiğinde ek model dosyaları indirilir; sonraki kullanımlarda tarayıcı önbelleği kullanılır.</p>
+          <label for="ttsEngine">Ses motoru</label>
+          <select id="ttsEngine"><option value="ema">EMA Lightning · Mevcut motor</option><option value="enpe">Enpe AI TTS · Çoklu ses</option></select>
+          <div id="enpeOptions" hidden>
+            <label for="enpeMode">Enpe üretim kalitesi</label>
+            <select id="enpeMode"><option value="turbo6">Turbo 6 · Daha hızlı / daha düşük indirme</option><option value="studio10">Studio 10</option><option value="studio14">Studio 14</option><option value="studio16">Studio 16 · Daha yavaş</option></select>
+            <label for="defaultSpeaker">Varsayılan konuşmacı</label><select id="defaultSpeaker"></select>
+            <label for="speechSpeed">Konuşma hızı <output id="speechSpeedValue">1,0×</output></label>
+            <input id="speechSpeed" type="range" min="0.5" max="1.5" step="0.1" value="1">
+            <button id="previewVoice" class="secondary" type="button">Seçili sesi dinle</button>
+            <p class="tiny muted">Sahne kartlarından ayrı konuşmacı seçebilirsiniz. Anlatım alanında [[erkek_2]] gibi işaretlerle aynı sahnede diyalog oluşturabilirsiniz.</p>
+          </div>
           <button id="generateAudio" class="primary" type="button">Metni seslendir</button>
           <p id="ttsStatus" class="muted" data-state="info" role="status">Ses modeli henüz yüklenmedi.</p>
           <audio id="ttsPlayer" controls hidden></audio>
