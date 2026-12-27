@@ -2,7 +2,7 @@
 const el = id => document.getElementById(id);
 let currentPackage = null;
 
-const APP_VERSION = "0.1.9";
+const APP_VERSION = "0.2.0";
 const SPEECH_RATE_WPM = 135;
 const PAUSE_SECONDS_PER_PARAGRAPH = 1.5;
 const DURATION_TOLERANCE_RATIO = 0.10;
