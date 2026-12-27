@@ -1,4 +1,3 @@
-import { RATE } from "./tts-engine.js";
 const $ = id => document.getElementById(id);
 let lastUrl = null, busy = false;
 
@@ -18,14 +17,9 @@ function wrapText(ctx,text,maxWidth) {
   }
   if(line) lines.push(line); return lines;
 }
-function drawCover(ctx,img,x,y,w,h) {
-  const scale=Math.max(w/img.width,h/img.height), sw=w/scale, sh=h/scale;
-  const sx=(img.width-sw)/2, sy=(img.height-sh)/2;
-  ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
-}
 function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration) {
   ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
-  const margin=Math.round(width*.055), top=Math.round(height*.07);
+  const margin=Math.round(width*.055);
   const imageY=Math.round(height*.14), imageH=Math.round(height*.53);
   if(image) {
     const ratio=image.width/image.height, boxRatio=width/(imageH);
@@ -97,7 +91,7 @@ async function createVideo() {
       if(cues[i])return Math.max(0,cues[i].start);
       return duration*scenes.slice(0,i).reduce((sum,s)=>sum+Math.max(1,s.narration.length),0)/Math.max(1,scenes.reduce((sum,s)=>sum+Math.max(1,s.narration.length),0));
     });
-    const ends=scenes.map((_,i)=>cues[i]?.end??(starts[i+1]??duration));
+    const ends=scenes.map((_,i)=>starts[i+1]??duration);
     setStatus("Video oluşturuluyor. Sayfayı kapatmayın; işlem telefonunuzda sürüyor…");
     recorder.start(1000);
     source.start();
