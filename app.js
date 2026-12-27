@@ -123,7 +123,7 @@ function makeVisualDirection(type, paragraph) {
 }
 
 function makeScenes(paragraphs) {
-  const units = paragraphs.flatMap(splitLongParagraph);
+  const units = paragraphs.flatMap(paragraph => splitLongParagraph(paragraph));
   let cursor = 0;
   return units.map((paragraph, index) => {
     const type = classifyScene(paragraph, index, units.length);
