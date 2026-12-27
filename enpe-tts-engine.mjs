@@ -43,6 +43,17 @@ async function fetchBuf(url) {
   const response = await fetch(url); if (!response.ok) throw new Error(`${url} HTTP ${response.status}`);
   return response.arrayBuffer();
 }
+// Release inactive model sessions before loading another quality preset to limit mobile memory use.
+export async function releaseEnpeModelsExcept(mode) {
+  const keepDirectory = ENPE_MODES[mode]?.directory;
+  for (const [directory, engine] of ENGINES) {
+    if (directory === keepDirectory) continue;
+    for (const session of [engine.enc, engine.dec, engine.voc]) {
+      try { await session.release(); } catch {}
+    }
+    ENGINES.delete(directory);
+  }
+}
 async function loadEngine(directory, onProgress = () => {}) {
   if (ENGINES.has(directory)) return ENGINES.get(directory);
   const ort = await getOrt();
