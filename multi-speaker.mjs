@@ -9,33 +9,26 @@ export const VOICES = Object.freeze([
   { id: 'erkek_5', label: 'Erkek 5', style: 'Alternatif' },
   { id: 'kadin_3', label: 'Kadın 3', style: 'Net' }
 ]);
-
 const VOICE_IDS = new Set(VOICES.map(({ id }) => id));
 const DEFAULT_VOICE = 'kadin_1';
-
 export function normalizeVoiceId(value, fallback = DEFAULT_VOICE) {
   return VOICE_IDS.has(value) ? value : (VOICE_IDS.has(fallback) ? fallback : DEFAULT_VOICE);
 }
-
-// Diyalog biçimi: [[kadin_1]] İlk konuşmacı. [[erkek_2]] İkinci konuşmacı.
-// Bilinmeyen etiketler metin olarak korunur; kullanıcı içeriği kaybolmaz.
 export function resolveSceneSegments(text, sceneVoice = DEFAULT_VOICE) {
   const source = String(text ?? '');
   const defaultVoice = normalizeVoiceId(sceneVoice);
-  const marker = /\\[\\[([a-z0-9_]+)\\]\\]/g;
+  const marker = /\[\[([a-z0-9_]+)\]\]/g;
   const segments = [];
   let activeVoice = defaultVoice;
   let cursor = 0;
   let match;
-
   const append = (value, voiceId) => {
-    const cleaned = value.replace(/\\s+/g, ' ').trim();
+    const cleaned = value.replace(/\s+/g, ' ').trim();
     if (!cleaned) return;
     const previous = segments.at(-1);
-    if (previous?.voiceId === voiceId) previous.text += ` ${cleaned}`;
+    if (previous?.voiceId === voiceId) previous.text += ' ' + cleaned;
     else segments.push({ voiceId, text: cleaned });
   };
-
   while ((match = marker.exec(source))) {
     append(source.slice(cursor, match.index), activeVoice);
     if (VOICE_IDS.has(match[1])) activeVoice = match[1];
