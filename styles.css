@@ -12,3 +12,12 @@
 
 /* 0.1.5 scene image selection */
 .scene-visual{margin-top:12px;padding-top:10px;border-top:1px solid #33465e}.scene-visual label{color:#dce8f5;font-size:.78rem;margin:0 0 7px}.scene-visual input{min-height:40px;background:#fff;color:#172235;font-size:.78rem;padding:7px}.scene-image-preview{margin-top:8px;min-height:72px;display:grid;place-items:center;overflow:hidden;border:1px dashed #71849b;border-radius:9px;color:#aabbd0;font-size:.75rem;text-align:center;background:#101c2c}.scene-image-preview img{display:block;width:100%;max-height:220px;object-fit:contain}.scene-remove-image{width:100%;margin-top:8px;min-height:38px}
+
+
+/* 0.1.6 mobile video export */
+.video-export-panel{margin-top:16px;padding:14px;border:1px solid #dbe4ef;border-radius:13px;background:#f8fafc}
+.video-export-panel h3{font-size:1rem;margin:0 0 8px}
+.video-export-panel #renderVideo{width:100%;margin-top:8px}
+.video-export-panel progress{display:block;width:100%;height:10px;margin:12px 0}
+.video-export-panel video{display:block;width:100%;max-height:360px;margin-top:12px;background:#101c2c;border-radius:10px}
+.video-download{display:block;margin-top:12px;padding:12px;text-align:center;background:#1765b2;color:#fff;border-radius:10px;font-weight:800;text-decoration:none}
