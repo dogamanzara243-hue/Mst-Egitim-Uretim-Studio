@@ -37,7 +37,7 @@ test('rejects inconsistent sample rates rather than corrupting the merged WAV', 
     }
   };
   await assert.rejects(() => synthesizeEnpeScenes({
-    scenes: [{ narration: 'Birinci cümle. İkinci cümle.' }],
+    scenes: [{ narration: '[[kadin_1]]Birinci cümle. [[erkek_2]]İkinci cümle.' }],
     engine
   }), /örnekleme hızları eşleşmiyor/);
 });
