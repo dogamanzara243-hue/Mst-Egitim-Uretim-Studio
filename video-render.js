@@ -60,7 +60,7 @@ async function createVideo() {
     setStatus("Görseller hazırlanıyor…");
     const scenes=cards.map(card=>({
       heading:card.querySelector("strong")?.textContent||"",
-      narration:card.querySelector("p")?.textContent||""
+      narration:(card.querySelector("p")?.textContent||"").replace(/\[\[[a-z0-9_]+\]\]/gi,"").replace(/\s+/g," ").trim()
     }));
     const files=window.MSTSceneVisuals?.getFiles?.()||new Map();
     const images=await Promise.all(scenes.map(async(_,i)=>{
