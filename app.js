@@ -2,7 +2,7 @@
 const el = id => document.getElementById(id);
 let currentPackage = null;
 
-const APP_VERSION = "0.1.3";
+const APP_VERSION = "0.1.4";
 const SPEECH_RATE_WPM = 135;
 const PAUSE_SECONDS_PER_PARAGRAPH = 1.5;
 const DURATION_TOLERANCE_RATIO = 0.10;
@@ -137,11 +137,10 @@ function buildPackage() {
   el("downloadSrt").disabled = false;
   el("downloadVisualBrief").disabled = false;
   el("message").textContent = `Ön hazırlık paketi hazır: ${scenes.length} sahne. Tahmini anlatım: ${formatDuration(estimatedTotalSeconds)}. Hedef: ${formatDuration(targetSeconds)}. ${durationAssessment.note} Altyazı zamanları tahminidir.`;
-  el("progress").style.width = "32%";
-  document.querySelectorAll(".step em").forEach((node, index) => {
-    node.textContent = index === 0 ? "Tamamlandı" : index === 3 ? "Taslak hazır" : "Bekliyor";
-  });
   renderScenes(scenes);
+  // The legacy single-page progress elements are not part of the modular wizard.
+  // Keep scene generation independent from removed legacy DOM nodes.
+  window.dispatchEvent(new CustomEvent("mst:scenes-ready", { detail: { count: scenes.length } }));
 }
 
 function renderScenes(scenes) {
