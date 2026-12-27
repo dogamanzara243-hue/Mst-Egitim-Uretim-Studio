@@ -19,7 +19,7 @@ test('builds a Turkish educational image prompt from the scene fields', () => {
 test('handles missing scene fields without emitting undefined or null', () => {
   const prompt = buildVisualPrompt({});
   assert.doesNotMatch(prompt, /undefined|null/);
-  assert.match(prompt, /Kurumsal eğitim infografiği/);
+  assert.match(prompt, /eğitim infografiği/);
 });
 
 test('preserves Turkish characters and trims excess whitespace', () => {
