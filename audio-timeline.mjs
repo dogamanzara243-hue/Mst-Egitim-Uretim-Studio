@@ -48,21 +48,32 @@ export function buildSceneTimings(scenes, cues, duration) {
   const byIndex = new Map((Array.isArray(cues) ? cues : [])
     .filter(cue => Number.isInteger(cue.sceneIndex) && Number.isFinite(cue.start) && Number.isFinite(cue.end))
     .map(cue => [cue.sceneIndex, cue]));
-  const totalWeight = scenes.reduce((sum, scene) => sum + Math.max(1, String(scene.narration || "").length), 0);
-  let fallbackCursor = 0;
-  return scenes.map((scene, index) => {
+  const timings = new Array(scenes.length);
+  let index = 0;
+  let cursor = 0;
+  while (index < scenes.length) {
     const cue = byIndex.get(index);
     if (cue) {
-      fallbackCursor = Math.max(fallbackCursor, cue.end);
-      return { start: Math.max(0, cue.start), end: Math.min(duration, Math.max(cue.start, cue.end)) };
+      const start = Math.max(cursor, Math.max(0, cue.start));
+      const end = Math.min(duration, Math.max(start, cue.end));
+      timings[index] = { start, end };
+      cursor = end;
+      index++;
+      continue;
     }
-    const weight = Math.max(1, String(scene.narration || "").length);
-    const start = fallbackCursor;
-    const remainingWeight = scenes.slice(index).reduce((sum, item) => sum + Math.max(1, String(item.narration || "").length), 0);
-    const nextCue = [...byIndex.entries()].filter(([sceneIndex]) => sceneIndex > index).sort((a, b) => a[0] - b[0])[0]?.[1];
-    const boundary = nextCue ? nextCue.start : duration;
-    const end = Math.max(start, Math.min(boundary, start + (boundary - start) * weight / Math.max(1, remainingWeight)));
-    fallbackCursor = end;
-    return { start, end };
-  });
+    const groupStart = index;
+    while (index < scenes.length && !byIndex.has(index)) index++;
+    const nextCue = byIndex.get(index);
+    const boundary = nextCue ? Math.max(cursor, nextCue.start) : duration;
+    const weights = scenes.slice(groupStart, index).map(scene => Math.max(1, String(scene.narration || "").length));
+    const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+    let offset = cursor;
+    for (let j = groupStart; j < index; j++) {
+      const end = j === index - 1 ? boundary : offset + (boundary - cursor) * weights[j - groupStart] / totalWeight;
+      timings[j] = { start: offset, end: Math.max(offset, end) };
+      offset = end;
+    }
+    cursor = boundary;
+  }
+  return timings;
 }
