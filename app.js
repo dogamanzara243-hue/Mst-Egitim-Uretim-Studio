@@ -2,7 +2,7 @@
 const el = id => document.getElementById(id);
 let currentPackage = null;
 
-const APP_VERSION = "0.1.4";
+const APP_VERSION = "0.1.9";
 const SPEECH_RATE_WPM = 135;
 const PAUSE_SECONDS_PER_PARAGRAPH = 1.5;
 const DURATION_TOLERANCE_RATIO = 0.10;
@@ -239,7 +239,7 @@ function renderScenes(scenes) {
     '<label>Sahne türü</label><select data-scene-type>' + ["Giriş","Tanım","Açıklama","Örnek","Uyarı","Sonuç","Özet"].map(type => '<option' + (type === scene.scene_type ? ' selected' : '') + '>' + type + '</option>').join("") + '</select>' +
     '<label>Anlatım metni</label><textarea class="scene-edit-text" data-scene-narration rows="4">' + escapeHtml(scene.narration) + '</textarea>' +
     '<strong class="scene-render-title" hidden>' + escapeHtml(scene.heading) + '</strong><p data-render-narration hidden>' + escapeHtml(scene.narration) + '</p><small data-scene-stats>' + scene.word_count + ' kelime · yaklaşık ' + scene.estimated_seconds + ' sn</small>' +
-    '<div class="scene-suggestion"><b>Görsel önerisi</b><p data-scene-visual-direction>' + escapeHtml(scene.visual_direction) + '</p></div>'
+    '<div class="scene-suggestion"><b>Görsel önerisi</b><p data-scene-visual-direction>' + escapeHtml(scene.visual_direction) + '</p></div>' +
     '<div class="scene-visual"><label for="sceneImage-' + scene.scene_number + '">Bu sahneye görsel ekle</label>' +
     '<input id="sceneImage-' + scene.scene_number + '" type="file" accept="image/jpeg,image/png,image/webp" data-scene-image="' + scene.scene_number + '">' +
     '<div class="scene-image-preview" data-image-preview="' + scene.scene_number + '"><span>Henüz görsel seçilmedi</span></div>' +
