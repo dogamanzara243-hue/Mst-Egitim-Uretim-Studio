@@ -2,7 +2,7 @@
 const el = id => document.getElementById(id);
 let currentPackage = null;
 
-const APP_VERSION = "0.1.9";
+const APP_VERSION = "0.2.0";
 const SPEECH_RATE_WPM = 135;
 const PAUSE_SECONDS_PER_PARAGRAPH = 1.5;
 const DURATION_TOLERANCE_RATIO = 0.10;
@@ -151,9 +151,10 @@ function refreshPackageFromEditor() {
     const narration = card.querySelector("[data-scene-narration]")?.value.trim() || "";
     const heading = card.querySelector("[data-scene-heading]")?.value.trim() || "Sahne " + (index + 1);
     const type = card.querySelector("[data-scene-type]")?.value || "Açıklama";
+    const voiceId = card.querySelector("[data-scene-voice]")?.value || "kadin_1";
     const duration = estimateSpeechSeconds(narration);
     const scene = {
-      scene_number: index + 1, scene_type: type, heading, narration,
+      scene_number: index + 1, scene_type: type, heading, narration, voiceId,
       visual_direction: makeVisualDirection(type, narration),
       word_count: countWords(narration), estimated_seconds: duration,
       start_seconds: cursor, end_seconds: cursor + duration
@@ -237,6 +238,7 @@ function renderScenes(scenes) {
     '<div class="scene-meta">SAHNE ' + scene.scene_number + ' · ' + formatDuration(scene.start_seconds) + ' – ' + formatDuration(scene.end_seconds) + '</div>' +
     '<label>Başlık</label><input class="scene-edit-input" data-scene-heading value="' + escapeHtml(scene.heading) + '">' +
     '<label>Sahne türü</label><select data-scene-type>' + ["Giriş","Tanım","Açıklama","Örnek","Uyarı","Sonuç","Özet"].map(type => '<option' + (type === scene.scene_type ? ' selected' : '') + '>' + type + '</option>').join("") + '</select>' +
+    '<label>Varsayılan konuşmacı</label><select data-scene-voice><option value="kadin_1"' + ((scene.voiceId || "kadin_1") === "kadin_1" ? ' selected' : '') + '>Kadın 1</option><option value="erkek_4"' + (scene.voiceId === "erkek_4" ? ' selected' : '') + '>Erkek 4</option><option value="erkek_3"' + (scene.voiceId === "erkek_3" ? ' selected' : '') + '>Erkek 3</option><option value="erkek_2"' + (scene.voiceId === "erkek_2" ? ' selected' : '') + '>Erkek 2</option><option value="erkek_1"' + (scene.voiceId === "erkek_1" ? ' selected' : '') + '>Erkek 1</option><option value="kadin_4"' + (scene.voiceId === "kadin_4" ? ' selected' : '') + '>Kadın 4</option><option value="kadin_2"' + (scene.voiceId === "kadin_2" ? ' selected' : '') + '>Kadın 2</option><option value="erkek_5"' + (scene.voiceId === "erkek_5" ? ' selected' : '') + '>Erkek 5</option><option value="kadin_3"' + (scene.voiceId === "kadin_3" ? ' selected' : '') + '>Kadın 3</option></select>' +
     '<label>Anlatım metni</label><textarea class="scene-edit-text" data-scene-narration rows="4">' + escapeHtml(scene.narration) + '</textarea>' +
     '<strong class="scene-render-title" hidden>' + escapeHtml(scene.heading) + '</strong><p data-render-narration hidden>' + escapeHtml(scene.narration) + '</p><small data-scene-stats>' + scene.word_count + ' kelime · yaklaşık ' + scene.estimated_seconds + ' sn</small>' +
     '<div class="scene-suggestion"><b>Görsel önerisi</b><p data-scene-visual-direction>' + escapeHtml(scene.visual_direction) + '</p></div>' +
@@ -308,7 +310,7 @@ el("preview").addEventListener("input", event => {
   if (event.target.matches("[data-scene-heading],[data-scene-narration]")) refreshPackageFromEditor();
 });
 el("preview").addEventListener("change", event => {
-  if (event.target.matches("[data-scene-type]")) refreshPackageFromEditor();
+  if (event.target.matches("[data-scene-type],[data-scene-voice]")) refreshPackageFromEditor();
 });
 el("download").addEventListener("click", downloadJson);
 el("downloadSrt").addEventListener("click", downloadSrt);

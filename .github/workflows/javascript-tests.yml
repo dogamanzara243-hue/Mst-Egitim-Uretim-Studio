@@ -1,0 +1,23 @@
+name: JavaScript tests
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check app.js
+      - run: node --check --input-type=module < tts-ui.js
+      - run: node --check --input-type=module < video-render.js
+      - run: node --check enpe-tts-engine.mjs
+      - run: node --check enpe-multi-speaker.mjs
+      - run: node --check audio-timeline.mjs
+      - run: node --check multi-speaker.mjs
+      - run: node --test tests/*.test.mjs
