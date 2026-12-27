@@ -40,3 +40,29 @@ export function wavBlob(samples, sampleRate) {
   }
   return new Blob([buffer], { type: "audio/wav" });
 }
+
+export function buildSceneTimings(scenes, cues, duration) {
+  if (!Array.isArray(scenes) || !Number.isFinite(duration) || duration < 0) {
+    throw new TypeError("Geçerli sahne listesi ve ses süresi gerekli.");
+  }
+  const byIndex = new Map((Array.isArray(cues) ? cues : [])
+    .filter(cue => Number.isInteger(cue.sceneIndex) && Number.isFinite(cue.start) && Number.isFinite(cue.end))
+    .map(cue => [cue.sceneIndex, cue]));
+  const totalWeight = scenes.reduce((sum, scene) => sum + Math.max(1, String(scene.narration || "").length), 0);
+  let fallbackCursor = 0;
+  return scenes.map((scene, index) => {
+    const cue = byIndex.get(index);
+    if (cue) {
+      fallbackCursor = Math.max(fallbackCursor, cue.end);
+      return { start: Math.max(0, cue.start), end: Math.min(duration, Math.max(cue.start, cue.end)) };
+    }
+    const weight = Math.max(1, String(scene.narration || "").length);
+    const start = fallbackCursor;
+    const remainingWeight = scenes.slice(index).reduce((sum, item) => sum + Math.max(1, String(item.narration || "").length), 0);
+    const nextCue = [...byIndex.entries()].filter(([sceneIndex]) => sceneIndex > index).sort((a, b) => a[0] - b[0])[0]?.[1];
+    const boundary = nextCue ? nextCue.start : duration;
+    const end = Math.max(start, Math.min(boundary, start + (boundary - start) * weight / Math.max(1, remainingWeight)));
+    fallbackCursor = end;
+    return { start, end };
+  });
+}
