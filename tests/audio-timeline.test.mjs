@@ -12,6 +12,10 @@ test('merges voice segments with silence and derives exact cue times', () => {
     { start: 0, end: 0.2, text: 'Merhaba.', voiceId: 'kadin_1' },
     { start: 0.4, end: 0.5, text: 'Selam.', voiceId: 'erkek_2' }
   ]);
+  assert.deepEqual(result.sceneCues, [
+    { start: 0, end: 0.2, text: 'Merhaba.', sceneIndex: 0 },
+    { start: 0.4, end: 0.5, text: 'Selam.', sceneIndex: 1 }
+  ]);
   assert.equal(result.duration, 0.5);
 });
 
