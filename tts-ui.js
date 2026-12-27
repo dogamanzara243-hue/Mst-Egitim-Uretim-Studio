@@ -116,6 +116,13 @@ async function generate() {
   busy = true;
   const button = byId("generateAudio"); button.disabled = true;
   byId("downloadAudio").disabled = true; byId("downloadRealSrt").disabled = true;
+  // Never let a failed regeneration leave an older recording available to the video renderer.
+  audioBlob = null; cuesForVideo = []; subtitleCues = []; lastSrt = "";
+  window.MSTTTS = null;
+  if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
+  if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+  byId("ttsPlayer").removeAttribute("src"); byId("ttsPlayer").hidden = true; byId("ttsPlayer").load();
+  window.dispatchEvent(new CustomEvent("mst:audio-cleared"));
   try {
     if (byId("ttsEngine").value === "enpe") {
       const mode = byId("enpeMode").value, engine = await loadEnpe(mode);
