@@ -2,7 +2,7 @@
 const el = id => document.getElementById(id);
 let currentPackage = null;
 
-const APP_VERSION = "0.1.4";
+const APP_VERSION = "0.1.9";
 const SPEECH_RATE_WPM = 135;
 const PAUSE_SECONDS_PER_PARAGRAPH = 1.5;
 const DURATION_TOLERANCE_RATIO = 0.10;
@@ -68,15 +68,72 @@ function assessDuration(estimatedSeconds, targetSeconds) {
   return { status: "longer_than_target", note: `Metin hedef süreyi yaklaşık ${formatDuration(Math.abs(difference))} aşıyor. Anlatımı kısaltın veya daha uzun bir hedef süre seçin.` };
 }
 
+function splitLongParagraph(paragraph, maxWords = 72) {
+  const sentences = paragraph.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [paragraph];
+  const chunks = [];
+  let current = "";
+  for (const raw of sentences) {
+    const sentence = raw.trim();
+    if (!sentence) continue;
+    if (current && countWords(current + " " + sentence) > maxWords) {
+      chunks.push(current.trim());
+      current = sentence;
+    } else {
+      current = current ? current + " " + sentence : sentence;
+    }
+  }
+  if (current.trim()) chunks.push(current.trim());
+  return chunks;
+}
+
+function classifyScene(text, index, total) {
+  const value = text.toLocaleLowerCase("tr-TR");
+  if (index === 0) return "Giriş";
+  if (index === total - 1) return "Özet";
+  if (/örneğin|örnek olarak|uygulamada|senaryo/.test(value)) return "Örnek";
+  if (/dikkat|uyarı|tehlike|risk|yanlış|sakıncalı/.test(value)) return "Uyarı";
+  if (/nedir|tanım|ifade eder|anlamına gelir|kavram/.test(value)) return "Tanım";
+  if (/sonuç olarak|özetle|bu nedenle|dolayısıyla/.test(value)) return "Sonuç";
+  return "Açıklama";
+}
+
+function makeHeading(paragraph, index, type) {
+  const clean = paragraph.replace(/^[\s•\-–—]+/, "").trim();
+  const firstSentence = (clean.match(/^.{1,100}?(?:[.!?]|$)/u) || [clean])[0];
+  let heading = firstSentence
+    .replace(/^(?:bu bölümde|bu derste|öncelikle|şimdi)\s+/i, "")
+    .replace(/[.!?]+$/, "")
+    .trim();
+  if (heading.length > 58) heading = heading.slice(0, 55).replace(/\s+\S*$/, "") + "…";
+  if (heading.length < 8) heading = type + " · Sahne " + (index + 1);
+  return heading.charAt(0).toLocaleUpperCase("tr-TR") + heading.slice(1);
+}
+
+function makeVisualDirection(type, paragraph) {
+  const base = {
+    "Giriş": "Dersin ana kavramını tanıtan sade bir açılış infografiği; tek ana başlık ve anlaşılır bir sembol.",
+    "Tanım": "Kavramı kısa etiketler ve basit bir şema ile açıklayan eğitim infografiği.",
+    "Örnek": "Metindeki örneği temsil eden, gerçek uygulama talimatı içermeyen basit senaryo çizimi.",
+    "Uyarı": "Dikkat edilmesi gereken noktaları belirgin ama sakin bir uyarı kartı ve sembollerle göster.",
+    "Özet": "Ana öğrenme noktalarını 3 kısa madde halinde toparlayan kapanış infografiği.",
+    "Sonuç": "Sonuç ve çıkarımı öne çıkaran sade özet kartı.",
+    "Açıklama": "Metindeki ana ilişkiyi adım adım değil, kavramsal bir şema ve kısa etiketlerle açıkla."
+  }[type] || "Sade ve okunaklı bir eğitim infografiği hazırla.";
+  return base + " İçerikte olmayan teknik değer, işlem adımı veya güvenlik iddiası ekleme.";
+}
+
 function makeScenes(paragraphs) {
+  const units = paragraphs.flatMap(paragraph => splitLongParagraph(paragraph));
   let cursor = 0;
-  return paragraphs.map((paragraph, index) => {
+  return units.map((paragraph, index) => {
+    const type = classifyScene(paragraph, index, units.length);
     const duration = estimateSpeechSeconds(paragraph);
     const scene = {
       scene_number: index + 1,
-      heading: index === 0 ? "Konuya giriş" : `Temel açıklama ${index + 1}`,
+      scene_type: type,
+      heading: makeHeading(paragraph, index, type),
       narration: paragraph,
-      visual_direction: "Kavramı sade ve etiketli bir eğitim infografiğiyle açıkla. Gerçek kurtarma uygulaması, ankraj seçimi, yük değeri veya operasyonel talimat gösterme.",
+      visual_direction: makeVisualDirection(type, paragraph),
       word_count: countWords(paragraph),
       estimated_seconds: duration,
       start_seconds: cursor,
@@ -85,6 +142,37 @@ function makeScenes(paragraphs) {
     cursor += duration;
     return scene;
   });
+}
+
+function refreshPackageFromEditor() {
+  if (!currentPackage) return;
+  let cursor = 0;
+  currentPackage.scenes = [...document.querySelectorAll("[data-scene-card]")].map((card, index) => {
+    const narration = card.querySelector("[data-scene-narration]")?.value.trim() || "";
+    const heading = card.querySelector("[data-scene-heading]")?.value.trim() || "Sahne " + (index + 1);
+    const type = card.querySelector("[data-scene-type]")?.value || "Açıklama";
+    const duration = estimateSpeechSeconds(narration);
+    const scene = {
+      scene_number: index + 1, scene_type: type, heading, narration,
+      visual_direction: makeVisualDirection(type, narration),
+      word_count: countWords(narration), estimated_seconds: duration,
+      start_seconds: cursor, end_seconds: cursor + duration
+    };
+    cursor += duration;
+    card.dataset.sceneCard = String(index + 1);
+    const meta = card.querySelector(".scene-meta");
+    if (meta) meta.textContent = "SAHNE " + (index + 1) + " · " + formatDuration(scene.start_seconds) + " – " + formatDuration(scene.end_seconds);
+    const stats = card.querySelector("[data-scene-stats]");
+    if (stats) stats.textContent = scene.word_count + " kelime · yaklaşık " + duration + " sn";
+    const visual = card.querySelector("[data-scene-visual-direction]");
+    if (visual) visual.textContent = scene.visual_direction;
+    return scene;
+  });
+  currentPackage.estimated_total_seconds = cursor;
+  currentPackage.duration_difference_seconds = currentPackage.target_duration_seconds - cursor;
+  currentPackage.duration_assessment = assessDuration(cursor, currentPackage.target_duration_seconds).status;
+  currentPackage.duration_note = assessDuration(cursor, currentPackage.target_duration_seconds).note;
+  el("message").textContent = "Sahne düzenlemeleri kaydedildi. " + currentPackage.scenes.length + " sahne · tahmini " + formatDuration(cursor) + ".";
 }
 
 function buildPackage() {
@@ -147,9 +235,11 @@ function renderScenes(scenes) {
   el("preview").innerHTML = scenes.map(scene =>
     '<article class="scene-card" data-scene-card="' + scene.scene_number + '">' +
     '<div class="scene-meta">SAHNE ' + scene.scene_number + ' · ' + formatDuration(scene.start_seconds) + ' – ' + formatDuration(scene.end_seconds) + '</div>' +
-    '<strong>' + escapeHtml(scene.heading) + '</strong>' +
-    '<p>' + escapeHtml(scene.narration) + '</p>' +
-    '<small>' + scene.word_count + ' kelime · yaklaşık ' + scene.estimated_seconds + ' sn</small>' +
+    '<label>Başlık</label><input class="scene-edit-input" data-scene-heading value="' + escapeHtml(scene.heading) + '">' +
+    '<label>Sahne türü</label><select data-scene-type>' + ["Giriş","Tanım","Açıklama","Örnek","Uyarı","Sonuç","Özet"].map(type => '<option' + (type === scene.scene_type ? ' selected' : '') + '>' + type + '</option>').join("") + '</select>' +
+    '<label>Anlatım metni</label><textarea class="scene-edit-text" data-scene-narration rows="4">' + escapeHtml(scene.narration) + '</textarea>' +
+    '<strong class="scene-render-title" hidden>' + escapeHtml(scene.heading) + '</strong><p data-render-narration hidden>' + escapeHtml(scene.narration) + '</p><small data-scene-stats>' + scene.word_count + ' kelime · yaklaşık ' + scene.estimated_seconds + ' sn</small>' +
+    '<div class="scene-suggestion"><b>Görsel önerisi</b><p data-scene-visual-direction>' + escapeHtml(scene.visual_direction) + '</p></div>' +
     '<div class="scene-visual"><label for="sceneImage-' + scene.scene_number + '">Bu sahneye görsel ekle</label>' +
     '<input id="sceneImage-' + scene.scene_number + '" type="file" accept="image/jpeg,image/png,image/webp" data-scene-image="' + scene.scene_number + '">' +
     '<div class="scene-image-preview" data-image-preview="' + scene.scene_number + '"><span>Henüz görsel seçilmedi</span></div>' +
@@ -206,6 +296,20 @@ function downloadVisualBrief() {
 }
 
 el("prepare").addEventListener("click", buildPackage);
+el("preview").addEventListener("input", event => {
+  if (event.target.matches("[data-scene-heading]")) {
+    const strong = event.target.closest("[data-scene-card]")?.querySelector("strong");
+    if (strong) strong.textContent = event.target.value;
+  }
+  if (event.target.matches("[data-scene-narration]")) {
+    const paragraph = event.target.closest("[data-scene-card]")?.querySelector("p[data-render-narration]");
+    if (paragraph) paragraph.textContent = event.target.value;
+  }
+  if (event.target.matches("[data-scene-heading],[data-scene-narration]")) refreshPackageFromEditor();
+});
+el("preview").addEventListener("change", event => {
+  if (event.target.matches("[data-scene-type]")) refreshPackageFromEditor();
+});
 el("download").addEventListener("click", downloadJson);
 el("downloadSrt").addEventListener("click", downloadSrt);
 el("downloadVisualBrief").addEventListener("click", downloadVisualBrief);
