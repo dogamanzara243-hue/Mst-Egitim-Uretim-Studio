@@ -13,4 +13,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --check app.js
+      - run: node --check --input-type=module < tts-ui.js
       - run: node --test tests/*.test.mjs
