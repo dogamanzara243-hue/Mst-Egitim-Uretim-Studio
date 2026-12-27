@@ -39,7 +39,8 @@ async function loadEngine() {
 }
 async function generate() {
   if (busy) return;
-  const paragraphs = byId("script").value.trim().split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const sceneTexts = [...document.querySelectorAll("[data-scene-card] [data-scene-narration]")].map(x => x.value.trim()).filter(Boolean);
+  const paragraphs = sceneTexts.length ? sceneTexts : byId("script").value.trim().split(/\n+/).map(x => x.trim()).filter(Boolean);
   if (!paragraphs.length) { status("Önce anlatım metnini girin.", true); return; }
   busy = true;
   const button = byId("generateAudio"); button.disabled = true;
