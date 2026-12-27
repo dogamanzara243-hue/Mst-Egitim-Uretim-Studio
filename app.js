@@ -128,7 +128,7 @@ function buildPackage() {
       "Oluşturulan SRT tahmini zaman kodları içerir; gerçek ses altyazısı değildir.",
       "Bu sürüm gerçek MP3 veya ses dosyası üretmez.",
       "Bu sürüm yapay zekâ görseli üretmez; sahne başına görsel üretim brief'i hazırlar.",
-      "Bu sürüm MP4 montajı yapmaz.",
+      "Bu sürüm tarayıcı desteğine göre WebM video montajı yapar; MP4 çıktısı sağlamaz.",
       "Hedef süre ile tahmini anlatım süresi arasındaki fark kullanıcıya bildirilir; metin sessizlik eklenerek zorla uzatılmaz."
     ]
   };

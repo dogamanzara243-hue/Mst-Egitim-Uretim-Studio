@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14243a">
 <title>MST Eğitim Üretim Stüdyosu</title>
-<link rel="stylesheet" href="styles.css?v=0.1.6">
+<link rel="stylesheet" href="styles.css?v=0.1.7">
 </head>
 <body>
 <section id="loginScreen" class="auth-screen">
@@ -23,72 +23,100 @@
 </section>
 <div id="appShell" hidden>
 <header class="hero"><div class="wrap">
-  <div class="eyebrow">BAĞIMSIZ EĞİTİM İÇERİK ÜRETİM MERKEZİ · SÜRÜM 0.1.6</div>
+  <div class="eyebrow">BAĞIMSIZ EĞİTİM İÇERİK ÜRETİM MERKEZİ · SÜRÜM 0.1.7</div>
   <h1>MST Eğitim Üretim Stüdyosu</h1>
-  <p>Onaylı eğitim içeriğinden sahne planı, altyazı taslağı ve görsel üretim brief'i hazırlayın.</p>
+  <p>Bir ders fikrinden seslendirilmiş, görselli ve altyazılı eğitim videosuna adım adım ilerleyin.</p>
 </div></header>
-<main class="wrap">
-  <div class="notice"><strong>Üretim durumu:</strong> Sahne planı, Türkçe seslendirme, görsel seçimi ve tarayıcıda WebM video üretimi.</div>
-  <div class="layout">
-    <section class="panel">
-      <div class="panel-head"><h2>Mikro ders bilgileri</h2><span class="tag">Sürüm 0.1.6</span></div>
-      <label for="course">Eğitim</label><input id="course" value="Yüksekten ve Derinden Kurtarmada Ana Emniyet Noktaları">
-      <div class="two">
-        <div><label for="code">Mikro ders kodu</label><input id="code" value="1.2.1"></div>
-        <div><label for="duration">Hedef süre</label><select id="duration"><option>4 dakika</option><option>2 dakika</option><option>3 dakika</option><option>5 dakika</option></select></div>
-      </div>
-      <label for="title">Video başlığı</label><input id="title" value="Ankraj Nedir?">
-      <label for="script">Anlatım metni</label>
-      <textarea id="script">Ankraj, bir emniyet veya kurtarma sisteminin bağlantı kurduğu doğal ya da yapısal dayanağı ifade eden teknik bir kavramdır.
+<main class="wrap wizard-wrap">
+  <div class="notice"><strong>Üretim akışı:</strong> Her aşamayı ayrı ekranda tamamlayın. İstediğiniz zaman önceki aşamaya dönerek düzenleme yapabilirsiniz.</div>
+  <nav class="wizard-nav" aria-label="Video üretim adımları">
+    <button class="wizard-nav-item active" type="button" data-go-step="1"><span>01</span><b>Ders</b><small>Bilgiler ve metin</small></button>
+    <button class="wizard-nav-item" type="button" data-go-step="2" disabled><span>02</span><b>Ses</b><small>Türkçe seslendirme</small></button>
+    <button class="wizard-nav-item" type="button" data-go-step="3" disabled><span>03</span><b>Sahneler</b><small>Görseller</small></button>
+    <button class="wizard-nav-item" type="button" data-go-step="4" disabled><span>04</span><b>Altyazı</b><small>Senkron ve SRT</small></button>
+    <button class="wizard-nav-item" type="button" data-go-step="5" disabled><span>05</span><b>Video</b><small>Montaj ve çıktı</small></button>
+  </nav>
+  <div class="wizard-layout">
+    <div class="wizard-main">
+      <section class="wizard-panel active" data-wizard-panel="1">
+        <div class="wizard-heading"><span>ADIM 01 / 05</span><h2>Ders bilgileri ve senaryo</h2><p>Eğitim bilgilerini girin, anlatım metnini hazırlayın ve sahne planını oluşturun.</p></div>
+        <label for="course">Eğitim adı</label><input id="course" value="Yüksekten ve Derinden Kurtarmada Ana Emniyet Noktaları">
+        <div class="two">
+          <div><label for="code">Mikro ders kodu</label><input id="code" value="1.2.1"></div>
+          <div><label for="duration">Hedef süre</label><select id="duration"><option value="4">4 dakika</option><option value="2">2 dakika</option><option value="3">3 dakika</option><option value="5">5 dakika</option><option value="8">8 dakika</option><option value="10">10 dakika</option></select></div>
+        </div>
+        <label for="title">Video / ders başlığı</label><input id="title" value="Ankraj Nedir?">
+        <label for="script">Anlatım metni</label>
+        <textarea id="script">Ankraj, bir emniyet veya kurtarma sisteminin bağlantı kurduğu doğal ya da yapısal dayanağı ifade eden teknik bir kavramdır.
 
 Ankrajı yalnızca bir bağlantı noktası olarak görmek doğru değildir. Güvenilirlik; dayanağın yapısal özelliklerine, bağlantı koşullarına, kullanılan ekipmanlara, sistem tasarımına ve çevresel şartlara bağlı olarak değerlendirilir.
 
 Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir ankraj olduğu anlamına gelmez. Teknik uygunluk, ilgili faaliyet alanının standartları ve yetkin kişilerin değerlendirmesi çerçevesinde doğrulanmalıdır.</textarea>
-      <div class="two">
-        <div><label for="ratio">Video oranı</label><select id="ratio"><option value="16:9">Yatay 16:9</option><option value="9:16">Dikey 9:16</option><option value="1:1">Kare 1:1</option></select></div>
-        <div><label for="resolution">Çözünürlük</label><select id="resolution"><option>720p</option><option>1080p</option></select></div>
-      </div>
-      <label for="voice">Seslendirme tercihi</label><select id="voice"><option>EMA Lightning · Türkçe yapay zekâ sesi</option></select>
-<section class="tts-panel" aria-labelledby="ttsTitle">
-<h3 id="ttsTitle">Ücretsiz Türkçe yapay zekâ seslendirme</h3>
-<p class="muted">Ses cihazınızda üretilir. İlk kullanımda model dosyaları indirilir ve tarayıcı önbelleğinde saklanır.</p>
-<button id="generateAudio" class="primary" type="button">Metni seslendir</button>
-<p id="ttsStatus" class="muted" data-state="info" role="status">Ses modeli henüz yüklenmedi.</p>
-<audio id="ttsPlayer" controls hidden></audio>
-<div class="actions"><button id="downloadAudio" class="secondary" type="button" disabled>WAV indir</button><button id="downloadRealSrt" class="secondary" type="button" disabled>Ses süreli SRT indir</button></div>
-<p class="tiny muted">Model: EMA Lightning · Türkçe tek varsayılan ses · Apache-2.0.</p>
-</section>
-<section class="video-export-panel" aria-labelledby="videoExportTitle">
-  <h3 id="videoExportTitle">Video oluşturma</h3>
-  <p class="muted">Hazırladığınız sahne görselleri ve Türkçe seslendirme birleştirilerek tarayıcıda video hazırlanır. İşlem cihazınızda yapılır.</p>
-  <button id="renderVideo" class="primary" type="button" disabled>Videoyu oluştur</button>
-  <p id="videoStatus" class="muted" role="status">Önce sahne planı oluşturun, görselleri ekleyin ve metni seslendirin.</p>
-  <progress id="videoProgress" max="100" value="0" hidden></progress>
-  <video id="videoPreview" controls playsinline hidden></video>
-  <a id="downloadVideo" class="video-download" hidden>Videoyu indir</a>
-  <p class="tiny muted">Bu sürüm cihaz desteğine göre WebM kaydeder. MP4 desteği yoksa MP4 olarak adlandırılmaz veya dönüştürülmüş gibi gösterilmez.</p>
-</section>
-      <div class="actions"><button id="prepare" class="primary" type="button">Sahne planını oluştur</button><button id="download" class="secondary" type="button" disabled>JSON indir</button></div>
-      <div class="actions">
-        <button id="downloadSrt" class="secondary" type="button" disabled>SRT indir</button>
-        <button id="downloadVisualBrief" class="secondary" type="button" disabled>Görsel brief'i indir</button>
-      </div>
-    </section>
-    <aside class="panel">
-      <h2>Üretim aşamaları</h2>
-      <div class="steps">
-        <div class="step"><span>1</span><div><b>Metin ve senaryo</b><small>Metnin sahnelere ayrılması</small></div><em>Bekliyor</em></div>
-        <div class="step"><span>2</span><div><b>Görseller</b><small>Her sahne için görsel brief'i</small></div><em>Bekliyor</em></div>
-        <div class="step"><span>3</span><div><b>Seslendirme</b><small>Türkçe TTS / ses dosyası</small></div><em>Bekliyor</em></div>
-        <div class="step"><span>4</span><div><b>Altyazı</b><small>Tahmini zaman kodlu SRT taslağı</small></div><em>Bekliyor</em></div>
-        <div class="step"><span>5</span><div><b>MP4 montaj</b><small>Görsel ve ses birleştirme</small></div><em>Bekliyor</em></div>
-        <div class="step"><span>6</span><div><b>Kalite kontrol</b><small>Ses, görüntü ve dosya kontrolü</small></div><em>Bekliyor</em></div>
-      </div>
-      <div class="progress"><span id="progress"></span></div>
-      <p id="message" class="muted" role="status">Henüz sahne planı oluşturulmadı.</p>
-      <h2 class="preview-title">Sahne önizlemesi</h2>
-      <div id="preview" class="preview"><div><small>İLK SAHNE</small><strong>Ankraj Nedir?</strong><small>Teknik eğitim · 1.2.1</small></div></div>
-      <p class="muted tiny">Altyazı zamanları tahminidir; gerçek ses kaydıyla yeniden senkronize edilmelidir.</p>
+        <div class="two">
+          <div><label for="ratio">Video oranı</label><select id="ratio"><option value="16:9">Yatay 16:9</option><option value="9:16">Dikey 9:16</option><option value="1:1">Kare 1:1</option></select></div>
+          <div><label for="resolution">Çözünürlük</label><select id="resolution"><option>720p</option><option>1080p</option></select></div>
+        </div>
+        <label for="voice">Seslendirme tercihi</label><select id="voice"><option>EMA Lightning · Türkçe yapay zekâ sesi</option></select>
+        <div class="actions"><button id="prepare" class="primary" type="button">Sahne planını oluştur</button><button id="download" class="secondary" type="button" disabled>JSON indir</button></div>
+        <p id="message" class="muted" role="status">Henüz sahne planı oluşturulmadı.</p>
+        <div class="wizard-actions"><span class="muted">Sahne planı hazırlandıktan sonra seslendirmeye geçin.</span><button class="primary" type="button" data-next-step="2">Seslendirmeye geç <span aria-hidden="true">→</span></button></div>
+      </section>
+      <section class="wizard-panel" data-wizard-panel="2">
+        <div class="wizard-heading"><span>ADIM 02 / 05</span><h2>Seslendirme stüdyosu</h2><p>Ders metnini Türkçe yapay zekâ sesiyle seslendirin, dinleyin ve WAV dosyasını alın.</p></div>
+        <section class="tts-panel" aria-labelledby="ttsTitle">
+          <h3 id="ttsTitle">Ücretsiz Türkçe yapay zekâ seslendirme</h3>
+          <p class="muted">Ses cihazınızda üretilir. İlk kullanımda model dosyaları indirilebilir; sonraki kullanımlarda tarayıcı önbelleği kullanılır.</p>
+          <button id="generateAudio" class="primary" type="button">Metni seslendir</button>
+          <p id="ttsStatus" class="muted" data-state="info" role="status">Ses modeli henüz yüklenmedi.</p>
+          <audio id="ttsPlayer" controls hidden></audio>
+          <div class="actions"><button id="downloadAudio" class="secondary" type="button" disabled>WAV indir</button><button id="downloadRealSrt" class="secondary" type="button" disabled>Ses süreli SRT indir</button></div>
+          <p class="tiny muted">Model: EMA Lightning · Türkçe varsayılan ses · Apache-2.0.</p>
+        </section>
+        <div class="wizard-actions"><button class="secondary" type="button" data-prev-step="1">← Ders bilgilerine dön</button><button class="primary" type="button" data-next-step="3">Sahnelere geç →</button></div>
+      </section>
+      <section class="wizard-panel" data-wizard-panel="3">
+        <div class="wizard-heading"><span>ADIM 03 / 05</span><h2>Sahne ve görsel stüdyosu</h2><p>Oluşturulan her sahneyi inceleyin. Telefonunuzdan JPG, PNG veya WebP görsel ekleyin.</p></div>
+        <div class="scene-toolbar"><span id="sceneCount" class="tag">Henüz sahne yok</span><span class="tiny muted">Görseller yerel olarak bu oturumda tutulur.</span></div>
+        <div id="preview" class="preview scene-list"><div class="empty-state">Önce 1. adımda sahne planını oluşturun.</div></div>
+        <div class="actions"><button id="downloadVisualBrief" class="secondary" type="button" disabled>Görsel brief'i indir</button><button id="downloadSrt" class="secondary" type="button" disabled>Tahmini SRT indir</button></div>
+        <div class="wizard-actions"><button class="secondary" type="button" data-prev-step="2">← Seslendirmeye dön</button><button class="primary" type="button" data-next-step="4">Altyazı aşamasına geç →</button></div>
+      </section>
+      <section class="wizard-panel" data-wizard-panel="4">
+        <div class="wizard-heading"><span>ADIM 04 / 05</span><h2>Altyazı ve zamanlama</h2><p>Gerçek ses kaydından üretilen zaman kodlu altyazıyı indirin. İsterseniz önceki adımlarda ses veya metni güncelleyebilirsiniz.</p></div>
+        <div class="subtitle-card">
+          <div class="subtitle-icon">CC</div><div><b>Ses süresine göre altyazı</b><p class="muted">SRT zamanları, üretilen WAV sesinin gerçek paragraf sürelerinden hesaplanır.</p></div>
+        </div>
+        <p id="subtitleStatus" class="muted">Seslendirme tamamlandığında altyazı dosyanız burada hazır olur.</p>
+        <button id="downloadRealSrtStage" class="primary" type="button" disabled>Gerçek süreli SRT indir</button>
+        <div class="wizard-actions"><button class="secondary" type="button" data-prev-step="3">← Sahnelere dön</button><button class="primary" type="button" data-next-step="5">Video montajına geç →</button></div>
+      </section>
+      <section class="wizard-panel" data-wizard-panel="5">
+        <div class="wizard-heading"><span>ADIM 05 / 05</span><h2>Video montaj stüdyosu</h2><p>Ses, sahneler ve altyazı zamanlamasını birleştirerek video çıktısı oluşturun.</p></div>
+        <section class="video-export-panel" aria-labelledby="videoExportTitle">
+          <div class="export-summary"><div><b id="exportTitle">Ders videosu</b><span id="exportMeta" class="muted">Sahne ve ses bilgileri hazırlanıyor</span></div><span class="tag">WebM</span></div>
+          <button id="renderVideo" class="primary render-button" type="button" disabled>▶ Videoyu oluştur</button>
+          <p id="videoStatus" class="muted" role="status">Önce sahne planını oluşturun, seslendirmeyi tamamlayın ve bu adıma gelin.</p>
+          <progress id="videoProgress" max="100" value="0" hidden></progress>
+          <video id="videoPreview" controls playsinline hidden></video>
+          <a id="downloadVideo" class="video-download" hidden>Videoyu indir</a>
+          <p class="tiny muted">Video telefonunuzun tarayıcısında hazırlanır. Bu sürüm WebM üretir; MP4 olarak sunulmaz. Uzun derslerde 720p kullanmanız önerilir.</p>
+        </section>
+        <div class="wizard-actions"><button class="secondary" type="button" data-prev-step="4">← Altyazıya dön</button><button class="secondary" type="button" data-go-step="1">Yeni ders oluştur</button></div>
+      </section>
+    </div>
+    <aside class="wizard-side">
+      <section class="panel side-panel">
+        <h2>Üretim kontrolü</h2>
+        <div class="side-progress"><span id="wizardProgress"></span></div>
+        <p id="wizardProgressText" class="muted">1 / 5 · Ders bilgileri</p>
+        <div class="side-checks">
+          <div class="side-check" data-check="1"><span>1</span><div><b>Ders ve senaryo</b><small>Bilgiler / sahne planı</small></div><em>Bekliyor</em></div>
+          <div class="side-check" data-check="2"><span>2</span><div><b>Seslendirme</b><small>Türkçe WAV</small></div><em>Bekliyor</em></div>
+          <div class="side-check" data-check="3"><span>3</span><div><b>Sahne görselleri</b><small>Görsel yükleme</small></div><em>Bekliyor</em></div>
+          <div class="side-check" data-check="4"><span>4</span><div><b>Altyazı</b><small>Gerçek ses zamanları</small></div><em>Bekliyor</em></div>
+          <div class="side-check" data-check="5"><span>5</span><div><b>Video çıktısı</b><small>Önizleme / indirme</small></div><em>Bekliyor</em></div>
+        </div>
+      </section>
       <section class="connection-box" aria-labelledby="connectionTitle">
         <h2 id="connectionTitle">Supabase bağlantısı</h2>
         <p id="supabaseStatus" class="connection-state" data-state="pending" role="status">Kontrol ediliyor…</p>
@@ -97,14 +125,15 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
       </section>
     </aside>
   </div>
-  <footer>API anahtarları tarayıcıda tutulmaz. Gerçek üretim servisleri sunucu tarafında çalıştırılmalıdır. Bu prototipe gizli veya operasyonel veri yüklemeyin.</footer>
+  <footer>Giriş sistemi ve Supabase bağlantısı korunur. Ses ve görseller bu sürümde tarayıcı oturumu içinde işlenir; sayfa kapatıldığında yerel sahne görselleri kalıcı olarak saklanmaz.</footer>
 </main>
 </div>
-<script src="app.js?v=0.1.6"></script>
+<script src="app.js?v=0.1.7"></script>
 <script type="module" src="supabase-status.js"></script>
 <script type="module" src="tts-ui.js"></script>
 <script type="module" src="scene-visuals.js"></script>
-<script type="module" src="video-render.js?v=0.1.6"></script>
+<script type="module" src="video-render.js?v=0.1.7"></script>
 <script type="module" src="auth.js"></script>
+<script src="wizard.js?v=0.1.7"></script>
 </body>
 </html>
