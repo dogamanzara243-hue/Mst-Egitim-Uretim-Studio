@@ -45,3 +45,9 @@ document.addEventListener("click", event => {
   if (input) input.value = "";
   button.hidden = true;
 });
+
+
+// Read-only bridge for the local video renderer. Files remain in this browser tab.
+window.MSTSceneVisuals = {
+  getFiles: () => new Map([...selectedImages].map(([number, item]) => [number, item.file]))
+};
