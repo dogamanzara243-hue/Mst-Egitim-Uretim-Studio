@@ -1,7 +1,7 @@
 import { EMA, RATE, wavBlob } from "./tts-engine.js";
 const byId = (id) => document.getElementById(id);
 const MODEL_BASE = "https://cdn.jsdelivr.net/gh/ozcancelik/ema-lightning-web@a9a688b19badc36486cdc2444ba957bc63ac860e/models/";
-let engine = null, audioUrl = null, lastSrt = "", busy = false;
+let engine = null, audioUrl = null, audioBlob = null, lastSrt = "", cuesForVideo = [], busy = false;
 function status(message, error = false) {
   const node = byId("ttsStatus"); node.textContent = message; node.dataset.state = error ? "error" : "info";
 }
@@ -58,6 +58,9 @@ async function generate() {
     }
     if (!allChunks.length) throw new Error("Ses üretilemedi; metni kontrol edin.");
     const wav = wavBlob(allChunks);
+    audioBlob = wav;
+    cuesForVideo = cues.map(cue => ({ ...cue }));
+    window.MSTTTS = { getAudioBlob: () => audioBlob, getCues: () => cuesForVideo.map(cue => ({ ...cue })) };
     if (audioUrl) URL.revokeObjectURL(audioUrl);
     audioUrl = URL.createObjectURL(wav); byId("ttsPlayer").src = audioUrl; byId("ttsPlayer").hidden = false;
     lastSrt = cues.map((cue, index) => `${index + 1}\n${timestamp(cue.start)} --> ${timestamp(cue.end)}\n${wrap(cue.text)}`).join("\n\n") + "\n";
