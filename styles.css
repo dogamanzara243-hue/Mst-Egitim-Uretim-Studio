@@ -9,3 +9,6 @@
 .tts-panel [data-state="error"]{color:#b42318}
 .tts-panel [data-state="info"]{overflow-wrap:anywhere}
 @media(max-width:480px){.tts-panel{padding:12px}.tts-panel .actions{flex-wrap:wrap}.tts-panel .actions button{flex:1 1 100%}}
+
+/* 0.1.5 scene image selection */
+.scene-visual{margin-top:12px;padding-top:10px;border-top:1px solid #33465e}.scene-visual label{color:#dce8f5;font-size:.78rem;margin:0 0 7px}.scene-visual input{min-height:40px;background:#fff;color:#172235;font-size:.78rem;padding:7px}.scene-image-preview{margin-top:8px;min-height:72px;display:grid;place-items:center;overflow:hidden;border:1px dashed #71849b;border-radius:9px;color:#aabbd0;font-size:.75rem;text-align:center;background:#101c2c}.scene-image-preview img{display:block;width:100%;max-height:220px;object-fit:contain}.scene-remove-image{width:100%;margin-top:8px;min-height:38px}

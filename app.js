@@ -145,13 +145,17 @@ function buildPackage() {
 }
 
 function renderScenes(scenes) {
-  el("preview").innerHTML = scenes.map(scene => `
-    <article class="scene-card">
-      <div class="scene-meta">SAHNE ${scene.scene_number} · ${formatDuration(scene.start_seconds)} – ${formatDuration(scene.end_seconds)}</div>
-      <strong>${escapeHtml(scene.heading)}</strong>
-      <p>${escapeHtml(scene.narration)}</p>
-      <small>${scene.word_count} kelime · yaklaşık ${scene.estimated_seconds} sn</small>
-    </article>`).join("");
+  el("preview").innerHTML = scenes.map(scene =>
+    '<article class="scene-card" data-scene-card="' + scene.scene_number + '">' +
+    '<div class="scene-meta">SAHNE ' + scene.scene_number + ' · ' + formatDuration(scene.start_seconds) + ' – ' + formatDuration(scene.end_seconds) + '</div>' +
+    '<strong>' + escapeHtml(scene.heading) + '</strong>' +
+    '<p>' + escapeHtml(scene.narration) + '</p>' +
+    '<small>' + scene.word_count + ' kelime · yaklaşık ' + scene.estimated_seconds + ' sn</small>' +
+    '<div class="scene-visual"><label for="sceneImage-' + scene.scene_number + '">Bu sahneye görsel ekle</label>' +
+    '<input id="sceneImage-' + scene.scene_number + '" type="file" accept="image/jpeg,image/png,image/webp" data-scene-image="' + scene.scene_number + '">' +
+    '<div class="scene-image-preview" data-image-preview="' + scene.scene_number + '"><span>Henüz görsel seçilmedi</span></div>' +
+    '<button class="secondary scene-remove-image" type="button" data-remove-image="' + scene.scene_number + '" hidden>Görseli kaldır</button></div></article>'
+  ).join("");
 }
 
 function downloadBlob(filename, content, mimeType) {
