@@ -77,3 +77,11 @@
 .wizard-panel .video-download{display:block}
 @media(max-width:850px){.wizard-layout{grid-template-columns:minmax(0,1fr)}.wizard-side{order:2}.wizard-nav{gap:5px}.wizard-nav-item{padding:9px 7px}.wizard-nav-item small{display:none}.wizard-nav-item b{font-size:.76rem}}
 @media(max-width:520px){.wizard-nav-item{align-items:center;text-align:center;padding:9px 3px}.wizard-nav-item span{font-size:.64rem}.wizard-nav-item b{font-size:.68rem}.wizard-panel{padding:15px;border-radius:14px}.wizard-heading h2{font-size:1.14rem}.wizard-actions{align-items:stretch;flex-wrap:wrap}.wizard-actions .muted{max-width:100%;flex:1 1 100%}.wizard-actions button{flex:1 1 100%;min-width:0}.wizard-panel .actions{flex-wrap:wrap}.wizard-panel .actions button{flex:1 1 100%}.side-check em{font-size:.62rem}}
+
+/* 0.1.9 editable smart storyboard */
+.scene-card .scene-edit-input,.scene-card .scene-edit-text,.scene-card [data-scene-type]{background:#fff;color:#172235;border:1px solid #9aabc0;margin:5px 0 9px;min-height:42px;font-size:.88rem}
+.scene-card .scene-edit-text{min-height:104px;line-height:1.5;resize:vertical}
+.scene-card label{color:#dce8f5;font-size:.75rem;margin:8px 0 3px}
+.scene-suggestion{margin-top:10px;padding:10px;border:1px solid #40536b;border-radius:9px;background:#102238}
+.scene-suggestion b{font-size:.76rem;color:#9fc5eb}
+.scene-suggestion p{font-size:.78rem;margin:5px 0 0;color:#d5dfeb}
