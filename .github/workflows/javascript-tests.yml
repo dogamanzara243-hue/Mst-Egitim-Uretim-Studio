@@ -20,4 +20,5 @@ jobs:
       - run: node --check enpe-multi-speaker.mjs
       - run: node --check audio-timeline.mjs
       - run: node --check multi-speaker.mjs
+      - run: node --check visual-prompt.mjs
       - run: node --test tests/*.test.mjs
