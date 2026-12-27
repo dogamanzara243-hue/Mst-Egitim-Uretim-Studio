@@ -28,20 +28,19 @@ async function getOrt() {
   }).then(runtime => {
     runtime.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
     runtime.env.wasm.numThreads = 1; runtime.env.wasm.proxy = false; return runtime;
-  });
+  }).catch(error => { ortPromise = null; throw error; });
   return ortPromise;
 }
 async function fetchBuf(url) {
-  try {
-    if ("caches" in globalThis) {
-      const cache = await caches.open("enpe-ai-tts-cache-v1");
-      const hit = await cache.match(url); if (hit) return hit.arrayBuffer();
-      const response = await fetch(url); if (!response.ok) throw new Error(`${url} HTTP ${response.status}`);
-      await cache.put(url, response.clone()); return response.arrayBuffer();
-    }
-  } catch (error) { if (error?.message?.includes("HTTP")) throw error; }
-  const response = await fetch(url); if (!response.ok) throw new Error(`${url} HTTP ${response.status}`);
-  return response.arrayBuffer();
+  let cache = null;
+  try { if ("caches" in globalThis) cache = await caches.open("enpe-ai-tts-cache-v1"); } catch {}
+  const hit = await cache?.match(url).catch(() => null);
+  if (hit) return hit.arrayBuffer();
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} HTTP ${response.status}`);
+  const buffer = await response.arrayBuffer();
+  try { await cache?.put(url, new Response(buffer.slice(0))); } catch {}
+  return buffer;
 }
 // Release inactive model sessions before loading another quality preset to limit mobile memory use.
 export async function releaseEnpeModelsExcept(mode) {
