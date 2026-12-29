@@ -155,7 +155,7 @@ timelineNode.addEventListener("change", event => {
   }
 });
 
-timelineNode.addEventListener("click", event => {
+timelineNode.addEventListener("click", async event => {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.dataset.slidePreview) {
@@ -249,7 +249,7 @@ async function createPresentationVideo() {
     recorder.start(1000);
     const audioStartAt = audioContext ? audioContext.currentTime + 0.08 : 0;
     for (const item of audioSources) {
-      if (item.source) item.source.start(audioStartAt, item.startSeconds);
+      if (item.source) item.source.start(audioStartAt + item.startSeconds);
       else item.start(audioStartAt);
     }
     const start = performance.now();
