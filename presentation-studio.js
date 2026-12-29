@@ -1,4 +1,3 @@
-      status("Slayt " + (timeline.findIndex(item => item.id === slide.id) + 1) + " için ses hazır. Video oluşturulurken slaytın başında çalacak.");
 import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
 import { getFadeThroughBackground, getScheduledSlideAudioTime } from "./presentation-render.mjs";
@@ -185,6 +184,8 @@ timelineNode.addEventListener("click", async event => {
       renderTimeline();
       updateTotal();
       slide.voiceStatus = "ready";
+      renderTimeline();
+      status("Slayt " + (timeline.findIndex(item => item.id === slide.id) + 1) + " için ses hazır. Video oluşturulurken slaytın başında çalacak.");
     } catch (error) {
       console.error(error);
       slide.audioBlob = null;
