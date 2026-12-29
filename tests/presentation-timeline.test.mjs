@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createSlideTimeline, updateSlideDuration, moveSlide, getTimelineDuration } from "../presentation-timeline.mjs";
+
+const slides = [{ id: "s1", title: "Giriş" }, { id: "s2", title: "Konu" }];
+
+test("creates a default timeline with editable per-slide durations", () => {
+  const timeline = createSlideTimeline(slides, 30);
+  assert.equal(timeline.length, 2);
+  assert.equal(timeline[0].durationSeconds, 30);
+  assert.equal(timeline[1].startSeconds, 30);
+  assert.equal(getTimelineDuration(timeline), 60);
+});
+
+test("updates one slide duration and recalculates following start times", () => {
+  const timeline = updateSlideDuration(createSlideTimeline(slides, 20), "s1", 45);
+  assert.equal(timeline[0].durationSeconds, 45);
+  assert.equal(timeline[1].startSeconds, 45);
+  assert.equal(getTimelineDuration(timeline), 65);
+});
+
+test("clamps invalid durations to the supported range", () => {
+  assert.equal(updateSlideDuration(createSlideTimeline(slides), "s1", 0)[0].durationSeconds, 1);
+  assert.equal(updateSlideDuration(createSlideTimeline(slides), "s1", 9999)[0].durationSeconds, 600);
+});
+
+test("reorders slides and rebuilds the timeline", () => {
+  const timeline = moveSlide(createSlideTimeline(slides, 12), "s2", 0);
+  assert.deepEqual(timeline.map(slide => slide.id), ["s2", "s1"]);
+  assert.equal(timeline[1].startSeconds, 12);
+});
+
+test("keeps per-slide narration and transition settings when duration changes", () => {
+  const base = createSlideTimeline(slides, 10);
+  base[0].narration = "Merhaba";
+  base[0].transition = "fade";
+  const updated = updateSlideDuration(base, "s1", 25);
+  assert.equal(updated[0].narration, "Merhaba");
+  assert.equal(updated[0].transition, "fade");
+});
