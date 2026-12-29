@@ -49,3 +49,10 @@ test("preserves generated slide audio when duration and order are edited", () =>
   const reordered = moveSlide(longer, "s2", 0);
   assert.equal(reordered[1].audioBlob, audioBlob);
 });
+
+test("normalizes slider duration values to whole seconds between 1 and 600", async () => {
+  const { clampSlideDuration } = await import("../presentation-timeline.mjs");
+  assert.equal(clampSlideDuration(37.8), 38);
+  assert.equal(clampSlideDuration(0), 1);
+  assert.equal(clampSlideDuration(700), 600);
+});
