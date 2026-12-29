@@ -1,0 +1,276 @@
+import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration } from "./presentation-timeline.mjs";
+
+const $ = id => document.getElementById(id);
+const fileInput = $("presentationFile");
+const statusNode = $("presentationStatus");
+const workspace = $("presentationWorkspace");
+const timelineNode = $("presentationTimeline");
+const previewCanvas = $("presentationPreview");
+const previewContext = previewCanvas.getContext("2d");
+let timeline = [];
+let selectedSlide = 0;
+let commonAudioFile = null;
+let renderToken = 0;
+let lastVideoUrl = null;
+let busy = false;
+
+function status(message, error = false) {
+  statusNode.textContent = message;
+  statusNode.dataset.state = error ? "error" : "info";
+}
+
+function formatTime(seconds) {
+  const value = Math.max(0, Math.round(seconds));
+  return Math.floor(value / 60) + ":" + String(value % 60).padStart(2, "0");
+}
+
+function safeText(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+async function loadPdf(file) {
+  const pdfjs = await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+  const pdfDocument = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  if (pdfDocument.numPages > 100) throw new Error("İlk sürüm en fazla 100 sayfayı destekler.");
+  const canvases = [];
+  for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
+    status("PDF sayfası hazırlanıyor: " + pageNumber + " / " + document.numPages);
+    const page = await pdfDocument.getPage(pageNumber);
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: Math.min(1.5, 1280 / base.width) });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+    canvases.push(canvas);
+  }
+  return canvases;
+}
+
+async function loadPptx(file) {
+  const { PptxRenderer } = await import("https://esm.sh/pptx-browser@4.1.5");
+  const renderer = new PptxRenderer();
+  try {
+    await renderer.load(file, (progress, message) => status("PowerPoint hazırlanıyor: " + message + " " + Math.round(progress * 100) + "%"));
+    if (renderer.slideCount > 100) throw new Error("İlk sürüm en fazla 100 slaytı destekler.");
+    return await renderer.renderAllSlides(960);
+  } finally {
+    renderer.destroy();
+  }
+}
+
+async function importPresentation(file) {
+  if (!file) return;
+  const extension = file.name.toLowerCase().split(".").pop();
+  if (!["pdf", "pptx"].includes(extension)) throw new Error("Yalnızca PDF ve PPTX dosyaları desteklenir.");
+  if (file.size > 50 * 1024 * 1024) throw new Error("Dosya 50 MB sınırını aşıyor. Daha küçük bir dosya deneyin.");
+  if (!file.size) throw new Error("Dosya boş görünüyor.");
+  status("Sunum okunuyor. Bu işlem cihazınızda yapılır…");
+  let canvases;
+  if (extension === "pdf") canvases = await loadPdf(file);
+  else canvases = await loadPptx(file);
+  if (!canvases.length) throw new Error("Dosyada görüntülenebilir slayt bulunamadı.");
+  timeline = createSlideTimeline(canvases.map((canvas, index) => ({
+    id: "slide-" + (index + 1),
+    title: "Slayt " + (index + 1),
+    source: canvas
+  })), 30);
+  selectedSlide = 0;
+  workspace.hidden = false;
+  $("presentationCount").textContent = canvases.length + " slayt · " + extension.toUpperCase();
+  renderTimeline();
+  showSlide(0);
+  updateTotal();
+  status("Sunum hazır. Her slaytın süresini ve geçişini ayrı ayrı düzenleyebilirsiniz.");
+}
+
+function showSlide(index) {
+  if (!timeline.length) return;
+  selectedSlide = Math.max(0, Math.min(timeline.length - 1, index));
+  const slide = timeline[selectedSlide].source;
+  previewCanvas.width = slide.width;
+  previewCanvas.height = slide.height;
+  previewContext.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+  previewContext.drawImage(slide, 0, 0);
+  $("presentationCurrent").textContent = "Slayt " + (selectedSlide + 1) + " / " + timeline.length;
+  $("presentationPrev").disabled = selectedSlide === 0;
+  $("presentationNext").disabled = selectedSlide === timeline.length - 1;
+}
+
+function renderTimeline() {
+  timelineNode.innerHTML = timeline.map((slide, index) => {
+    const thumb = slide.source.toDataURL("image/jpeg", 0.65);
+    return '<article class="presentation-slide-row" data-slide-row="' + safeText(slide.id) + '">' +
+      '<img class="presentation-slide-thumb" src="' + thumb + '" alt="Slayt ' + (index + 1) + '" loading="lazy">' +
+      '<div><div class="presentation-slide-fields">' +
+      '<label class="slide-title">Slayt başlığı<input data-slide-title value="' + safeText(slide.title) + '"></label>' +
+      '<label>Süre (saniye)<input data-slide-duration type="number" min="1" max="600" step="1" value="' + slide.durationSeconds + '"></label>' +
+      '<label>Geçiş<select data-slide-transition><option value="fade"' + (slide.transition === "fade" ? " selected" : "") + '>Yumuşak geçiş</option><option value="cut"' + (slide.transition === "cut" ? " selected" : "") + '>Doğrudan kesme</option></select></label>' +
+      '<label class="slide-title">Anlatım metni (hazırlık)<textarea data-slide-narration rows="2">' + safeText(slide.narration) + '</textarea></label>' +
+      '</div><div class="presentation-slide-actions">' +
+      '<button class="secondary" type="button" data-slide-preview="' + safeText(slide.id) + '">Önizle</button>' +
+      '<button class="secondary" type="button" data-slide-up="' + safeText(slide.id) + '"' + (index === 0 ? " disabled" : "") + '>↑ Yukarı</button>' +
+      '<button class="secondary" type="button" data-slide-down="' + safeText(slide.id) + '"' + (index === timeline.length - 1 ? " disabled" : "") + '>↓ Aşağı</button>' +
+      '</div></div></article>';
+  }).join("");
+}
+
+function updateTotal() {
+  $("presentationTotal").textContent = formatTime(getTimelineDuration(timeline));
+}
+
+function drawSlide(ctx, source, width, height) {
+  const scale = Math.min(width / source.width, height / source.height);
+  const drawWidth = source.width * scale;
+  const drawHeight = source.height * scale;
+  ctx.drawImage(source, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+}
+
+function canvasFit(ctx, source, width, height) {
+  ctx.fillStyle = "#101c2c";
+  ctx.fillRect(0, 0, width, height);
+  drawSlide(ctx, source, width, height);
+}
+
+timelineNode.addEventListener("change", event => {
+  const row = event.target.closest("[data-slide-row]");
+  if (!row) return;
+  const id = row.dataset.slideRow;
+  if (event.target.matches("[data-slide-duration]")) {
+    timeline = updateSlideDuration(timeline, id, event.target.value);
+    renderTimeline();
+    updateTotal();
+  } else if (event.target.matches("[data-slide-title]")) {
+    timeline = updateSlideSettings(timeline, id, { title: event.target.value });
+  } else if (event.target.matches("[data-slide-transition]")) {
+    timeline = updateSlideSettings(timeline, id, { transition: event.target.value });
+  } else if (event.target.matches("[data-slide-narration]")) {
+    timeline = updateSlideSettings(timeline, id, { narration: event.target.value });
+  }
+});
+
+timelineNode.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.dataset.slidePreview) {
+    showSlide(timeline.findIndex(slide => slide.id === button.dataset.slidePreview));
+  } else if (button.dataset.slideUp || button.dataset.slideDown) {
+    const id = button.dataset.slideUp || button.dataset.slideDown;
+    const index = timeline.findIndex(slide => slide.id === id);
+    timeline = moveSlide(timeline, id, index + (button.dataset.slideUp ? -1 : 1));
+    renderTimeline();
+    showSlide(timeline.findIndex(slide => slide.id === id));
+  }
+});
+
+async function createPresentationVideo() {
+  if (busy || !timeline.length) return;
+  const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(type => window.MediaRecorder?.isTypeSupported(type));
+  if (!mime || !HTMLCanvasElement.prototype.captureStream) {
+    status("Bu tarayıcı video kaydını desteklemiyor. Güncel Chrome deneyin.", true);
+    return;
+  }
+  busy = true;
+  const button = $("renderPresentationVideo");
+  button.disabled = true;
+  const progress = $("presentationProgress");
+  progress.hidden = false;
+  progress.value = 0;
+  let audioContext, stream, recorder;
+  try {
+    const width = 1280, height = 720;
+    const canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const videoStream = canvas.captureStream(24);
+    const tracks = [...videoStream.getVideoTracks()];
+    if (commonAudioFile) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      await audioContext.resume();
+      const decoded = await audioContext.decodeAudioData(await commonAudioFile.arrayBuffer());
+      const source = audioContext.createBufferSource();
+      source.buffer = decoded;
+      const destination = audioContext.createMediaStreamDestination();
+      source.connect(destination);
+      tracks.push(...destination.stream.getAudioTracks());
+      stream = new MediaStream(tracks);
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+      source.start();
+    } else {
+      stream = new MediaStream(tracks);
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+    }
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
+    const stopped = new Promise((resolve, reject) => {
+      recorder.onstop = resolve;
+      recorder.onerror = () => reject(new Error("Kayıt sırasında hata oluştu."));
+    });
+    const total = getTimelineDuration(timeline);
+    const starts = timeline.map(slide => slide.startSeconds);
+    recorder.start(1000);
+    const start = performance.now();
+    await new Promise(resolve => {
+      function frame() {
+        const elapsed = Math.min(total, (performance.now() - start) / 1000);
+        let index = timeline.findIndex((slide, i) => elapsed >= slide.startSeconds && (i === timeline.length - 1 || elapsed < timeline[i + 1].startSeconds));
+        if (index < 0) index = timeline.length - 1;
+        const slide = timeline[index];
+        const local = elapsed - slide.startSeconds;
+        if (index > 0 && slide.transition === "fade" && local < 0.6) {
+          canvasFit(ctx, timeline[index - 1].source, width, height);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, local / 0.6);
+          drawSlide(ctx, slide.source, width, height);
+          ctx.restore();
+        } else {
+          canvasFit(ctx, slide.source, width, height);
+        }
+        progress.value = Math.round(elapsed / total * 100);
+        if (elapsed >= total) { resolve(); return; }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+    await new Promise(resolve => setTimeout(resolve, 250));
+    recorder.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: recorder.mimeType || mime });
+    if (!blob.size) throw new Error("Video dosyası boş oluştu.");
+    if (lastVideoUrl) URL.revokeObjectURL(lastVideoUrl);
+    lastVideoUrl = URL.createObjectURL(blob);
+    const video = $("presentationVideoPreview");
+    video.src = lastVideoUrl; video.hidden = false;
+    const link = $("downloadPresentationVideo");
+    link.href = lastVideoUrl; link.download = "sunum-egitim-videosu.webm"; link.hidden = false;
+    progress.value = 100;
+    status("Sunum videosu hazır. Çıktı WebM biçimindedir." + (commonAudioFile ? " Ses dosyası videoya eklendi." : " Ortak ses dosyası eklenmedi."));
+  } catch (error) {
+    console.error(error);
+    status("Video oluşturulamadı: " + (error.message || error), true);
+  } finally {
+    stream?.getTracks().forEach(track => track.stop());
+    await audioContext?.close().catch(() => {});
+    busy = false;
+    button.disabled = false;
+  }
+}
+
+fileInput.addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try { await importPresentation(file); }
+  catch (error) { console.error(error); status("Sunum açılamadı: " + (error.message || error), true); }
+});
+
+$("presentationAudio").addEventListener("change", event => {
+  commonAudioFile = event.target.files?.[0] || null;
+  status(commonAudioFile ? "Ortak ses dosyası eklendi: " + commonAudioFile.name : "Ortak ses dosyası kaldırıldı.");
+});
+
+$("presentationPrev").addEventListener("click", () => showSlide(selectedSlide - 1));
+$("presentationNext").addEventListener("click", () => showSlide(selectedSlide + 1));
+$("renderPresentationVideo").addEventListener("click", createPresentationVideo);
