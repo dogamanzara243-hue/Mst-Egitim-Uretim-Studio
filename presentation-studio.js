@@ -1,5 +1,6 @@
 import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
+import { getFadeThroughBackground, getSlideAudioStart } from "./presentation-render.mjs";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("presentationFile");
@@ -213,22 +214,30 @@ async function createPresentationVideo() {
     const ctx = canvas.getContext("2d", { alpha: false });
     const videoStream = canvas.captureStream(24);
     const tracks = [...videoStream.getVideoTracks()];
-    if (commonAudioFile) {
+    const narratedSlides = timeline.filter(slide => slide.audioBlob);
+    const audioSources = [];
+    if (commonAudioFile || narratedSlides.length) {
       audioContext = new (window.AudioContext || window.webkitAudioContext)();
       await audioContext.resume();
-      const decoded = await audioContext.decodeAudioData(await commonAudioFile.arrayBuffer());
-      const source = audioContext.createBufferSource();
-      source.buffer = decoded;
       const destination = audioContext.createMediaStreamDestination();
-      source.connect(destination);
+      if (commonAudioFile) {
+        const decoded = await audioContext.decodeAudioData(await commonAudioFile.arrayBuffer());
+        const source = audioContext.createBufferSource();
+        source.buffer = decoded;
+        source.connect(destination);
+        audioSources.push(source);
+      }
+      for (const slide of narratedSlides) {
+        const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
+        const source = audioContext.createBufferSource();
+        source.buffer = decoded;
+        source.connect(destination);
+        audioSources.push({ source, startSeconds: getSlideAudioStart(slide) });
+      }
       tracks.push(...destination.stream.getAudioTracks());
-      stream = new MediaStream(tracks);
-      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
-      source.start();
-    } else {
-      stream = new MediaStream(tracks);
-      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
     }
+    stream = new MediaStream(tracks);
+    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
     const chunks = [];
     recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
     const stopped = new Promise((resolve, reject) => {
@@ -238,6 +247,11 @@ async function createPresentationVideo() {
     const total = getTimelineDuration(timeline);
     const starts = timeline.map(slide => slide.startSeconds);
     recorder.start(1000);
+    const audioStartAt = audioContext ? audioContext.currentTime + 0.08 : 0;
+    for (const item of audioSources) {
+      if (item.source) item.source.start(audioStartAt, item.startSeconds);
+      else item.start(audioStartAt);
+    }
     const start = performance.now();
     await new Promise(resolve => {
       function frame() {
@@ -247,11 +261,20 @@ async function createPresentationVideo() {
         const slide = timeline[index];
         const local = elapsed - slide.startSeconds;
         if (index > 0 && slide.transition === "fade" && local < 0.6) {
-          canvasFit(ctx, timeline[index - 1].source, width, height);
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, local / 0.6);
-          drawSlide(ctx, slide.source, width, height);
-          ctx.restore();
+          const fade = getFadeThroughBackground(local / 0.6);
+          if (fade.oldAlpha > 0) {
+            canvasFit(ctx, timeline[index - 1].source, width, height);
+            ctx.fillStyle = "#101c2c";
+            ctx.globalAlpha = 1 - fade.oldAlpha;
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.fillStyle = "#101c2c";
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalAlpha = fade.newAlpha;
+            drawSlide(ctx, slide.source, width, height);
+            ctx.globalAlpha = 1;
+          }
         } else {
           canvasFit(ctx, slide.source, width, height);
         }
@@ -273,7 +296,7 @@ async function createPresentationVideo() {
     const link = $("downloadPresentationVideo");
     link.href = lastVideoUrl; link.download = "sunum-egitim-videosu.webm"; link.hidden = false;
     progress.value = 100;
-    status("Sunum videosu hazır. Çıktı WebM biçimindedir." + (commonAudioFile ? " Ses dosyası videoya eklendi." : " Ortak ses dosyası eklenmedi."));
+    status("Sunum videosu hazır. Çıktı WebM biçimindedir. " + narratedSlides.length + " slaytın anlatım sesi" + (commonAudioFile ? " ve ortak ses" : "") + " videoya eklendi.");
   } catch (error) {
     console.error(error);
     status("Video oluşturulamadı: " + (error.message || error), true);
