@@ -2,7 +2,7 @@ export const STYLE_PRESETS = Object.freeze([
   {
     id: "realistic",
     label: "Fotoğraf gerçekçi",
-    prompt: "FOTOĞERÇEKÇİ TARZ: Gerçek dünyaya uygun ışık, doğal malzeme dokuları, gerçekçi oranlar ve profesyonel belgesel fotoğraf estetiği kullan. Sahne güvenlik veya kurtarma konusundaysa tehlikeli uygulamayı özendirici biçimde göstermeden, nötr ve açıklayıcı kal."
+    prompt: "FOTOĞRAF GERÇEKÇİLİĞİ: Gerçek dünyaya uygun ışık, doğal malzeme dokuları, gerçekçi oranlar ve profesyonel belgesel fotoğraf estetiği kullan. Sahne güvenlik veya kurtarma konusundaysa tehlikeli uygulamayı özendirici biçimde göstermeden, nötr ve açıklayıcı kal."
   },
   {
     id: "3d",
