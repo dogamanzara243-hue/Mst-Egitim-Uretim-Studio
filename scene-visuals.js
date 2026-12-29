@@ -160,7 +160,8 @@ document.addEventListener("change", event => {
     window.alert("Görsel en fazla 10 MB olabilir. Daha küçük bir görsel seçin.");
     return;
   }
-  previewImage(input.dataset.sceneImage, file);\n  persistImage(input.dataset.sceneImage, file);
+  previewImage(input.dataset.sceneImage, file);
+  persistImage(input.dataset.sceneImage, file);
 });
 
 document.addEventListener("click", async event => {
