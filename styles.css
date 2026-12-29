@@ -114,3 +114,9 @@
 .scene-prompt-status[data-state="info"]{color:#b9d9f8}
 .scene-prompt-status[data-state="success"]{color:#80d5a8}
 .scene-prompt-status[data-state="error"]{color:#ffb4ab}
+
+/* 0.5.0 local scene image archive status */
+.image-archive-status{flex:1 1 100%;margin:4px 0 0;overflow-wrap:anywhere}
+.image-archive-status[data-state="success"]{color:#80d5a8}
+.image-archive-status[data-state="error"]{color:#ffb4ab}
+.image-archive-status[data-state="info"]{color:#b9d9f8}
