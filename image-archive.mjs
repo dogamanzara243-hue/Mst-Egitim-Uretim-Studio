@@ -7,11 +7,13 @@ const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 export function buildArchiveProjectId(course, lessonCode) {
   const normalize = value => String(value ?? "")
     .toLocaleLowerCase("tr-TR")
+    .replace(/[ğüşıöç]/g, character => ({ ğ: "g", ü: "u", ş: "s", ı: "i", ö: "o", ç: "c" })[character])
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
-    .replace(/ı/g, "i")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9.]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/\./g, "-")
+    .replace(/-+/g, "-");
   return (normalize(course) || "mst-egitim") + "__" + (normalize(lessonCode) || "genel");
 }
 
