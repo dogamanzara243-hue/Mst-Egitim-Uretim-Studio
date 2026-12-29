@@ -113,6 +113,7 @@ function renderTimeline() {
       '<label class="slide-title">Anlatım metni (hazırlık)<textarea data-slide-narration rows="2">' + safeText(slide.narration) + '</textarea></label>' +
       '</div><div class="presentation-slide-actions">' +
       '<button class="secondary" type="button" data-slide-preview="' + safeText(slide.id) + '">Önizle</button>' +
+      '<button class="secondary" type="button" data-slide-synthesize="' + safeText(slide.id) + '">' + (slide.audioBlob ? '✓ Ses hazır · Yenile' : '🔊 Metni seslendir') + '</button>' +
       '<button class="secondary" type="button" data-slide-up="' + safeText(slide.id) + '"' + (index === 0 ? " disabled" : "") + '>↑ Yukarı</button>' +
       '<button class="secondary" type="button" data-slide-down="' + safeText(slide.id) + '"' + (index === timeline.length - 1 ? " disabled" : "") + '>↓ Aşağı</button>' +
       '</div></div></article>';
@@ -158,6 +159,30 @@ timelineNode.addEventListener("click", event => {
   if (!button) return;
   if (button.dataset.slidePreview) {
     showSlide(timeline.findIndex(slide => slide.id === button.dataset.slidePreview));
+  } else if (button.dataset.slideSynthesize) {
+    const slide = timeline.find(item => item.id === button.dataset.slideSynthesize);
+    if (!slide) return;
+    const narration = slide.narration.trim();
+    if (!narration) { status("Önce bu slaydın anlatım metnini yazın.", true); return; }
+    if (!window.MSTTTS?.synthesizeText) { status("Ses motoru hazır değil. Sayfayı yenileyip tekrar deneyin.", true); return; }
+    button.disabled = true;
+    try {
+      status("Slayt " + (timeline.indexOf(slide) + 1) + " seslendiriliyor…");
+      slide.audioBlob = await window.MSTTTS.synthesizeText(narration);
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
+      await audioContext.close();
+      if (decoded.duration + 0.5 > slide.durationSeconds) {
+        timeline = updateSlideDuration(timeline, slide.id, Math.ceil(decoded.duration + 0.5));
+      }
+      renderTimeline();
+      updateTotal();
+      status("Slayt " + (timeline.findIndex(item => item.id === slide.id) + 1) + " için ses hazır. Video oluşturulurken slaytın başında çalacak.");
+    } catch (error) {
+      console.error(error);
+      status("Slayt seslendirilemedi: " + (error.message || error), true);
+      button.disabled = false;
+    }
   } else if (button.dataset.slideUp || button.dataset.slideDown) {
     const id = button.dataset.slideUp || button.dataset.slideDown;
     const index = timeline.findIndex(slide => slide.id === id);
