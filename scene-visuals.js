@@ -1,5 +1,6 @@
 import { buildVisualPrompt } from "./visual-prompt.mjs";
 import { STYLE_PRESETS, buildStyledVisualPrompt } from "./style-engine.mjs";
+import { fetchGeneratedImage } from "./image-generation.mjs";
 
 const selectedImages = new Map();
 
@@ -43,18 +44,45 @@ function enhanceStyleSelector() {
 function enhanceSceneCards() {
   document.querySelectorAll("[data-scene-card]").forEach(card => {
     const suggestion = card.querySelector(".scene-suggestion");
-    if (!suggestion || suggestion.querySelector("[data-copy-visual-prompt]")) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "secondary scene-prompt-copy";
-    button.dataset.copyVisualPrompt = "";
-    button.textContent = "Görsel promptunu kopyala";
-    const status = document.createElement("p");
-    status.className = "scene-prompt-status tiny muted";
-    status.setAttribute("role", "status");
-    status.hidden = true;
-    suggestion.append(button, status);
+    if (!suggestion) return;
+
+    if (!suggestion.querySelector("[data-copy-visual-prompt]")) {
+      const copyButton = document.createElement("button");
+      copyButton.type = "button";
+      copyButton.className = "secondary scene-prompt-copy";
+      copyButton.dataset.copyVisualPrompt = "";
+      copyButton.textContent = "Görsel promptunu kopyala";
+      suggestion.append(copyButton);
+    }
+
+    if (!suggestion.querySelector("[data-generate-scene-image]")) {
+      const generateButton = document.createElement("button");
+      generateButton.type = "button";
+      generateButton.className = "primary scene-image-generate";
+      generateButton.dataset.generateSceneImage = "";
+      generateButton.textContent = "✦ Bu sahne için görsel üret";
+      suggestion.append(generateButton);
+    }
+
+    if (!suggestion.querySelector(".scene-prompt-status")) {
+      const status = document.createElement("p");
+      status.className = "scene-prompt-status tiny muted";
+      status.setAttribute("role", "status");
+      status.hidden = true;
+      suggestion.append(status);
+    }
   });
+}
+
+function getStyledPrompt(card) {
+  const basePrompt = buildVisualPrompt({
+    heading: card?.querySelector("[data-scene-heading]")?.value,
+    narration: card?.querySelector("[data-scene-narration]")?.value,
+    visualDirection: card?.querySelector("[data-scene-visual-direction]")?.textContent,
+    aspectRatio: document.getElementById("ratio")?.value
+  });
+  const selectedStyle = document.getElementById("visualStyle")?.value || "realistic";
+  return buildStyledVisualPrompt(basePrompt, selectedStyle);
 }
 
 async function copyText(text) {
@@ -92,21 +120,49 @@ document.addEventListener("change", event => {
 });
 
 document.addEventListener("click", async event => {
+  const generateButton = event.target.closest("[data-generate-scene-image]");
+  if (generateButton) {
+    const card = generateButton.closest("[data-scene-card]");
+    const sceneNumber = card?.getAttribute("data-scene-card");
+    const status = generateButton.parentElement.querySelector(".scene-prompt-status");
+    if (!card || !sceneNumber || !status) return;
+
+    generateButton.disabled = true;
+    generateButton.textContent = "Görsel hazırlanıyor…";
+    status.hidden = false;
+    status.dataset.state = "info";
+    status.textContent = "Sahne metni seçilen tarzla görsel servisine gönderiliyor. Bu işlem biraz sürebilir.";
+
+    try {
+      const prompt = getStyledPrompt(card);
+      const aspectRatio = document.getElementById("ratio")?.value || "16:9";
+      const blob = await fetchGeneratedImage(prompt, aspectRatio);
+      const mime = blob.type.split(";")[0] || "image/jpeg";
+      const extension = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+      const file = new File([blob], "sahne-" + sceneNumber + "-ai." + extension, { type: mime });
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error("Üretilen görsel 10 MB sınırını aşıyor; bu sahneye eklenmedi.");
+      }
+      previewImage(sceneNumber, file);
+      status.textContent = "Görsel üretildi ve sahneye eklendi. Ücretsiz servisin filigranı bulunabilir.";
+      status.dataset.state = "success";
+    } catch (error) {
+      status.textContent = error.message || "Görsel üretilemedi. Biraz sonra yeniden deneyin.";
+      status.dataset.state = "error";
+    } finally {
+      generateButton.disabled = false;
+      generateButton.textContent = "✦ Yeniden görsel üret";
+    }
+    return;
+  }
+
   const copyButton = event.target.closest("[data-copy-visual-prompt]");
   if (copyButton) {
     const card = copyButton.closest("[data-scene-card]");
     const status = copyButton.parentElement.querySelector(".scene-prompt-status");
     try {
-      const basePrompt = buildVisualPrompt({
-        heading: card?.querySelector("[data-scene-heading]")?.value,
-        narration: card?.querySelector("[data-scene-narration]")?.value,
-        visualDirection: card?.querySelector("[data-scene-visual-direction]")?.textContent,
-        aspectRatio: document.getElementById("ratio")?.value
-      });
-      const selectedStyle = document.getElementById("visualStyle")?.value || "realistic";
-      const prompt = buildStyledVisualPrompt(basePrompt, selectedStyle);
-      await copyText(prompt);
-      status.textContent = "Seçilen tarzla görsel promptu panoya kopyalandı. Görsel aracınıza yapıştırabilirsiniz.";
+      await copyText(getStyledPrompt(card));
+      status.textContent = "Seçilen tarzla görsel promptu panoya kopyalandı.";
       status.dataset.state = "success";
     } catch (error) {
       status.textContent = error.message || "Prompt kopyalanamadı.";
