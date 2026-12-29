@@ -23,4 +23,5 @@ jobs:
       - run: node --check visual-prompt.mjs
       - run: node --check style-engine.mjs
       - run: node --check image-generation.mjs
+      - run: node --check --input-type=module < scene-visuals.js
       - run: node --test tests/*.test.mjs
