@@ -1,4 +1,5 @@
 import { buildVisualPrompt } from "./visual-prompt.mjs";
+import { STYLE_PRESETS, buildStyledVisualPrompt } from "./style-engine.mjs";
 
 const selectedImages = new Map();
 
@@ -15,6 +16,28 @@ function previewImage(sceneNumber, file) {
   image.alt = "Sahne " + sceneNumber + " görsel önizlemesi";
   preview.replaceChildren(image);
   remove.hidden = false;
+}
+
+function enhanceStyleSelector() {
+  const toolbar = document.querySelector(".scene-toolbar");
+  if (!toolbar || toolbar.querySelector("[data-visual-style]")) return;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "visual-style-control";
+  const label = document.createElement("label");
+  label.htmlFor = "visualStyle";
+  label.textContent = "Görsel tarzı";
+  const select = document.createElement("select");
+  select.id = "visualStyle";
+  select.dataset.visualStyle = "";
+  STYLE_PRESETS.forEach(style => {
+    const option = document.createElement("option");
+    option.value = style.id;
+    option.textContent = style.label;
+    select.append(option);
+  });
+  wrapper.append(label, select);
+  toolbar.append(wrapper);
 }
 
 function enhanceSceneCards() {
@@ -73,15 +96,17 @@ document.addEventListener("click", async event => {
   if (copyButton) {
     const card = copyButton.closest("[data-scene-card]");
     const status = copyButton.parentElement.querySelector(".scene-prompt-status");
-    const prompt = buildVisualPrompt({
-      heading: card?.querySelector("[data-scene-heading]")?.value,
-      narration: card?.querySelector("[data-scene-narration]")?.value,
-      visualDirection: card?.querySelector("[data-scene-visual-direction]")?.textContent,
-      aspectRatio: document.getElementById("ratio")?.value
-    });
     try {
+      const basePrompt = buildVisualPrompt({
+        heading: card?.querySelector("[data-scene-heading]")?.value,
+        narration: card?.querySelector("[data-scene-narration]")?.value,
+        visualDirection: card?.querySelector("[data-scene-visual-direction]")?.textContent,
+        aspectRatio: document.getElementById("ratio")?.value
+      });
+      const selectedStyle = document.getElementById("visualStyle")?.value || "realistic";
+      const prompt = buildStyledVisualPrompt(basePrompt, selectedStyle);
       await copyText(prompt);
-      status.textContent = "Prompt panoya kopyalandı. Görsel aracınıza yapıştırabilirsiniz.";
+      status.textContent = "Seçilen tarzla görsel promptu panoya kopyalandı. Görsel aracınıza yapıştırabilirsiniz.";
       status.dataset.state = "success";
     } catch (error) {
       status.textContent = error.message || "Prompt kopyalanamadı.";
@@ -104,7 +129,11 @@ document.addEventListener("click", async event => {
   button.hidden = true;
 });
 
-const sceneObserver = new MutationObserver(enhanceSceneCards);
+enhanceStyleSelector();
+const sceneObserver = new MutationObserver(() => {
+  enhanceStyleSelector();
+  enhanceSceneCards();
+});
 sceneObserver.observe(document.getElementById("preview"), { childList: true, subtree: true });
 enhanceSceneCards();
 
