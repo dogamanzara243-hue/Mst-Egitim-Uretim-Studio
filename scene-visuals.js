@@ -1,4 +1,5 @@
 import { buildVisualPrompt } from "./visual-prompt.mjs";
+import { STYLE_PRESETS, buildStyledVisualPrompt } from "./style-engine.mjs";
 
 const selectedImages = new Map();
 
@@ -15,6 +16,28 @@ function previewImage(sceneNumber, file) {
   image.alt = "Sahne " + sceneNumber + " görsel önizlemesi";
   preview.replaceChildren(image);
   remove.hidden = false;
+}
+
+function enhanceStyleSelector() {
+  const toolbar = document.querySelector(".scene-toolbar");
+  if (!toolbar || toolbar.querySelector("[data-visual-style]")) return;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "visual-style-control";
+  const label = document.createElement("label");
+  label.htmlFor = "visualStyle";
+  label.textContent = "Görsel tarzı";
+  const select = document.createElement("select");
+  select.id = "visualStyle";
+  select.dataset.visualStyle = "";
+  STYLE_PRESETS.forEach(style => {
+    const option = document.createElement("option");
+    option.value = style.id;
+    option.textContent = style.label;
+    select.append(option);
+  });
+  wrapper.append(label, select);
+  toolbar.append(wrapper);
 }
 
 function enhanceSceneCards() {
@@ -73,7 +96,7 @@ document.addEventListener("click", async event => {
   if (copyButton) {
     const card = copyButton.closest("[data-scene-card]");
     const status = copyButton.parentElement.querySelector(".scene-prompt-status");
-    const prompt = buildVisualPrompt({
+    const basePrompt = buildVisualPrompt({
       heading: card?.querySelector("[data-scene-heading]")?.value,
       narration: card?.querySelector("[data-scene-narration]")?.value,
       visualDirection: card?.querySelector("[data-scene-visual-direction]")?.textContent,
@@ -104,7 +127,7 @@ document.addEventListener("click", async event => {
   button.hidden = true;
 });
 
-const sceneObserver = new MutationObserver(enhanceSceneCards);
+enhanceStyleSelector();\nconst sceneObserver = new MutationObserver(() => {\n  enhanceStyleSelector();\n  enhanceSceneCards();\n});
 sceneObserver.observe(document.getElementById("preview"), { childList: true, subtree: true });
 enhanceSceneCards();
 
