@@ -1,4 +1,5 @@
 import { buildSceneTimings } from "./audio-timeline.mjs";
+import { getKenBurnsTransform, getTransitionProgress } from "./scene-motion.mjs";
 const $ = id => document.getElementById(id);
 let lastUrl = null, busy = false;
 
@@ -23,9 +24,18 @@ function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duratio
   const margin=Math.round(width*.055);
   const imageY=Math.round(height*.14), imageH=Math.round(height*.53);
   if(image) {
-    const ratio=image.width/image.height, boxRatio=width/(imageH);
-    if(ratio>boxRatio) { const w=width-margin*2; const h=w/ratio; ctx.drawImage(image,margin,imageY+(imageH-h)/2,w,h); }
-    else { const h=imageH; const w=h*ratio; ctx.drawImage(image,(width-w)/2,imageY,w,h); }
+    const boxX=margin, boxY=imageY, boxW=width-margin*2, boxH=imageH;
+    const ratio=image.width/image.height, boxRatio=boxW/boxH;
+    const baseW=ratio>boxRatio?boxW:boxH*ratio;
+    const baseH=ratio>boxRatio?boxW/ratio:boxH;
+    const motion=getKenBurnsTransform(duration>0?elapsed/duration:0,sceneIndex);
+    const drawW=baseW*motion.scale, drawH=baseH*motion.scale;
+    const centerX=boxX+boxW/2+motion.offsetX*boxW;
+    const centerY=boxY+boxH/2+motion.offsetY*boxH;
+    ctx.save();
+    ctx.beginPath();ctx.rect(boxX,boxY,boxW,boxH);ctx.clip();
+    ctx.drawImage(image,centerX-drawW/2,centerY-drawH/2,drawW,drawH);
+    ctx.restore();
   } else {
     ctx.fillStyle="#1b3553";ctx.fillRect(margin,imageY,width-margin*2,imageH);
     ctx.fillStyle="#8fb8e2";ctx.font="bold "+Math.round(width*.035)+"px system-ui";ctx.textAlign="center";
@@ -101,7 +111,20 @@ async function createVideo() {
         let index=0;
         for(let i=1;i<starts.length;i++){if(elapsed>=starts[i])index=i;else break;}
         const sceneStart=starts[index]||0, sceneEnd=Math.max(sceneStart+.1,ends[index]||duration);
-        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,elapsed-sceneStart,sceneEnd-sceneStart);
+        const sceneElapsed=elapsed-sceneStart;
+        const sceneDuration=sceneEnd-sceneStart;
+        const fade=getTransitionProgress(elapsed,sceneStart,0.45);
+        ctx.globalAlpha=1;
+        ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
+        if(index>0 && fade<1) {
+          const previousStart=starts[index-1]||0;
+          const previousEnd=Math.max(previousStart+.1,ends[index-1]||sceneStart);
+          drawScene(ctx,scenes[index-1],images[index-1],index-1,scenes.length,width,height,
+            Math.min(previousEnd-previousStart,elapsed-previousStart),previousEnd-previousStart);
+        }
+        ctx.globalAlpha=fade;
+        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration);
+        ctx.globalAlpha=1;
         progress.value=Math.round(elapsed/duration*100);
         if(elapsed>=duration){resolve();return;}
         requestAnimationFrame(frame);
