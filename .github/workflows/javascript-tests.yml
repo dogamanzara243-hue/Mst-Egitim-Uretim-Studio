@@ -21,4 +21,5 @@ jobs:
       - run: node --check audio-timeline.mjs
       - run: node --check multi-speaker.mjs
       - run: node --check visual-prompt.mjs
+      - run: node --check style-engine.mjs
       - run: node --test tests/*.test.mjs
