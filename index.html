@@ -87,7 +87,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
       </section>
       <section class="wizard-panel" data-wizard-panel="3">
         <div class="wizard-heading"><span>ADIM 03 / 05</span><h2>Sahne ve görsel stüdyosu</h2><p>Oluşturulan her sahneyi inceleyin. Telefonunuzdan JPG, PNG veya WebP görsel ekleyin.</p></div>
-        <div class="scene-toolbar"><span id="sceneCount" class="tag">Henüz sahne yok</span><span class="tiny muted">Görseller yerel olarak bu oturumda tutulur.</span></div>
+        <div class="scene-toolbar"><span id="sceneCount" class="tag">Henüz sahne yok</span><span class="tiny muted">Görseller bu cihazda otomatik saklanır.</span></div>
         <div id="preview" class="preview scene-list"><div class="empty-state">Önce 1. adımda sahne planını oluşturun.</div></div>
         <div class="actions"><button id="downloadVisualBrief" class="secondary" type="button" disabled>Görsel brief'i indir</button><button id="downloadSrt" class="secondary" type="button" disabled>Tahmini SRT indir</button></div>
         <div class="wizard-actions"><button class="secondary" type="button" data-prev-step="2">← Seslendirmeye dön</button><button class="primary" type="button" data-next-step="4">Altyazı aşamasına geç →</button></div>
@@ -136,13 +136,13 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
       </section>
     </aside>
   </div>
-  <footer>Giriş sistemi ve Supabase bağlantısı korunur. Ses ve görseller bu sürümde tarayıcı oturumu içinde işlenir; sayfa kapatıldığında yerel sahne görselleri kalıcı olarak saklanmaz.</footer>
+  <footer>Giriş sistemi ve Supabase bağlantısı korunur. Sahne görselleri bu cihazın tarayıcı arşivinde saklanır; başka cihazlara otomatik aktarılmaz. Tarayıcı verilerini temizlerseniz kayıtlar silinebilir.</footer>
 </main>
 </div>
 <script src="app.js?v=0.2.0"></script>
 <script type="module" src="supabase-status.js"></script>
 <script type="module" src="tts-ui.js?v=0.2.0"></script>
-<script type="module" src="scene-visuals.js?v=0.2.1"></script>
+<script type="module" src="scene-visuals.js?v=0.5.0"></script>
 <script type="module" src="video-render.js?v=0.2.0"></script>
 <script type="module" src="auth.js"></script>
 <script src="wizard.js?v=0.1.9"></script>
