@@ -1,6 +1,7 @@
 import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
 import { getFadeThroughBackground, getScheduledSlideAudioTime } from "./presentation-render.mjs";
+import { getSlideVoiceStatus } from "./slide-voice-status.mjs";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("presentationFile");
@@ -105,16 +106,18 @@ function showSlide(index) {
 function renderTimeline() {
   timelineNode.innerHTML = timeline.map((slide, index) => {
     const thumb = slide.source.toDataURL("image/jpeg", 0.65);
+    const voiceStatus = getSlideVoiceStatus(slide.voiceStatus, Boolean(slide.audioBlob));
     return '<article class="presentation-slide-row" data-slide-row="' + safeText(slide.id) + '">' +
       '<img class="presentation-slide-thumb" src="' + thumb + '" alt="Slayt ' + (index + 1) + '" loading="lazy">' +
       '<div><div class="presentation-slide-fields">' +
       '<label class="slide-title">Slayt başlığı<input data-slide-title value="' + safeText(slide.title) + '"></label>' +
-      '<label>Süre (saniye)<input data-slide-duration type="number" min="1" max="600" step="1" value="' + slide.durationSeconds + '"></label>' +
+      '<label class="slide-duration-control"><span>Süre: <output data-slide-duration-value>' + slide.durationSeconds + ' sn</output></span><input data-slide-duration type="range" min="1" max="600" step="1" value="' + slide.durationSeconds + '" aria-label="Slayt süresi saniye"></label>' +
       '<label>Geçiş<select data-slide-transition><option value="fade"' + (slide.transition === "fade" ? " selected" : "") + '>Yumuşak geçiş</option><option value="cut"' + (slide.transition === "cut" ? " selected" : "") + '>Doğrudan kesme</option></select></label>' +
       '<label class="slide-title">Anlatım metni (hazırlık)<textarea data-slide-narration rows="2">' + safeText(slide.narration) + '</textarea></label>' +
       '</div><div class="presentation-slide-actions">' +
       '<button class="secondary" type="button" data-slide-preview="' + safeText(slide.id) + '">Önizle</button>' +
-      '<button class="secondary" type="button" data-slide-synthesize="' + safeText(slide.id) + '">' + (slide.audioBlob ? '✓ Ses hazır · Yenile' : '🔊 Metni seslendir') + '</button>' +
+      '<button class="secondary" type="button" data-slide-synthesize="' + safeText(slide.id) + '"' + (slide.voiceStatus === "processing" ? " disabled" : "") + '>' + (slide.audioBlob ? '🔊 Sesi yenile' : '🔊 Metni seslendir') + '</button>' +
+      '<span class="slide-voice-status" data-state="' + voiceStatus.state + '" role="status" aria-live="polite"><span class="slide-voice-status-icon" aria-hidden="true">' + voiceStatus.symbol + '</span><span>' + voiceStatus.label + '</span></span>' +
       '<button class="secondary" type="button" data-slide-up="' + safeText(slide.id) + '"' + (index === 0 ? " disabled" : "") + '>↑ Yukarı</button>' +
       '<button class="secondary" type="button" data-slide-down="' + safeText(slide.id) + '"' + (index === timeline.length - 1 ? " disabled" : "") + '>↓ Aşağı</button>' +
       '</div></div></article>';
@@ -137,6 +140,13 @@ function canvasFit(ctx, source, width, height) {
   ctx.fillRect(0, 0, width, height);
   drawSlide(ctx, source, width, height);
 }
+
+timelineNode.addEventListener("input", event => {
+  if (!event.target.matches("[data-slide-duration]")) return;
+  const row = event.target.closest("[data-slide-row]");
+  const output = row?.querySelector("[data-slide-duration-value]");
+  if (output) output.textContent = event.target.value + " sn";
+});
 
 timelineNode.addEventListener("change", event => {
   const row = event.target.closest("[data-slide-row]");
@@ -166,10 +176,12 @@ timelineNode.addEventListener("click", async event => {
     const narration = slide.narration.trim();
     if (!narration) { status("Önce bu slaydın anlatım metnini yazın.", true); return; }
     if (!window.MSTTTS?.synthesizeText) { status("Ses motoru hazır değil. Sayfayı yenileyip tekrar deneyin.", true); return; }
-    button.disabled = true;
+    slide.voiceStatus = "processing";
+    renderTimeline();
     try {
       status("Slayt " + (timeline.indexOf(slide) + 1) + " seslendiriliyor…");
-      slide.audioBlob = await window.MSTTTS.synthesizeText(narration);
+      const generatedAudio = await window.MSTTTS.synthesizeText(narration);
+      slide.audioBlob = generatedAudio;
       const audioContext = new (window.AudioContext || window.webkitAudioContext)();
       const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
       await audioContext.close();
@@ -178,11 +190,15 @@ timelineNode.addEventListener("click", async event => {
       }
       renderTimeline();
       updateTotal();
+      slide.voiceStatus = "ready";
+      renderTimeline();
       status("Slayt " + (timeline.findIndex(item => item.id === slide.id) + 1) + " için ses hazır. Video oluşturulurken slaytın başında çalacak.");
     } catch (error) {
       console.error(error);
+      slide.audioBlob = null;
+      slide.voiceStatus = "error";
+      renderTimeline();
       status("Slayt seslendirilemedi: " + (error.message || error), true);
-      button.disabled = false;
     }
   } else if (button.dataset.slideUp || button.dataset.slideDown) {
     const id = button.dataset.slideUp || button.dataset.slideDown;
