@@ -1,7 +1,7 @@
 const MIN_DURATION = 1;
 const MAX_DURATION = 600;
 
-function clampDuration(value) {
+export function clampSlideDuration(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return 30;
   return Math.min(MAX_DURATION, Math.max(MIN_DURATION, Math.round(number)));
@@ -10,7 +10,7 @@ function clampDuration(value) {
 function rebuildTimeline(slides) {
   let cursor = 0;
   return slides.map((slide, index) => {
-    const durationSeconds = clampDuration(slide.durationSeconds);
+    const durationSeconds = clampSlideDuration(slide.durationSeconds);
     const item = {
       id: String(slide.id ?? "slide-" + (index + 1)),
       title: String(slide.title ?? "Slayt " + (index + 1)),
@@ -28,7 +28,7 @@ function rebuildTimeline(slides) {
 }
 
 export function createSlideTimeline(slides, defaultDurationSeconds = 30) {
-  const duration = clampDuration(defaultDurationSeconds);
+  const duration = clampSlideDuration(defaultDurationSeconds);
   return rebuildTimeline((Array.isArray(slides) ? slides : []).map((slide, index) => ({
     ...slide,
     id: String(slide.id ?? "slide-" + (index + 1)),
@@ -40,7 +40,7 @@ export function createSlideTimeline(slides, defaultDurationSeconds = 30) {
 export function updateSlideDuration(timeline, slideId, durationSeconds) {
   return rebuildTimeline((timeline || []).map(slide => ({
     ...slide,
-    durationSeconds: slide.id === slideId ? clampDuration(durationSeconds) : slide.durationSeconds
+    durationSeconds: slide.id === slideId ? clampSlideDuration(durationSeconds) : slide.durationSeconds
   })));
 }
 
@@ -59,5 +59,5 @@ export function moveSlide(timeline, slideId, targetIndex) {
 }
 
 export function getTimelineDuration(timeline) {
-  return (timeline || []).reduce((sum, slide) => sum + clampDuration(slide.durationSeconds), 0);
+  return (timeline || []).reduce((sum, slide) => sum + clampSlideDuration(slide.durationSeconds), 0);
 }
