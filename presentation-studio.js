@@ -33,12 +33,12 @@ function safeText(value) {
 async function loadPdf(file) {
   const pdfjs = await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
-  const document = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-  if (document.numPages > 100) throw new Error("İlk sürüm en fazla 100 sayfayı destekler.");
+  const pdfDocument = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  if (pdfDocument.numPages > 100) throw new Error("İlk sürüm en fazla 100 sayfayı destekler.");
   const canvases = [];
-  for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
+  for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
     status("PDF sayfası hazırlanıyor: " + pageNumber + " / " + document.numPages);
-    const page = await document.getPage(pageNumber);
+    const page = await pdfDocument.getPage(pageNumber);
     const base = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({ scale: Math.min(1.5, 1280 / base.width) });
     const canvas = document.createElement("canvas");
@@ -122,13 +122,17 @@ function updateTotal() {
   $("presentationTotal").textContent = formatTime(getTimelineDuration(timeline));
 }
 
-function canvasFit(ctx, source, width, height) {
+function drawSlide(ctx, source, width, height) {
   const scale = Math.min(width / source.width, height / source.height);
   const drawWidth = source.width * scale;
   const drawHeight = source.height * scale;
+  ctx.drawImage(source, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+}
+
+function canvasFit(ctx, source, width, height) {
   ctx.fillStyle = "#101c2c";
   ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(source, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+  drawSlide(ctx, source, width, height);
 }
 
 timelineNode.addEventListener("change", event => {
@@ -220,7 +224,7 @@ async function createPresentationVideo() {
           canvasFit(ctx, timeline[index - 1].source, width, height);
           ctx.save();
           ctx.globalAlpha = Math.min(1, local / 0.6);
-          canvasFit(ctx, slide.source, width, height);
+          drawSlide(ctx, slide.source, width, height);
           ctx.restore();
         } else {
           canvasFit(ctx, slide.source, width, height);
