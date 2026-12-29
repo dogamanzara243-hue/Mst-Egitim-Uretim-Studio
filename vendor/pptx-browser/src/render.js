@@ -1237,11 +1237,11 @@ export async function renderShape(ctx, spEl, rels, imageCache, themeColors, them
   const txBody = g1(spEl, 'txBody');
   if (txBody) {
     ctx.save();
-    if (rot !== 0 || flipH || flipV) {
+    // PowerPoint flips the shape geometry, but readable text remains unmirrored.
+    // Keep rotation for text while excluding shape mirroring.
+    if (rot !== 0) {
       ctx.translate(cx, cy);
-      if (rot !== 0) ctx.rotate(rot * Math.PI / 180);
-      if (flipH) ctx.scale(-1, 1);
-      if (flipV) ctx.scale(1, -1);
+      ctx.rotate(rot * Math.PI / 180);
       ctx.translate(-cx, -cy);
     }
     // Clip to shape bounds
