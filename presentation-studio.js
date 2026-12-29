@@ -111,7 +111,7 @@ function renderTimeline() {
       '<img class="presentation-slide-thumb" src="' + thumb + '" alt="Slayt ' + (index + 1) + '" loading="lazy">' +
       '<div><div class="presentation-slide-fields">' +
       '<label class="slide-title">Slayt başlığı<input data-slide-title value="' + safeText(slide.title) + '"></label>' +
-      '<label>Süre (saniye)<input data-slide-duration type="number" min="1" max="600" step="1" value="' + slide.durationSeconds + '"></label>' +
+      '<label class="slide-duration-control"><span>Süre: <output data-slide-duration-value>' + slide.durationSeconds + ' sn</output></span><input data-slide-duration type="range" min="1" max="600" step="1" value="' + slide.durationSeconds + '" aria-label="Slayt süresi saniye"></label>' +
       '<label>Geçiş<select data-slide-transition><option value="fade"' + (slide.transition === "fade" ? " selected" : "") + '>Yumuşak geçiş</option><option value="cut"' + (slide.transition === "cut" ? " selected" : "") + '>Doğrudan kesme</option></select></label>' +
       '<label class="slide-title">Anlatım metni (hazırlık)<textarea data-slide-narration rows="2">' + safeText(slide.narration) + '</textarea></label>' +
       '</div><div class="presentation-slide-actions">' +
@@ -140,6 +140,13 @@ function canvasFit(ctx, source, width, height) {
   ctx.fillRect(0, 0, width, height);
   drawSlide(ctx, source, width, height);
 }
+
+timelineNode.addEventListener("input", event => {
+  if (!event.target.matches("[data-slide-duration]")) return;
+  const row = event.target.closest("[data-slide-row]");
+  const output = row?.querySelector("[data-slide-duration-value]");
+  if (output) output.textContent = event.target.value + " sn";
+});
 
 timelineNode.addEventListener("change", event => {
   const row = event.target.closest("[data-slide-row]");
