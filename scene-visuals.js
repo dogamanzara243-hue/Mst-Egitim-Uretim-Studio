@@ -1,8 +1,52 @@
 import { buildVisualPrompt } from "./visual-prompt.mjs";
 import { STYLE_PRESETS, buildStyledVisualPrompt } from "./style-engine.mjs";
 import { fetchGeneratedImage } from "./image-generation.mjs";
+import { buildArchiveProjectId, saveArchivedSceneImage, getArchivedSceneImages, deleteArchivedSceneImage } from "./image-archive.mjs";
 
 const selectedImages = new Map();
+let archiveProjectId = "";
+let restoreInProgress = false;
+
+function currentArchiveProjectId() {
+  return buildArchiveProjectId(document.getElementById("course")?.value, document.getElementById("code")?.value);
+}
+
+function setArchiveStatus(message, state = "info") {
+  const node = document.getElementById("imageArchiveStatus");
+  if (!node) return;
+  node.textContent = message;
+  node.dataset.state = state;
+}
+
+async function persistImage(sceneNumber, file) {
+  try {
+    await saveArchivedSceneImage(archiveProjectId, sceneNumber, file);
+    setArchiveStatus("Görseller bu cihazda otomatik kaydediliyor.", "success");
+  } catch (error) {
+    setArchiveStatus(error.message || "Görsel cihaza kaydedilemedi.", "error");
+  }
+}
+
+async function restoreArchivedImages() {
+  if (restoreInProgress || !archiveProjectId) return;
+  const cards = [...document.querySelectorAll("[data-scene-card]")];
+  if (!cards.length) return;
+  restoreInProgress = true;
+  try {
+    const records = await getArchivedSceneImages(archiveProjectId);
+    for (const record of records) {
+      const card = cards.find(item => item.dataset.sceneCard === record.sceneNumber);
+      if (!card || selectedImages.has(record.sceneNumber)) continue;
+      const file = new File([record.blob], record.name || "sahne-gorseli", { type: record.type || record.blob.type });
+      previewImage(record.sceneNumber, file);
+    }
+    if (records.length) setArchiveStatus(records.length + " kayıtlı sahne görseli bu cihazdan yüklendi.", "success");
+  } catch (error) {
+    setArchiveStatus(error.message || "Kayıtlı görseller yüklenemedi.", "error");
+  } finally {
+    restoreInProgress = false;
+  }
+}
 
 function previewImage(sceneNumber, file) {
   const preview = document.querySelector('[data-image-preview="' + sceneNumber + '"]');
@@ -117,6 +161,7 @@ document.addEventListener("change", event => {
     return;
   }
   previewImage(input.dataset.sceneImage, file);
+  persistImage(input.dataset.sceneImage, file);
 });
 
 document.addEventListener("click", async event => {
@@ -178,6 +223,7 @@ document.addEventListener("click", async event => {
   const selected = selectedImages.get(sceneNumber);
   if (selected) URL.revokeObjectURL(selected.url);
   selectedImages.delete(sceneNumber);
+  deleteArchivedSceneImage(archiveProjectId, sceneNumber).then(() => setArchiveStatus("Sahne " + sceneNumber + " görseli arşivden kaldırıldı.", "success")).catch(error => setArchiveStatus(error.message || "Arşiv kaydı kaldırılamadı.", "error"));
   const preview = document.querySelector('[data-image-preview="' + sceneNumber + '"]');
   const input = document.querySelector('[data-scene-image="' + sceneNumber + '"]');
   if (preview) preview.innerHTML = "<span>Henüz görsel seçilmedi</span>";
