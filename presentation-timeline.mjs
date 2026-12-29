@@ -19,7 +19,8 @@ function rebuildTimeline(slides) {
       narration: String(slide.narration ?? ""),
       transition: slide.transition ?? "fade",
       transitionDuration: Number.isFinite(slide.transitionDuration) ? slide.transitionDuration : 0.6,
-      source: slide.source ?? null
+      source: slide.source ?? null,
+      audioBlob: slide.audioBlob ?? null
     };
     cursor += durationSeconds;
     return item;
