@@ -1,5 +1,6 @@
 import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
+import { getFadeThroughBackground, getScheduledSlideAudioTime } from "./presentation-render.mjs";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("presentationFile");
@@ -113,6 +114,7 @@ function renderTimeline() {
       '<label class="slide-title">Anlatım metni (hazırlık)<textarea data-slide-narration rows="2">' + safeText(slide.narration) + '</textarea></label>' +
       '</div><div class="presentation-slide-actions">' +
       '<button class="secondary" type="button" data-slide-preview="' + safeText(slide.id) + '">Önizle</button>' +
+      '<button class="secondary" type="button" data-slide-synthesize="' + safeText(slide.id) + '">' + (slide.audioBlob ? '✓ Ses hazır · Yenile' : '🔊 Metni seslendir') + '</button>' +
       '<button class="secondary" type="button" data-slide-up="' + safeText(slide.id) + '"' + (index === 0 ? " disabled" : "") + '>↑ Yukarı</button>' +
       '<button class="secondary" type="button" data-slide-down="' + safeText(slide.id) + '"' + (index === timeline.length - 1 ? " disabled" : "") + '>↓ Aşağı</button>' +
       '</div></div></article>';
@@ -153,11 +155,35 @@ timelineNode.addEventListener("change", event => {
   }
 });
 
-timelineNode.addEventListener("click", event => {
+timelineNode.addEventListener("click", async event => {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.dataset.slidePreview) {
     showSlide(timeline.findIndex(slide => slide.id === button.dataset.slidePreview));
+  } else if (button.dataset.slideSynthesize) {
+    const slide = timeline.find(item => item.id === button.dataset.slideSynthesize);
+    if (!slide) return;
+    const narration = slide.narration.trim();
+    if (!narration) { status("Önce bu slaydın anlatım metnini yazın.", true); return; }
+    if (!window.MSTTTS?.synthesizeText) { status("Ses motoru hazır değil. Sayfayı yenileyip tekrar deneyin.", true); return; }
+    button.disabled = true;
+    try {
+      status("Slayt " + (timeline.indexOf(slide) + 1) + " seslendiriliyor…");
+      slide.audioBlob = await window.MSTTTS.synthesizeText(narration);
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
+      await audioContext.close();
+      if (decoded.duration + 0.5 > slide.durationSeconds) {
+        timeline = updateSlideDuration(timeline, slide.id, Math.ceil(decoded.duration + 0.5));
+      }
+      renderTimeline();
+      updateTotal();
+      status("Slayt " + (timeline.findIndex(item => item.id === slide.id) + 1) + " için ses hazır. Video oluşturulurken slaytın başında çalacak.");
+    } catch (error) {
+      console.error(error);
+      status("Slayt seslendirilemedi: " + (error.message || error), true);
+      button.disabled = false;
+    }
   } else if (button.dataset.slideUp || button.dataset.slideDown) {
     const id = button.dataset.slideUp || button.dataset.slideDown;
     const index = timeline.findIndex(slide => slide.id === id);
@@ -188,22 +214,30 @@ async function createPresentationVideo() {
     const ctx = canvas.getContext("2d", { alpha: false });
     const videoStream = canvas.captureStream(24);
     const tracks = [...videoStream.getVideoTracks()];
-    if (commonAudioFile) {
+    const narratedSlides = timeline.filter(slide => slide.audioBlob);
+    const audioSources = [];
+    if (commonAudioFile || narratedSlides.length) {
       audioContext = new (window.AudioContext || window.webkitAudioContext)();
       await audioContext.resume();
-      const decoded = await audioContext.decodeAudioData(await commonAudioFile.arrayBuffer());
-      const source = audioContext.createBufferSource();
-      source.buffer = decoded;
       const destination = audioContext.createMediaStreamDestination();
-      source.connect(destination);
+      if (commonAudioFile) {
+        const decoded = await audioContext.decodeAudioData(await commonAudioFile.arrayBuffer());
+        const source = audioContext.createBufferSource();
+        source.buffer = decoded;
+        source.connect(destination);
+        audioSources.push(source);
+      }
+      for (const slide of narratedSlides) {
+        const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
+        const source = audioContext.createBufferSource();
+        source.buffer = decoded;
+        source.connect(destination);
+        audioSources.push({ source, startSeconds: getSlideAudioStart(slide) });
+      }
       tracks.push(...destination.stream.getAudioTracks());
-      stream = new MediaStream(tracks);
-      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
-      source.start();
-    } else {
-      stream = new MediaStream(tracks);
-      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
     }
+    stream = new MediaStream(tracks);
+    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
     const chunks = [];
     recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
     const stopped = new Promise((resolve, reject) => {
@@ -213,6 +247,11 @@ async function createPresentationVideo() {
     const total = getTimelineDuration(timeline);
     const starts = timeline.map(slide => slide.startSeconds);
     recorder.start(1000);
+    const audioStartAt = audioContext ? audioContext.currentTime + 0.08 : 0;
+    for (const item of audioSources) {
+      if (item.source) item.source.start(getScheduledSlideAudioTime(audioStartAt, { startSeconds: item.startSeconds }));
+      else item.start(audioStartAt);
+    }
     const start = performance.now();
     await new Promise(resolve => {
       function frame() {
@@ -222,11 +261,20 @@ async function createPresentationVideo() {
         const slide = timeline[index];
         const local = elapsed - slide.startSeconds;
         if (index > 0 && slide.transition === "fade" && local < 0.6) {
-          canvasFit(ctx, timeline[index - 1].source, width, height);
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, local / 0.6);
-          drawSlide(ctx, slide.source, width, height);
-          ctx.restore();
+          const fade = getFadeThroughBackground(local / 0.6);
+          if (fade.oldAlpha > 0) {
+            canvasFit(ctx, timeline[index - 1].source, width, height);
+            ctx.fillStyle = "#101c2c";
+            ctx.globalAlpha = 1 - fade.oldAlpha;
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.fillStyle = "#101c2c";
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalAlpha = fade.newAlpha;
+            drawSlide(ctx, slide.source, width, height);
+            ctx.globalAlpha = 1;
+          }
         } else {
           canvasFit(ctx, slide.source, width, height);
         }
@@ -248,7 +296,7 @@ async function createPresentationVideo() {
     const link = $("downloadPresentationVideo");
     link.href = lastVideoUrl; link.download = "sunum-egitim-videosu.webm"; link.hidden = false;
     progress.value = 100;
-    status("Sunum videosu hazır. Çıktı WebM biçimindedir." + (commonAudioFile ? " Ses dosyası videoya eklendi." : " Ortak ses dosyası eklenmedi."));
+    status("Sunum videosu hazır. Çıktı WebM biçimindedir. " + narratedSlides.length + " slaytın anlatım sesi" + (commonAudioFile ? " ve ortak ses" : "") + " videoya eklendi.");
   } catch (error) {
     console.error(error);
     status("Video oluşturulamadı: " + (error.message || error), true);

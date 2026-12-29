@@ -98,7 +98,22 @@ function setOutput(result, engineName) {
     getAudioBlob: () => audioBlob,
     getCues: () => cuesForVideo.map(cue => ({ ...cue })),
     getSubtitleCues: () => subtitleCues.map(cue => ({ ...cue })),
-    getSampleRate: () => result.sampleRate
+    getSampleRate: () => result.sampleRate,
+    synthesizeText: async text => {
+      const narration = String(text || "").trim();
+      if (!narration) throw new Error("Önce slaytın anlatım metnini yazın.");
+      if (busy) throw new Error("Başka bir ses işlemi devam ediyor. Biraz bekleyin.");
+      busy = true;
+      try {
+        if (byId("ttsEngine").value === "enpe") {
+          const engine = await loadEnpe(byId("enpeMode").value);
+          const result = await engine.synthesize(narration, byId("defaultSpeaker").value, { speed: Number(byId("speechSpeed").value) });
+          return timelineWavBlob(result.samples, result.sampleRate);
+        }
+        const result = await generateEma([{ narration, sceneIndex: 0 }]);
+        return result.audioBlob;
+      } finally { busy = false; }
+    }
   };
   if (audioUrl) URL.revokeObjectURL(audioUrl);
   audioUrl = URL.createObjectURL(audioBlob);
@@ -158,6 +173,22 @@ async function previewVoice() {
   } catch (error) { console.error(error); status(`Ses örneği oluşturulamadı: ${error.message || error}`, true); }
   finally { busy = false; byId("previewVoice").disabled = false; }
 }
+window.MSTTTS = window.MSTTTS || {};
+window.MSTTTS.synthesizeText = async text => {
+  const narration = String(text || "").trim();
+  if (!narration) throw new Error("Önce slaytın anlatım metnini yazın.");
+  if (busy) throw new Error("Başka bir ses işlemi devam ediyor. Biraz bekleyin.");
+  busy = true;
+  try {
+    if (byId("ttsEngine").value === "enpe") {
+      const engine = await loadEnpe(byId("enpeMode").value);
+      const result = await engine.synthesize(narration, byId("defaultSpeaker").value, { speed: Number(byId("speechSpeed").value) });
+      return timelineWavBlob(result.samples, result.sampleRate);
+    }
+    const result = await generateEma([{ narration, sceneIndex: 0 }]);
+    return result.audioBlob;
+  } finally { busy = false; }
+};
 updateVoiceOptions();
 updateEngineControls();
 updateSpeedLabel();
