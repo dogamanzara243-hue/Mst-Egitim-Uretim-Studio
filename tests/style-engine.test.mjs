@@ -18,7 +18,7 @@ test('appends the selected visual style without losing the educational prompt', 
   const base = 'SAHNE BAŞLIĞI: Ankraj kavramı\n\nDOĞRULUK: Teknik değer uydurma.';
   const result = buildStyledVisualPrompt(base, 'realistic');
   assert.ok(result.startsWith(base));
-  assert.match(result, /FOTOĞERÇEKÇİ/);
+  assert.match(result, /FOTOĞRAF GERÇEKÇİLİĞİ/);
   assert.match(result, /Teknik değer uydurma/);
 });
 
