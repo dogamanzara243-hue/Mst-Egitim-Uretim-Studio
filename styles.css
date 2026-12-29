@@ -100,3 +100,10 @@
 .scene-prompt-status{margin:7px 0 0;overflow-wrap:anywhere}
 .scene-prompt-status[data-state="success"]{color:#80d5a8}
 .scene-prompt-status[data-state="error"]{color:#ffb4ab}
+
+
+/* 0.3.0 visual style selector */
+.visual-style-control{display:flex;align-items:center;gap:8px;flex:1 1 230px;min-width:0}
+.visual-style-control label{margin:0;white-space:nowrap;font-size:.78rem;font-weight:800;color:#34465d}
+.visual-style-control select{width:100%;max-width:260px;min-height:40px;margin:0;padding:8px 10px;border:1px solid #b9c8d8;border-radius:9px;background:#fff;color:#172235;font-size:.84rem}
+@media(max-width:520px){.visual-style-control{flex:1 1 100%;align-items:stretch;flex-direction:column;gap:4px}.visual-style-control select{max-width:none}}
