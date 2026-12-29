@@ -222,7 +222,8 @@ document.addEventListener("click", async event => {
   const sceneNumber = button.dataset.removeImage;
   const selected = selectedImages.get(sceneNumber);
   if (selected) URL.revokeObjectURL(selected.url);
-  selectedImages.delete(sceneNumber);\n  deleteArchivedSceneImage(archiveProjectId, sceneNumber).then(() => setArchiveStatus("Sahne " + sceneNumber + " görseli arşivden kaldırıldı.", "success")).catch(error => setArchiveStatus(error.message || "Arşiv kaydı kaldırılamadı.", "error"));
+  selectedImages.delete(sceneNumber);
+  deleteArchivedSceneImage(archiveProjectId, sceneNumber).then(() => setArchiveStatus("Sahne " + sceneNumber + " görseli arşivden kaldırıldı.", "success")).catch(error => setArchiveStatus(error.message || "Arşiv kaydı kaldırılamadı.", "error"));
   const preview = document.querySelector('[data-image-preview="' + sceneNumber + '"]');
   const input = document.querySelector('[data-scene-image="' + sceneNumber + '"]');
   if (preview) preview.innerHTML = "<span>Henüz görsel seçilmedi</span>";
