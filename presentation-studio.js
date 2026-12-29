@@ -52,7 +52,7 @@ async function loadPdf(file) {
 }
 
 async function loadPptx(file) {
-  const { PptxRenderer } = await import("https://esm.sh/pptx-browser@4.1.5");
+  const { PptxRenderer } = await import("./vendor/pptx-browser/src/index.js");
   const renderer = new PptxRenderer();
   try {
     await renderer.load(file, (progress, message) => status("PowerPoint hazırlanıyor: " + message + " " + Math.round(progress * 100) + "%"));
