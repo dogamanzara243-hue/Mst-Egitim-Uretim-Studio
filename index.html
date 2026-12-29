@@ -136,6 +136,41 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
       </section>
     </aside>
   </div>
+  
+<section class="presentation-studio panel" aria-labelledby="presentationTitle">
+  <div class="wizard-heading">
+    <span>EK MODÜL · SUNUMDAN VİDEO</span>
+    <h2 id="presentationTitle">Sunumdan video stüdyosu</h2>
+    <p>PowerPoint veya PDF yükleyin; slayt sürelerini, sıralamayı ve geçişleri düzenleyerek video hazırlayın.</p>
+  </div>
+  <label for="presentationFile">Sunum dosyası (PPTX veya PDF)</label>
+  <input id="presentationFile" type="file" accept=".pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+  <p id="presentationStatus" class="muted" role="status">Dosyanız tarayıcıda işlenir; sunucuya yüklenmez. En iyi sonuç için 50 MB altı dosyalar kullanın.</p>
+  <div id="presentationWorkspace" hidden>
+    <div class="presentation-toolbar">
+      <span id="presentationCount" class="tag"></span>
+      <label class="presentation-audio-label" for="presentationAudio">Ortak ses dosyası (isteğe bağlı)</label>
+      <input id="presentationAudio" type="file" accept="audio/*">
+    </div>
+    <div class="presentation-preview">
+      <canvas id="presentationPreview" aria-label="Seçili slayt önizlemesi"></canvas>
+      <div class="presentation-preview-controls">
+        <button id="presentationPrev" class="secondary" type="button">← Önceki</button>
+        <span id="presentationCurrent" class="muted">Slayt 0 / 0</span>
+        <button id="presentationNext" class="secondary" type="button">Sonraki →</button>
+      </div>
+    </div>
+    <h3>Slayt zaman çizelgesi</h3>
+    <p class="tiny muted">Her slaytın süresini saniye olarak ayarlayın. Yukarı/aşağı düğmeleri sıralamayı değiştirir.</p>
+    <div id="presentationTimeline" class="presentation-timeline"></div>
+    <div class="presentation-total"><b>Toplam video süresi</b><strong id="presentationTotal">0:00</strong></div>
+    <button id="renderPresentationVideo" class="primary render-button" type="button">▶ Sunum videosunu oluştur</button>
+    <progress id="presentationProgress" max="100" value="0" hidden></progress>
+    <video id="presentationVideoPreview" controls playsinline hidden></video>
+    <a id="downloadPresentationVideo" class="video-download" hidden>Sunum videosunu indir</a>
+  </div>
+</section>
+
   <footer>Giriş sistemi ve Supabase bağlantısı korunur. Sahne görselleri bu cihazın tarayıcı arşivinde saklanır; başka cihazlara otomatik aktarılmaz. Tarayıcı verilerini temizlerseniz kayıtlar silinebilir.</footer>
 </main>
 </div>
@@ -145,6 +180,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
 <script type="module" src="scene-visuals.js?v=0.5.0"></script>
 <script type="module" src="video-render.js?v=0.2.0"></script>
 <script type="module" src="auth.js"></script>
+<script type="module" src="presentation-studio.js?v=0.1.0"></script>
 <script src="wizard.js?v=0.1.9"></script>
 </body>
 </html>
