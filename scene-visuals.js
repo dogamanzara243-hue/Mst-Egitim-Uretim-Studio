@@ -96,15 +96,17 @@ document.addEventListener("click", async event => {
   if (copyButton) {
     const card = copyButton.closest("[data-scene-card]");
     const status = copyButton.parentElement.querySelector(".scene-prompt-status");
-    const basePrompt = buildVisualPrompt({
-      heading: card?.querySelector("[data-scene-heading]")?.value,
-      narration: card?.querySelector("[data-scene-narration]")?.value,
-      visualDirection: card?.querySelector("[data-scene-visual-direction]")?.textContent,
-      aspectRatio: document.getElementById("ratio")?.value
-    });
     try {
+      const basePrompt = buildVisualPrompt({
+        heading: card?.querySelector("[data-scene-heading]")?.value,
+        narration: card?.querySelector("[data-scene-narration]")?.value,
+        visualDirection: card?.querySelector("[data-scene-visual-direction]")?.textContent,
+        aspectRatio: document.getElementById("ratio")?.value
+      });
+      const selectedStyle = document.getElementById("visualStyle")?.value || "realistic";
+      const prompt = buildStyledVisualPrompt(basePrompt, selectedStyle);
       await copyText(prompt);
-      status.textContent = "Prompt panoya kopyalandı. Görsel aracınıza yapıştırabilirsiniz.";
+      status.textContent = "Seçilen tarzla görsel promptu panoya kopyalandı. Görsel aracınıza yapıştırabilirsiniz.";
       status.dataset.state = "success";
     } catch (error) {
       status.textContent = error.message || "Prompt kopyalanamadı.";
@@ -127,7 +129,11 @@ document.addEventListener("click", async event => {
   button.hidden = true;
 });
 
-enhanceStyleSelector();\nconst sceneObserver = new MutationObserver(() => {\n  enhanceStyleSelector();\n  enhanceSceneCards();\n});
+enhanceStyleSelector();
+const sceneObserver = new MutationObserver(() => {
+  enhanceStyleSelector();
+  enhanceSceneCards();
+});
 sceneObserver.observe(document.getElementById("preview"), { childList: true, subtree: true });
 enhanceSceneCards();
 
