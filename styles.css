@@ -120,3 +120,28 @@
 .image-archive-status[data-state="success"]{color:#80d5a8}
 .image-archive-status[data-state="error"]{color:#ffb4ab}
 .image-archive-status[data-state="info"]{color:#b9d9f8}
+
+
+/* 0.6.0 presentation-to-video workspace */
+.presentation-studio{margin:28px 0;padding:clamp(16px,3vw,28px);background:#fff;border:1px solid #dce5ef;border-radius:18px;box-shadow:0 10px 30px rgba(23,45,72,.06)}
+.presentation-studio .wizard-heading{margin-bottom:18px}
+.presentation-studio input[type=file]{width:100%;margin:6px 0 12px;padding:10px;border:1px dashed #9aabc0;border-radius:10px;background:#f8fafc}
+.presentation-toolbar{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.presentation-audio-label{font-size:.82rem;font-weight:800}
+.presentation-preview{max-width:900px;margin:18px auto;padding:10px;background:#101c2c;border-radius:14px}
+#presentationPreview{display:block;width:100%;max-height:60vh;object-fit:contain;background:#fff;border-radius:8px}
+.presentation-preview-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.presentation-preview-controls button{min-height:38px}
+.presentation-timeline{display:grid;gap:10px;margin:14px 0}
+.presentation-slide-row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border:1px solid #dce5ef;border-radius:12px;background:#f8fafc}
+.presentation-slide-thumb{width:62px;aspect-ratio:16/9;object-fit:contain;background:#e2e8f0;border-radius:6px}
+.presentation-slide-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.presentation-slide-fields label{font-size:.75rem;font-weight:700;color:#475569}
+.presentation-slide-fields input,.presentation-slide-fields select{width:100%;min-height:38px;margin:4px 0 0}
+.presentation-slide-fields .slide-title{grid-column:1/-1}
+.presentation-slide-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.presentation-slide-actions button{min-height:34px;padding:6px 10px;font-size:.75rem}
+.presentation-total{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid #dce5ef;margin:12px 0}
+.presentation-studio video{display:block;width:100%;margin-top:14px}
+.presentation-studio .video-download{display:block;margin:12px 0}
+@media(max-width:520px){.presentation-slide-row{grid-template-columns:1fr}.presentation-slide-thumb{width:100%;max-height:150px}.presentation-slide-fields{grid-template-columns:1fr}.presentation-slide-fields .slide-title{grid-column:auto}.presentation-preview-controls button{padding:7px}.presentation-preview-controls .muted{font-size:.72rem}}
