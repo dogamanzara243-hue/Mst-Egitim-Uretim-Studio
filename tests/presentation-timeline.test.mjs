@@ -38,3 +38,14 @@ test("keeps per-slide narration and transition settings when duration changes", 
   assert.equal(updated[0].narration, "Merhaba");
   assert.equal(updated[0].transition, "fade");
 });
+
+
+test("preserves generated slide audio when duration and order are edited", () => {
+  const base = createSlideTimeline(slides, 10);
+  const audioBlob = { type: "audio/wav", size: 128 };
+  base[0].audioBlob = audioBlob;
+  const longer = updateSlideDuration(base, "s1", 25);
+  assert.equal(longer[0].audioBlob, audioBlob);
+  const reordered = moveSlide(longer, "s2", 0);
+  assert.equal(reordered[1].audioBlob, audioBlob);
+});
