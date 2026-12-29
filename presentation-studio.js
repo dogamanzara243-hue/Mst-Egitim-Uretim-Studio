@@ -1,4 +1,5 @@
 import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration } from "./presentation-timeline.mjs";
+import { formatPdfPageProgress } from "./presentation-import.mjs";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("presentationFile");
@@ -37,7 +38,7 @@ async function loadPdf(file) {
   if (pdfDocument.numPages > 100) throw new Error("İlk sürüm en fazla 100 sayfayı destekler.");
   const canvases = [];
   for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
-    status("PDF sayfası hazırlanıyor: " + pageNumber + " / " + document.numPages);
+    status(formatPdfPageProgress(pageNumber, pdfDocument.numPages));
     const page = await pdfDocument.getPage(pageNumber);
     const base = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({ scale: Math.min(1.5, 1280 / base.width) });
