@@ -1238,7 +1238,7 @@ export async function renderShape(ctx, spEl, rels, imageCache, themeColors, them
   if (txBody) {
     ctx.save();
     // PowerPoint flips the shape geometry, but readable text remains unmirrored.
-    // Keep rotation for text while deliberately excluding flipH / flipV.
+    // Keep rotation for text while excluding shape mirroring.
     if (rot !== 0) {
       ctx.translate(cx, cy);
       ctx.rotate(rot * Math.PI / 180);
