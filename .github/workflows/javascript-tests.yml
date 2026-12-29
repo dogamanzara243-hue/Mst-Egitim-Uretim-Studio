@@ -25,6 +25,7 @@ jobs:
       - run: node --check image-generation.mjs
       - run: node --check image-archive.mjs
       - run: node --check presentation-timeline.mjs
+      - run: node --check presentation-import.mjs
       - run: node --check --input-type=module < presentation-studio.js
       - run: node --check --input-type=module < scene-visuals.js
       - run: node --test tests/*.test.mjs
