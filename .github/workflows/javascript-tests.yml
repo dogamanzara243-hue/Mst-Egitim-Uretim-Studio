@@ -27,5 +27,7 @@ jobs:
       - run: node --check presentation-timeline.mjs
       - run: node --check presentation-import.mjs
       - run: node --check --input-type=module < presentation-studio.js
+      - run: node --check --input-type=module < vendor/pptx-browser/src/index.js
+      - run: node --check --input-type=module < vendor/pptx-browser/src/render.js
       - run: node --check --input-type=module < scene-visuals.js
       - run: node --test tests/*.test.mjs
