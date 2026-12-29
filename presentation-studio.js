@@ -1,6 +1,6 @@
 import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
-import { getFadeThroughBackground, getSlideAudioStart } from "./presentation-render.mjs";
+import { getFadeThroughBackground, getScheduledSlideAudioTime } from "./presentation-render.mjs";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("presentationFile");
@@ -249,7 +249,7 @@ async function createPresentationVideo() {
     recorder.start(1000);
     const audioStartAt = audioContext ? audioContext.currentTime + 0.08 : 0;
     for (const item of audioSources) {
-      if (item.source) item.source.start(audioStartAt + item.startSeconds);
+      if (item.source) item.source.start(getScheduledSlideAudioTime(audioStartAt, { startSeconds: item.startSeconds }));
       else item.start(audioStartAt);
     }
     const start = performance.now();
