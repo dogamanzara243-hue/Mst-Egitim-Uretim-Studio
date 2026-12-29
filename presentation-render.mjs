@@ -7,3 +7,7 @@ export function getFadeThroughBackground(progress) {
 export function getSlideAudioStart(slide) {
   return Math.max(0, Number(slide?.startSeconds) || 0);
 }
+
+export function getScheduledSlideAudioTime(audioStartAt, slide) {
+  return Math.max(0, Number(audioStartAt) || 0) + getSlideAudioStart(slide);
+}
