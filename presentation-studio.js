@@ -288,38 +288,61 @@ async function createPresentationVideo() {
   progress.hidden = false;
   progress.max = 100;
   progress.value = 1;
-  status("Video hazırlanıyor: ses ve görüntü akışları kontrol ediliyor…");
   let audioContext, stream, recorder;
+  const setStage = (value, message) => {
+    progress.value = value;
+    status(message);
+  };
+  const waitFor = (promise, label, timeoutMs = 30000) => Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + " zaman aşımına uğradı. Daha kısa ses dosyasıyla tekrar deneyin.")), timeoutMs))
+  ]);
   try {
+    setStage(3, "Video hazırlanıyor: görüntü alanı kuruluyor…");
     const width = 1280, height = 720;
     const canvas = document.createElement("canvas");
     canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) throw new Error("Video çizim alanı açılamadı.");
     const videoStream = canvas.captureStream(24);
     const tracks = [...videoStream.getVideoTracks()];
     const narratedSlides = getNarratedSlides(timeline);
     const audioSources = [];
-    if (commonAudioFile || narratedSlides.length) {
-      audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      await audioContext.resume();
+    const audioCount = narratedSlides.length + (commonAudioFile ? 1 : 0);
+    if (audioCount) {
+      setStage(5, "Ses motoru başlatılıyor…");
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error("Bu tarayıcı ses birleştirmeyi desteklemiyor.");
+      audioContext = new AudioContextClass();
+      await waitFor(audioContext.resume(), "Ses motorunu başlatma", 12000);
       const destination = audioContext.createMediaStreamDestination();
+      let decodedCount = 0;
       if (commonAudioFile) {
-        const decoded = await audioContext.decodeAudioData(await commonAudioFile.arrayBuffer());
+        setStage(7, "Ortak ses dosyası çözümleniyor…");
+        const decoded = await waitFor(audioContext.decodeAudioData(await commonAudioFile.arrayBuffer()), "Ortak ses dosyasını okuma");
         const source = audioContext.createBufferSource();
         source.buffer = decoded;
         source.connect(destination);
         audioSources.push(source);
+        decodedCount++;
+        setStage(7 + Math.round(decodedCount / audioCount * 8), "Ses dosyası hazırlandı (" + decodedCount + "/" + audioCount + ")…");
       }
       for (const slide of narratedSlides) {
-        const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
+        decodedCount++;
+        setStage(7 + Math.round((decodedCount - 1) / audioCount * 8), "Slayt sesi hazırlanıyor (" + decodedCount + "/" + audioCount + ")…");
+        const decoded = await waitFor(audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer()), "Slayt sesini okuma");
         const source = audioContext.createBufferSource();
         source.buffer = decoded;
         source.connect(destination);
         audioSources.push({ source, startSeconds: getSlideAudioStart(slide) });
+        setStage(7 + Math.round(decodedCount / audioCount * 8), "Slayt sesleri hazırlandı (" + decodedCount + "/" + audioCount + ")…");
       }
       tracks.push(...destination.stream.getAudioTracks());
+    } else {
+      setStage(15, "Ses eklenmedi. Sessiz slayt videosu hazırlanıyor…");
     }
     stream = new MediaStream(tracks);
+    if (!stream.getVideoTracks().length) throw new Error("Video görüntü akışı başlatılamadı.");
     recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
     const chunks = [];
     recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
@@ -329,49 +352,55 @@ async function createPresentationVideo() {
     });
     const total = getTimelineDuration(timeline);
     if (!(total > 0)) throw new Error("Video süresi geçersiz. Slayt sürelerini kontrol edin.");
+    setStage(16, "Kayıt başlatılıyor…");
     recorder.start(1000);
-    progress.value = 2;
-    status("Video kaydı başladı. Slaytlar sırayla işleniyor…");
     const audioStartAt = audioContext ? audioContext.currentTime + 0.08 : 0;
     for (const item of audioSources) {
       if (item.source) item.source.start(getScheduledSlideAudioTime(audioStartAt, { startSeconds: item.startSeconds }));
       else item.start(audioStartAt);
     }
     const start = performance.now();
-    await new Promise(resolve => {
+    await new Promise((resolve, reject) => {
+      let frameCount = 0;
       function frame() {
-        const elapsed = Math.min(total, (performance.now() - start) / 1000);
-        let index = timeline.findIndex((slide, i) => elapsed >= slide.startSeconds && (i === timeline.length - 1 || elapsed < timeline[i + 1].startSeconds));
-        if (index < 0) index = timeline.length - 1;
-        const slide = timeline[index];
-        const local = elapsed - slide.startSeconds;
-        if (index > 0 && slide.transition === "fade" && local < 0.6) {
-          const fade = getFadeThroughBackground(local / 0.6);
-          if (fade.oldAlpha > 0) {
-            canvasFit(ctx, timeline[index - 1].source, width, height);
-            ctx.fillStyle = "#101c2c";
-            ctx.globalAlpha = 1 - fade.oldAlpha;
-            ctx.fillRect(0, 0, width, height);
-            ctx.globalAlpha = 1;
+        try {
+          const elapsed = Math.min(total, (performance.now() - start) / 1000);
+          let index = timeline.findIndex((slide, i) => elapsed >= slide.startSeconds && (i === timeline.length - 1 || elapsed < timeline[i + 1].startSeconds));
+          if (index < 0) index = timeline.length - 1;
+          const slide = timeline[index];
+          const local = elapsed - slide.startSeconds;
+          if (index > 0 && slide.transition === "fade" && local < 0.6) {
+            const fade = getFadeThroughBackground(local / 0.6);
+            if (fade.oldAlpha > 0) {
+              canvasFit(ctx, timeline[index - 1].source, width, height);
+              ctx.fillStyle = "#101c2c";
+              ctx.globalAlpha = 1 - fade.oldAlpha;
+              ctx.fillRect(0, 0, width, height);
+              ctx.globalAlpha = 1;
+            } else {
+              ctx.fillStyle = "#101c2c";
+              ctx.fillRect(0, 0, width, height);
+              ctx.globalAlpha = fade.newAlpha;
+              drawSlide(ctx, slide.source, width, height);
+              ctx.globalAlpha = 1;
+            }
           } else {
-            ctx.fillStyle = "#101c2c";
-            ctx.fillRect(0, 0, width, height);
-            ctx.globalAlpha = fade.newAlpha;
-            drawSlide(ctx, slide.source, width, height);
-            ctx.globalAlpha = 1;
+            canvasFit(ctx, slide.source, width, height);
           }
-        } else {
-          canvasFit(ctx, slide.source, width, height);
+          progress.value = Math.min(99, 16 + Math.round(elapsed / total * 83));
+          if (elapsed >= total) { resolve(); return; }
+          frameCount++;
+          requestAnimationFrame(frame);
+        } catch (error) {
+          reject(error);
         }
-        progress.value = Math.round(elapsed / total * 100);
-        if (elapsed >= total) { resolve(); return; }
-        requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
     });
     await new Promise(resolve => setTimeout(resolve, 250));
+    setStage(99, "Video dosyası sonlandırılıyor…");
     recorder.stop();
-    await stopped;
+    await waitFor(stopped, "Video kaydını sonlandırma", 15000);
     const blob = new Blob(chunks, { type: recorder.mimeType || mime });
     if (!blob.size) throw new Error("Video dosyası boş oluştu.");
     if (lastVideoUrl) URL.revokeObjectURL(lastVideoUrl);
