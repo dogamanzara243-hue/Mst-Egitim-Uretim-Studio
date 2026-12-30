@@ -1,6 +1,6 @@
-import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration } from "./presentation-timeline.mjs";
+import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration, addSlide, removeSlide } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
-import { getFadeThroughBackground, getScheduledSlideAudioTime } from "./presentation-render.mjs";
+import { getFadeThroughBackground, getScheduledSlideAudioTime, getNarratedSlides } from "./presentation-render.mjs";
 import { getSlideVoiceStatus } from "./slide-voice-status.mjs";
 
 const $ = id => document.getElementById(id);
@@ -120,6 +120,7 @@ function renderTimeline() {
       '<span class="slide-voice-status" data-state="' + voiceStatus.state + '" role="status" aria-live="polite"><span class="slide-voice-status-icon" aria-hidden="true">' + voiceStatus.symbol + '</span><span>' + voiceStatus.label + '</span></span>' +
       '<button class="secondary" type="button" data-slide-up="' + safeText(slide.id) + '"' + (index === 0 ? " disabled" : "") + '>↑ Yukarı</button>' +
       '<button class="secondary" type="button" data-slide-down="' + safeText(slide.id) + '"' + (index === timeline.length - 1 ? " disabled" : "") + '>↓ Aşağı</button>' +
+      '<button class="secondary danger" type="button" data-slide-remove="' + safeText(slide.id) + '"' + (timeline.length === 1 ? " disabled" : "") + '>Slaytı sil</button>' +
       '</div></div></article>';
   }).join("");
 }
@@ -200,12 +201,58 @@ timelineNode.addEventListener("click", async event => {
       renderTimeline();
       status("Slayt seslendirilemedi: " + (error.message || error), true);
     }
+  } else if (button.dataset.slideRemove) {
+    if (timeline.length <= 1) { status("En az bir slayt kalmalıdır.", true); return; }
+    timeline = removeSlide(timeline, button.dataset.slideRemove);
+    selectedSlide = Math.min(selectedSlide, timeline.length - 1);
+    renderTimeline(); showSlide(selectedSlide); updateTotal();
+    $("presentationCount").textContent = timeline.length + " slayt · Düzenlendi";
   } else if (button.dataset.slideUp || button.dataset.slideDown) {
     const id = button.dataset.slideUp || button.dataset.slideDown;
     const index = timeline.findIndex(slide => slide.id === id);
     timeline = moveSlide(timeline, id, index + (button.dataset.slideUp ? -1 : 1));
     renderTimeline();
     showSlide(timeline.findIndex(slide => slide.id === id));
+  }
+});
+
+
+async function imageFileToSlideCanvas(file) {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = 1280;
+  canvas.height = 720;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#101c2c";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const scale = Math.min(canvas.width / bitmap.width, canvas.height / bitmap.height);
+  const width = bitmap.width * scale;
+  const height = bitmap.height * scale;
+  ctx.drawImage(bitmap, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+  bitmap.close?.();
+  return canvas;
+}
+
+$("presentationAddSlides").addEventListener("change", async event => {
+  const files = [...(event.target.files || [])].filter(file => file.type.startsWith("image/"));
+  if (!files.length) return;
+  try {
+    for (const file of files) {
+      const source = await imageFileToSlideCanvas(file);
+      timeline = addSlide(timeline, { id: "added-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), title: file.name.replace(/\\.[^.]+$/, ""), source });
+    }
+    selectedSlide = timeline.length - 1;
+    workspace.hidden = false;
+    renderTimeline();
+    showSlide(selectedSlide);
+    updateTotal();
+    $("presentationCount").textContent = timeline.length + " slayt · Düzenlendi";
+    status(files.length + " görsel slayt olarak eklendi. Sıralamasını ve süresini düzenleyebilirsiniz.");
+  } catch (error) {
+    console.error(error);
+    status("Görsel slayt olarak eklenemedi: " + (error.message || error), true);
+  } finally {
+    event.target.value = "";
   }
 });
 
@@ -230,7 +277,7 @@ async function createPresentationVideo() {
     const ctx = canvas.getContext("2d", { alpha: false });
     const videoStream = canvas.captureStream(24);
     const tracks = [...videoStream.getVideoTracks()];
-    const narratedSlides = timeline.filter(slide => slide.audioBlob);
+    const narratedSlides = getNarratedSlides(timeline);
     const audioSources = [];
     if (commonAudioFile || narratedSlides.length) {
       audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -261,7 +308,6 @@ async function createPresentationVideo() {
       recorder.onerror = () => reject(new Error("Kayıt sırasında hata oluştu."));
     });
     const total = getTimelineDuration(timeline);
-    const starts = timeline.map(slide => slide.startSeconds);
     recorder.start(1000);
     const audioStartAt = audioContext ? audioContext.currentTime + 0.08 : 0;
     for (const item of audioSources) {
@@ -312,7 +358,7 @@ async function createPresentationVideo() {
     const link = $("downloadPresentationVideo");
     link.href = lastVideoUrl; link.download = "sunum-egitim-videosu.webm"; link.hidden = false;
     progress.value = 100;
-    status("Sunum videosu hazır. Çıktı WebM biçimindedir. " + narratedSlides.length + " slaytın anlatım sesi" + (commonAudioFile ? " ve ortak ses" : "") + " videoya eklendi.");
+    status("Sunum videosu hazır. Çıktı WebM biçimindedir. " + (narratedSlides.length ? narratedSlides.length + " slaytın anlatım sesi" : "Slayt anlatımı olmadan") + (commonAudioFile ? " ve ortak ses" : "") + " videoya eklendi.");
   } catch (error) {
     console.error(error);
     status("Video oluşturulamadı: " + (error.message || error), true);
