@@ -268,7 +268,9 @@ async function createPresentationVideo() {
   button.disabled = true;
   const progress = $("presentationProgress");
   progress.hidden = false;
-  progress.value = 0;
+  progress.max = 100;
+  progress.value = 1;
+  status("Video hazırlanıyor: ses ve görüntü akışları kontrol ediliyor…");
   let audioContext, stream, recorder;
   try {
     const width = 1280, height = 720;
@@ -308,7 +310,10 @@ async function createPresentationVideo() {
       recorder.onerror = () => reject(new Error("Kayıt sırasında hata oluştu."));
     });
     const total = getTimelineDuration(timeline);
+    if (!(total > 0)) throw new Error("Video süresi geçersiz. Slayt sürelerini kontrol edin.");
     recorder.start(1000);
+    progress.value = 2;
+    status("Video kaydı başladı. Slaytlar sırayla işleniyor…");
     const audioStartAt = audioContext ? audioContext.currentTime + 0.08 : 0;
     for (const item of audioSources) {
       if (item.source) item.source.start(getScheduledSlideAudioTime(audioStartAt, { startSeconds: item.startSeconds }));
@@ -361,7 +366,8 @@ async function createPresentationVideo() {
     status("Sunum videosu hazır. Çıktı WebM biçimindedir. " + (narratedSlides.length ? narratedSlides.length + " slaytın anlatım sesi" : "Slayt anlatımı olmadan") + (commonAudioFile ? " ve ortak ses" : "") + " videoya eklendi.");
   } catch (error) {
     console.error(error);
-    status("Video oluşturulamadı: " + (error.message || error), true);
+    progress.value = 0;
+    status("Video oluşturulamadı: " + (error.message || error) + " Lütfen tekrar deneyin.", true);
   } finally {
     stream?.getTracks().forEach(track => track.stop());
     await audioContext?.close().catch(() => {});
