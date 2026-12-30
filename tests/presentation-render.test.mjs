@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { getFadeThroughBackground, getSlideAudioStart, getScheduledSlideAudioTime } from "../presentation-render.mjs";
+
+test("video renderer imports the slide audio start helper it calls", async () => {
+  const source = await readFile(new URL("../presentation-studio.js", import.meta.url), "utf8");
+  assert.match(source, /import\s*\{[^}]*\bgetSlideAudioStart\b[^}]*\}\s*from\s*["\']\.\/presentation-render\.mjs["\']/);
+});
 
 test("fade transitions never blend two slides' text over each other", () => {
   assert.deepEqual(getFadeThroughBackground(0), { oldAlpha: 1, newAlpha: 0 });
