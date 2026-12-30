@@ -1,6 +1,6 @@
 import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration, addSlide, removeSlide } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
-import { getFadeThroughBackground, getScheduledSlideAudioTime, getNarratedSlides } from "./presentation-render.mjs";
+import { getFadeThroughBackground, getScheduledSlideAudioTime, getNarratedSlides, getSlideAudioStart } from "./presentation-render.mjs";
 import { getSlideVoiceStatus } from "./slide-voice-status.mjs";
 
 const $ = id => document.getElementById(id);
