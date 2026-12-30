@@ -11,3 +11,7 @@ export function getSlideAudioStart(slide) {
 export function getScheduledSlideAudioTime(audioStartAt, slide) {
   return Math.max(0, Number(audioStartAt) || 0) + getSlideAudioStart(slide);
 }
+
+export function getNarratedSlides(timeline) {
+  return (timeline || []).filter(slide => Boolean(slide?.audioBlob));
+}
