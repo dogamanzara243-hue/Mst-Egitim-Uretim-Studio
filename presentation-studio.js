@@ -1,6 +1,6 @@
 import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration, addSlide, removeSlide } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
-import { getFadeThroughBackground, getScheduledSlideAudioTime, getNarratedSlides, getSlideAudioStart } from "./presentation-render.mjs";
+import { getFadeThroughBackground, getScheduledSlideAudioTime, getNarratedSlides, getSlideAudioStart, getSupportedRecorderMimeTypes } from "./presentation-render.mjs";
 import { getSlideVoiceStatus } from "./slide-voice-status.mjs";
 
 const $ = id => document.getElementById(id);
@@ -276,8 +276,9 @@ $("presentationAddSlides").addEventListener("change", async event => {
 
 async function createPresentationVideo() {
   if (busy || !timeline.length) return;
-  const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(type => window.MediaRecorder?.isTypeSupported(type));
-  if (!mime || !HTMLCanvasElement.prototype.captureStream) {
+  const RecorderClass = window.MediaRecorder;
+  const mimeTypes = getSupportedRecorderMimeTypes(RecorderClass?.isTypeSupported?.bind(RecorderClass));
+  if (!RecorderClass || !HTMLCanvasElement.prototype.captureStream) {
     status("Bu tarayıcı video kaydını desteklemiyor. Güncel Chrome deneyin.", true);
     return;
   }
@@ -343,17 +344,35 @@ async function createPresentationVideo() {
     }
     stream = new MediaStream(tracks);
     if (!stream.getVideoTracks().length) throw new Error("Video görüntü akışı başlatılamadı.");
-    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+    const recorderOptions = { videoBitsPerSecond: 2500000 };
+    let recorderError;
+    for (const mimeType of mimeTypes) {
+      try {
+        recorder = new RecorderClass(stream, { ...recorderOptions, mimeType });
+        break;
+      } catch (error) {
+        recorderError = error;
+      }
+    }
+    if (!recorder) {
+      try { recorder = new RecorderClass(stream, recorderOptions); }
+      catch (error) { throw new Error("Sesli video kaydedicisi başlatılamadı: " + (error.message || recorderError?.message || error)); }
+    }
     const chunks = [];
     recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
     const stopped = new Promise((resolve, reject) => {
-      recorder.onstop = resolve;
-      recorder.onerror = () => reject(new Error("Kayıt sırasında hata oluştu."));
+      recorder.addEventListener("stop", resolve, { once: true });
+      recorder.addEventListener("error", () => reject(new Error("Kayıt sırasında hata oluştu.")), { once: true });
+    });
+    const started = new Promise((resolve, reject) => {
+      recorder.addEventListener("start", resolve, { once: true });
+      recorder.addEventListener("error", () => reject(new Error("Medya kaydedicisi başlatılamadı.")), { once: true });
     });
     const total = getTimelineDuration(timeline);
     if (!(total > 0)) throw new Error("Video süresi geçersiz. Slayt sürelerini kontrol edin.");
     setStage(16, "Kayıt başlatılıyor…");
     recorder.start(1000);
+    await waitFor(started, "Video/ses kaydını başlatma", 10000);
     const audioStartAt = audioContext ? audioContext.currentTime + 0.08 : 0;
     for (const item of audioSources) {
       if (item.source) item.source.start(getScheduledSlideAudioTime(audioStartAt, { startSeconds: item.startSeconds }));
@@ -401,7 +420,7 @@ async function createPresentationVideo() {
     setStage(99, "Video dosyası sonlandırılıyor…");
     recorder.stop();
     await waitFor(stopped, "Video kaydını sonlandırma", 15000);
-    const blob = new Blob(chunks, { type: recorder.mimeType || mime });
+    const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
     if (!blob.size) throw new Error("Video dosyası boş oluştu.");
     if (lastVideoUrl) URL.revokeObjectURL(lastVideoUrl);
     lastVideoUrl = URL.createObjectURL(blob);
