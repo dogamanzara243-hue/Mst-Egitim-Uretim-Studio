@@ -20,7 +20,8 @@ function rebuildTimeline(slides) {
       transition: slide.transition ?? "fade",
       transitionDuration: Number.isFinite(slide.transitionDuration) ? slide.transitionDuration : 0.6,
       source: slide.source ?? null,
-      audioBlob: slide.audioBlob ?? null
+      audioBlob: slide.audioBlob ?? null,
+      voiceStatus: slide.voiceStatus ?? ""
     };
     cursor += durationSeconds;
     return item;
@@ -60,4 +61,14 @@ export function moveSlide(timeline, slideId, targetIndex) {
 
 export function getTimelineDuration(timeline) {
   return (timeline || []).reduce((sum, slide) => sum + clampSlideDuration(slide.durationSeconds), 0);
+}
+
+export function addSlide(timeline, slide) {
+  return rebuildTimeline([...(timeline || []), { id: String(slide?.id ?? "slide-" + Date.now()), title: String(slide?.title ?? "Yeni slayt"), durationSeconds: slide?.durationSeconds ?? 30, source: slide?.source ?? null, narration: slide?.narration ?? "", transition: slide?.transition ?? "fade", audioBlob: slide?.audioBlob ?? null }]);
+}
+
+export function removeSlide(timeline, slideId) {
+  const items = [...(timeline || [])];
+  if (items.length <= 1) return rebuildTimeline(items);
+  return rebuildTimeline(items.filter(slide => slide.id !== slideId));
 }
