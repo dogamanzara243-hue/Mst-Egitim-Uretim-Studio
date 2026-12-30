@@ -180,8 +180,24 @@ timelineNode.addEventListener("click", async event => {
     slide.voiceStatus = "processing";
     renderTimeline();
     try {
-      status("Slayt " + (timeline.indexOf(slide) + 1) + " seslendiriliyor…");
-      const generatedAudio = await window.MSTTTS.synthesizeText(narration);
+      const slideNumber = timeline.indexOf(slide) + 1;
+      status("Slayt " + slideNumber + " seslendiriliyor… Motor hazırlanıyor; ilk kullanımda model indirilebilir.");
+      const generatedAudio = await window.MSTTTS.synthesizeText(narration, {
+        onProgress: info => {
+          const row = timelineNode.querySelector('[data-slide-row="' + CSS.escape(slide.id) + '"]');
+          const badge = row?.querySelector(".slide-voice-status");
+          const label = badge?.querySelector("span:last-child");
+          if (!badge || !label) return;
+          badge.dataset.state = "processing";
+          if (info.phase === "synthesis-step" && info.detail?.total) {
+            label.textContent = "Ses sentezleniyor · " + info.detail.step + "/" + info.detail.total;
+          } else if (info.phase === "synthesis") {
+            label.textContent = "Ses motoru çalışıyor…";
+          } else if (info.phase === "scene-ready") {
+            label.textContent = "Ses tamamlanıyor…";
+          }
+        }
+      });
       slide.audioBlob = generatedAudio;
       const audioContext = new (window.AudioContext || window.webkitAudioContext)();
       const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
