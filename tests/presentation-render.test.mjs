@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { getFadeThroughBackground, getSlideAudioStart, getScheduledSlideAudioTime } from "../presentation-render.mjs";
+import { getFadeThroughBackground, getSlideAudioStart, getScheduledSlideAudioTime, getSupportedRecorderMimeTypes } from "../presentation-render.mjs";
 
 test("video renderer imports the slide audio start helper it calls", async () => {
   const source = await readFile(new URL("../presentation-studio.js", import.meta.url), "utf8");
@@ -24,4 +24,13 @@ test("slide narration starts at the slide's recalculated timeline position", () 
 test("schedules narration at the slide start instead of seeking into the audio", () => {
   assert.equal(getScheduledSlideAudioTime(5, { startSeconds: 12 }), 17);
   assert.equal(getScheduledSlideAudioTime(5, { startSeconds: 0 }), 5);
+});
+
+test("selects supported WebM recorder formats with audio-first and video fallbacks", () => {
+  const supported = getSupportedRecorderMimeTypes(type => type === "video/webm;codecs=vp8" || type === "video/webm");
+  assert.deepEqual(supported, ["video/webm;codecs=vp8", "video/webm"]);
+});
+
+test("returns no explicit formats when MediaRecorder capability is unavailable", () => {
+  assert.deepEqual(getSupportedRecorderMimeTypes(null), []);
 });
