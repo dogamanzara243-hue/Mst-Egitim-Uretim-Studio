@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSlideTimeline, updateSlideDuration, moveSlide, getTimelineDuration } from "../presentation-timeline.mjs";
+import { createSlideTimeline, updateSlideDuration, moveSlide, getTimelineDuration, addSlide, removeSlide } from "../presentation-timeline.mjs";
+import { getNarratedSlides } from "../presentation-render.mjs";
 
 const slides = [{ id: "s1", title: "Giriş" }, { id: "s2", title: "Konu" }];
 
@@ -39,7 +40,6 @@ test("keeps per-slide narration and transition settings when duration changes", 
   assert.equal(updated[0].transition, "fade");
 });
 
-
 test("preserves generated slide audio when duration and order are edited", () => {
   const base = createSlideTimeline(slides, 10);
   const audioBlob = { type: "audio/wav", size: 128 };
@@ -55,4 +55,36 @@ test("normalizes slider duration values to whole seconds between 1 and 600", asy
   assert.equal(clampSlideDuration(37.8), 38);
   assert.equal(clampSlideDuration(0), 1);
   assert.equal(clampSlideDuration(700), 600);
+});
+
+test("adds a slide at the end while keeping existing slide content", () => {
+  const base = createSlideTimeline(slides, 15);
+  const added = addSlide(base, { id: "s3", title: "Yeni", source: "image-canvas" });
+  assert.deepEqual(added.map(slide => slide.id), ["s1", "s2", "s3"]);
+  assert.equal(added[2].startSeconds, 30);
+  assert.equal(added[0].title, "Giriş");
+});
+
+test("removes a selected slide and recalculates following start times", () => {
+  const base = createSlideTimeline(slides, 15);
+  const removed = removeSlide(base, "s1");
+  assert.deepEqual(removed.map(slide => slide.id), ["s2"]);
+  assert.equal(removed[0].startSeconds, 0);
+});
+
+test("does not remove the final remaining slide", () => {
+  const base = createSlideTimeline([slides[0]], 15);
+  assert.equal(removeSlide(base, "s1").length, 1);
+});
+
+test("selects only slides with narration audio; other slides remain valid", () => {
+  const base = createSlideTimeline([{ id: "s1" }, { id: "s2" }, { id: "s3" }], 10);
+  base[1].audioBlob = { type: "audio/wav" };
+  assert.deepEqual(getNarratedSlides(base).map(slide => slide.id), ["s2"]);
+  assert.equal(getNarratedSlides(base).length, 1);
+  assert.equal(getNarratedSlides(base).length < base.length, true);
+});
+
+test("video can have no narration audio at all", () => {
+  assert.deepEqual(getNarratedSlides(createSlideTimeline(slides)), []);
 });
