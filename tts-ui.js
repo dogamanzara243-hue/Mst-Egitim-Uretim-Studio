@@ -179,7 +179,7 @@ async function previewVoice() {
   finally { busy = false; byId("previewVoice").disabled = false; }
 }
 window.MSTTTS = window.MSTTTS || {};
-window.MSTTTS.synthesizeText = async text => {
+window.MSTTTS.synthesizeText = async (text, { onProgress = () => {} } = {}) => {
   const narration = String(text || "").trim();
   if (!narration) throw new Error("Önce slaytın anlatım metnini yazın.");
   if (busy) throw new Error("Başka bir ses işlemi devam ediyor. Biraz bekleyin.");
@@ -187,10 +187,13 @@ window.MSTTTS.synthesizeText = async text => {
   try {
     if (byId("ttsEngine").value === "enpe") {
       const engine = await loadEnpe(byId("enpeMode").value);
-      const result = await engine.synthesize(narration, byId("defaultSpeaker").value, { speed: Number(byId("speechSpeed").value) });
+      const result = await engine.synthesize(narration, byId("defaultSpeaker").value, {
+        speed: Number(byId("speechSpeed").value),
+        onProgress: detail => onProgress({ phase: "synthesis-step", engine: "Enpe", detail })
+      });
       return timelineWavBlob(result.samples, result.sampleRate);
     }
-    const result = await generateEma([{ narration, sceneIndex: 0 }]);
+    const result = await generateEma([{ narration, sceneIndex: 0 }], onProgress);
     return result.audioBlob;
   } finally { busy = false; }
 };
