@@ -189,7 +189,9 @@ timelineNode.addEventListener("click", async event => {
           const label = badge?.querySelector("span:last-child");
           if (!badge || !label) return;
           badge.dataset.state = "processing";
-          if (info.phase === "synthesis-step" && info.detail?.total) {
+          if (info.phase === "loading") {
+            label.textContent = (info.engine || "Ses") + " modeli yükleniyor · " + Math.round((info.progress || 0) * 100) + "%";
+          } else if (info.phase === "synthesis-step" && info.detail?.total) {
             label.textContent = "Ses sentezleniyor · " + info.detail.step + "/" + info.detail.total;
           } else if (info.phase === "synthesis") {
             label.textContent = "Ses motoru çalışıyor…";
