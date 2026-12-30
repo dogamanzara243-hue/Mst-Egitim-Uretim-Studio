@@ -39,25 +39,34 @@ function sceneList() {
     sceneIndex
   })).filter(scene => scene.narration);
 }
-async function loadEma() {
+async function loadEma(onProgress = () => {}) {
   if (emaEngine) return emaEngine;
   const backend = navigator.gpu ? "webgpu" : "wasm";
   status("EMA Türkçe ses modeli yükleniyor…");
   try {
-    emaEngine = await EMA.load(backend, MODEL_BASE, (stage, progress) => status(`EMA modeli hazırlanıyor: ${stage} · %${Math.round(progress * 100)}`), "fp16");
+    emaEngine = await EMA.load(backend, MODEL_BASE, (stage, progress) => {
+      status(`EMA modeli hazırlanıyor: ${stage} · %${Math.round(progress * 100)}`);
+      onProgress({ phase: "loading", engine: "EMA", stage, progress });
+    }, "fp16");
   } catch (firstError) {
     if (backend !== "webgpu") throw firstError;
     status("WebGPU kullanılamadı; EMA işlemci moduna geçiyor…");
-    emaEngine = await EMA.load("wasm", MODEL_BASE, (stage, progress) => status(`EMA işlemci modu: ${stage} · %${Math.round(progress * 100)}`), "fp16");
+    emaEngine = await EMA.load("wasm", MODEL_BASE, (stage, progress) => {
+      status(`EMA işlemci modu: ${stage} · %${Math.round(progress * 100)}`);
+      onProgress({ phase: "loading", engine: "EMA", stage, progress });
+    }, "fp16");
   }
   return emaEngine;
 }
-async function loadEnpe(mode) {
+async function loadEnpe(mode, onProgress = () => {}) {
   if (!enpeEngines.has(mode)) {
     await releaseEnpeModelsExcept(mode);
     enpeEngines.clear();
     status("Enpe modeli ilk kez indiriliyor. Yaklaşık 88 MB veya daha fazla veri gerekebilir; bağlantıyı kesmeyin…");
-    const instance = await EnpeTTS.load(mode, (stage, progress) => status(`Enpe modeli yükleniyor: ${stage} · %${Math.round(progress * 100)}`));
+    const instance = await EnpeTTS.load(mode, (stage, progress) => {
+      status(`Enpe modeli yükleniyor: ${stage} · %${Math.round(progress * 100)}`);
+      onProgress({ phase: "loading", engine: "Enpe", stage, progress });
+    });
     enpeEngines.set(mode, instance);
   }
   return enpeEngines.get(mode);
@@ -75,7 +84,7 @@ function updateVoiceOptions() {
   select.innerHTML = ENPE_VOICES.map(voice => `<option value="${voice.id}">${voice.label}</option>`).join("");
 }
 async function generateEma(scenes, onProgress = () => {}) {
-  const model = await loadEma(), chunks = [], sceneCues = []; let cursor = 0;
+  const model = await loadEma(onProgress), chunks = [], sceneCues = []; let cursor = 0;
   for (let i = 0; i < scenes.length; i++) {
     const narration = scenes[i].narration.replace(/\[\[[a-z0-9_]+\]\]/gi, "").trim();
     if (!narration) continue;
@@ -108,7 +117,7 @@ function setOutput(result, engineName) {
       busy = true;
       try {
         if (byId("ttsEngine").value === "enpe") {
-          const engine = await loadEnpe(byId("enpeMode").value);
+          const engine = await loadEnpe(byId("enpeMode").value, onProgress);
           const result = await engine.synthesize(narration, byId("defaultSpeaker").value, {
             speed: Number(byId("speechSpeed").value),
             onProgress: detail => onProgress({ phase: "synthesis-step", engine: "Enpe", detail })
@@ -186,7 +195,7 @@ window.MSTTTS.synthesizeText = async (text, { onProgress = () => {} } = {}) => {
   busy = true;
   try {
     if (byId("ttsEngine").value === "enpe") {
-      const engine = await loadEnpe(byId("enpeMode").value);
+      const engine = await loadEnpe(byId("enpeMode").value, onProgress);
       const result = await engine.synthesize(narration, byId("defaultSpeaker").value, {
         speed: Number(byId("speechSpeed").value),
         onProgress: detail => onProgress({ phase: "synthesis-step", engine: "Enpe", detail })
