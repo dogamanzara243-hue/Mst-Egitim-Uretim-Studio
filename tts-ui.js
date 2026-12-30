@@ -74,17 +74,19 @@ function updateVoiceOptions() {
   const select = byId("defaultSpeaker");
   select.innerHTML = ENPE_VOICES.map(voice => `<option value="${voice.id}">${voice.label}</option>`).join("");
 }
-async function generateEma(scenes) {
+async function generateEma(scenes, onProgress = () => {}) {
   const model = await loadEma(), chunks = [], sceneCues = []; let cursor = 0;
   for (let i = 0; i < scenes.length; i++) {
     const narration = scenes[i].narration.replace(/\[\[[a-z0-9_]+\]\]/gi, "").trim();
     if (!narration) continue;
     status(`EMA seslendiriyor: sahne ${i + 1}/${scenes.length}…`);
+    onProgress({ phase: "synthesis", sceneIndex: i, total: scenes.length, engine: "EMA" });
     const parts = []; let duration = 0;
     for await (const chunk of model.stream(narration, { speed: 1, seed: i + 17 })) { parts.push(chunk); duration += chunk.length / RATE; }
     if (!parts.length || duration <= 0) continue;
     sceneCues.push({ start: cursor, end: cursor + duration, text: narration, sceneIndex: scenes[i].sceneIndex });
     chunks.push(...parts); cursor += duration;
+    onProgress({ phase: "scene-ready", sceneIndex: i, total: scenes.length, duration });
     if (i < scenes.length - 1) { const silence = new Float32Array(Math.round(RATE * 0.22)); chunks.push(silence); cursor += silence.length / RATE; }
   }
   if (!chunks.length) throw new Error("EMA ses üretemedi; metni kontrol edin.");
@@ -99,7 +101,7 @@ function setOutput(result, engineName) {
     getCues: () => cuesForVideo.map(cue => ({ ...cue })),
     getSubtitleCues: () => subtitleCues.map(cue => ({ ...cue })),
     getSampleRate: () => result.sampleRate,
-    synthesizeText: async text => {
+    synthesizeText: async (text, { onProgress = () => {} } = {}) => {
       const narration = String(text || "").trim();
       if (!narration) throw new Error("Önce slaytın anlatım metnini yazın.");
       if (busy) throw new Error("Başka bir ses işlemi devam ediyor. Biraz bekleyin.");
@@ -107,10 +109,13 @@ function setOutput(result, engineName) {
       try {
         if (byId("ttsEngine").value === "enpe") {
           const engine = await loadEnpe(byId("enpeMode").value);
-          const result = await engine.synthesize(narration, byId("defaultSpeaker").value, { speed: Number(byId("speechSpeed").value) });
+          const result = await engine.synthesize(narration, byId("defaultSpeaker").value, {
+            speed: Number(byId("speechSpeed").value),
+            onProgress: detail => onProgress({ phase: "synthesis-step", engine: "Enpe", detail })
+          });
           return timelineWavBlob(result.samples, result.sampleRate);
         }
-        const result = await generateEma([{ narration, sceneIndex: 0 }]);
+        const result = await generateEma([{ narration, sceneIndex: 0 }], onProgress);
         return result.audioBlob;
       } finally { busy = false; }
     }
