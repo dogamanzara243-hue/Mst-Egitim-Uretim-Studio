@@ -167,3 +167,7 @@
 .slide-duration-control input[type="range"]:focus-visible{outline:3px solid #8bc5a5;outline-offset:4px;border-radius:8px}
 
 .presentation-slide-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 16px}.add-slide-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 14px;border:1px solid #cbd5e1;border-radius:10px;cursor:pointer;font-weight:800}.presentation-slide-actions .danger{color:#a32323;border-color:#e7b8b8}.presentation-slide-actions button:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* Clearly visible measured narration duration on each slide */
+.slide-audio-duration{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;margin:2px 0 6px;padding:8px 11px;border:1px solid #9bcbb0;border-radius:10px;background:#edf8f1;color:#17613d;font-size:.82rem;font-weight:850;line-height:1.35;font-variant-numeric:tabular-nums}
