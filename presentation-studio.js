@@ -204,14 +204,10 @@ timelineNode.addEventListener("click", async event => {
       const audioContext = new (window.AudioContext || window.webkitAudioContext)();
       const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
       await audioContext.close();
-      if (decoded.duration + 0.5 > slide.durationSeconds) {
-        timeline = updateSlideDuration(timeline, slide.id, Math.ceil(decoded.duration + 0.5));
-      }
-      renderTimeline();
-      updateTotal();
+      const suggestedDuration = Math.max(1, Math.ceil(decoded.duration));
       slide.voiceStatus = "ready";
       renderTimeline();
-      status("Slayt " + (timeline.findIndex(item => item.id === slide.id) + 1) + " için ses hazır. Video oluşturulurken slaytın başında çalacak.");
+      status("Slayt " + (timeline.findIndex(item => item.id === slide.id) + 1) + " için ses hazır. Konuşma süresi yaklaşık " + suggestedDuration + " saniye. Slaytın kalma süresini aşağıdaki süre ayarından kendiniz belirleyebilirsiniz.");
     } catch (error) {
       console.error(error);
       slide.audioBlob = null;
