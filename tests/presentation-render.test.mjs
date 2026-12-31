@@ -31,6 +31,14 @@ test("selects supported WebM recorder formats with audio-first and video fallbac
   assert.deepEqual(supported, ["video/webm;codecs=vp8", "video/webm"]);
 });
 
+test("prefers an audio-capable WebM format when narration is present", () => {
+  const supported = getSupportedRecorderMimeTypes(
+    type => type === "video/webm;codecs=vp8" || type === "video/webm",
+    true
+  );
+  assert.deepEqual(supported, ["video/webm"]);
+});
+
 test("returns no explicit formats when MediaRecorder capability is unavailable", () => {
   assert.deepEqual(getSupportedRecorderMimeTypes(null), []);
 });
