@@ -106,7 +106,7 @@ function showSlide(index) {
 function renderTimeline() {
   timelineNode.innerHTML = timeline.map((slide, index) => {
     const thumb = slide.source.toDataURL("image/jpeg", 0.65);
-    const voiceStatus = getSlideVoiceStatus(slide.voiceStatus, Boolean(slide.audioBlob));
+    const voiceStatus = getSlideVoiceStatus(slide.voiceStatus, Boolean(slide.audioBlob), slide.audioDurationSeconds);
     return '<article class="presentation-slide-row" data-slide-row="' + safeText(slide.id) + '">' +
       '<img class="presentation-slide-thumb" src="' + thumb + '" alt="Slayt ' + (index + 1) + '" loading="lazy">' +
       '<div><div class="presentation-slide-fields">' +
@@ -118,6 +118,7 @@ function renderTimeline() {
       '<button class="secondary" type="button" data-slide-preview="' + safeText(slide.id) + '">Önizle</button>' +
       '<button class="secondary" type="button" data-slide-synthesize="' + safeText(slide.id) + '"' + (slide.voiceStatus === "processing" ? " disabled" : "") + '>' + (slide.audioBlob ? '🔊 Sesi yenile' : '🔊 Metni seslendir') + '</button>' +
       '<span class="slide-voice-status" data-state="' + voiceStatus.state + '" role="status" aria-live="polite"><span class="slide-voice-status-icon" aria-hidden="true">' + voiceStatus.symbol + '</span><span>' + voiceStatus.label + '</span></span>' +
+      (voiceStatus.durationLabel ? '<strong class="slide-audio-duration" aria-label="' + voiceStatus.durationLabel + '">⏱ ' + voiceStatus.durationLabel + '</strong>' : '') +
       '<button class="secondary" type="button" data-slide-up="' + safeText(slide.id) + '"' + (index === 0 ? " disabled" : "") + '>↑ Yukarı</button>' +
       '<button class="secondary" type="button" data-slide-down="' + safeText(slide.id) + '"' + (index === timeline.length - 1 ? " disabled" : "") + '>↓ Aşağı</button>' +
       '<button class="secondary danger" type="button" data-slide-remove="' + safeText(slide.id) + '"' + (timeline.length === 1 ? " disabled" : "") + '>Slaytı sil</button>' +
@@ -204,6 +205,7 @@ timelineNode.addEventListener("click", async event => {
       const audioContext = new (window.AudioContext || window.webkitAudioContext)();
       const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
       await audioContext.close();
+      slide.audioDurationSeconds = decoded.duration;
       const suggestedDuration = Math.max(1, Math.ceil(decoded.duration));
       slide.voiceStatus = "ready";
       renderTimeline();
@@ -211,6 +213,7 @@ timelineNode.addEventListener("click", async event => {
     } catch (error) {
       console.error(error);
       slide.audioBlob = null;
+      slide.audioDurationSeconds = null;
       slide.voiceStatus = "error";
       renderTimeline();
       status("Slayt seslendirilemedi: " + (error.message || error), true);
