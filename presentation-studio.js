@@ -277,7 +277,8 @@ $("presentationAddSlides").addEventListener("change", async event => {
 async function createPresentationVideo() {
   if (busy || !timeline.length) return;
   const RecorderClass = window.MediaRecorder;
-  const mimeTypes = getSupportedRecorderMimeTypes(RecorderClass?.isTypeSupported?.bind(RecorderClass));
+  const hasAudio = Boolean(commonAudioFile || getNarratedSlides(timeline).length);
+  const mimeTypes = getSupportedRecorderMimeTypes(RecorderClass?.isTypeSupported?.bind(RecorderClass), hasAudio);
   if (!RecorderClass || !HTMLCanvasElement.prototype.captureStream) {
     status("Bu tarayıcı video kaydını desteklemiyor. Güncel Chrome deneyin.", true);
     return;
@@ -290,7 +291,9 @@ async function createPresentationVideo() {
   progress.max = 100;
   progress.value = 1;
   let audioContext, stream, recorder;
+  let currentStage = "Video hazırlığı";
   const setStage = (value, message) => {
+    currentStage = message;
     progress.value = value;
     status(message);
   };
@@ -432,8 +435,9 @@ async function createPresentationVideo() {
     status("Sunum videosu hazır. Çıktı WebM biçimindedir. " + (narratedSlides.length ? narratedSlides.length + " slaytın anlatım sesi" : "Slayt anlatımı olmadan") + (commonAudioFile ? " ve ortak ses" : "") + " videoya eklendi.");
   } catch (error) {
     console.error(error);
-    progress.value = 0;
-    status("Video oluşturulamadı: " + (error.message || error) + " Lütfen tekrar deneyin.", true);
+    progress.value = Math.max(1, progress.value);
+    progress.hidden = false;
+    status("Video oluşturulamadı. Son aşama: " + currentStage + " Hata: " + (error?.message || String(error)) + " Tekrar denemeden önce ses dosyasını veya slayt süresini kontrol edin.", true);
   } finally {
     stream?.getTracks().forEach(track => track.stop());
     await audioContext?.close().catch(() => {});
