@@ -27,7 +27,7 @@ export function getSupportedRecorderMimeTypes(isTypeSupported, hasAudio = false)
     "video/webm;codecs=vp8",
     "video/webm"
   ];
-  const candidates = hasAudio ? audioCandidates : [...audioCandidates, ...videoCandidates];
+  const candidates = hasAudio ? audioCandidates : videoCandidates;
   if (typeof isTypeSupported !== "function") return [];
   return [...new Set(candidates)].filter(type => {
     try { return isTypeSupported(type) === true; }
