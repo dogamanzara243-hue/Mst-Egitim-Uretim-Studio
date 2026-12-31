@@ -72,13 +72,3 @@ export function removeSlide(timeline, slideId) {
   if (items.length <= 1) return rebuildTimeline(items);
   return rebuildTimeline(items.filter(slide => slide.id !== slideId));
 }
-
-export function getNarrationMatchedSlideDuration(audioDurationSeconds, extraHoldSeconds = 1) {
-  const audioDuration = Number(audioDurationSeconds);
-  const extraHold = Number(extraHoldSeconds);
-  if (!Number.isFinite(audioDuration) || audioDuration < 0) {
-    throw new TypeError("Geçerli ses süresi gerekli.");
-  }
-  const hold = Number.isFinite(extraHold) ? Math.max(0, extraHold) : 1;
-  return clampSlideDuration(Math.ceil(audioDuration + hold));
-}
