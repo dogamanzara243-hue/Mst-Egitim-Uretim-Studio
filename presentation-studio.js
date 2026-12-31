@@ -1,6 +1,6 @@
 import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration, addSlide, removeSlide } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
-import { getFadeThroughBackground, getScheduledSlideAudioTime, getNarratedSlides, getSlideAudioStart, getSupportedRecorderMimeTypes } from "./presentation-render.mjs";
+import { getFadeThroughBackground, getScheduledSlideAudioTime, getNarratedSlides, getSlideAudioStart, getSupportedRecorderMimeTypes, startRecorder } from "./presentation-render.mjs";
 import { getSlideVoiceStatus } from "./slide-voice-status.mjs";
 
 const $ = id => document.getElementById(id);
@@ -367,15 +367,11 @@ async function createPresentationVideo() {
       recorder.addEventListener("stop", resolve, { once: true });
       recorder.addEventListener("error", () => reject(new Error("Kayıt sırasında hata oluştu.")), { once: true });
     });
-    const started = new Promise((resolve, reject) => {
-      recorder.addEventListener("start", resolve, { once: true });
-      recorder.addEventListener("error", () => reject(new Error("Medya kaydedicisi başlatılamadı.")), { once: true });
-    });
     const total = getTimelineDuration(timeline);
     if (!(total > 0)) throw new Error("Video süresi geçersiz. Slayt sürelerini kontrol edin.");
     setStage(16, "Kayıt başlatılıyor…");
-    recorder.start(1000);
-    await waitFor(started, "Video/ses kaydını başlatma", 10000);
+    startRecorder(recorder, 1000);
+    setStage(17, "Kayıt başladı. Slaytlar videoya aktarılıyor…");
     const audioStartAt = audioContext ? audioContext.currentTime + 0.08 : 0;
     for (const item of audioSources) {
       if (item.source) item.source.start(getScheduledSlideAudioTime(audioStartAt, { startSeconds: item.startSeconds }));

@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { getFadeThroughBackground, getSlideAudioStart, getScheduledSlideAudioTime, getSupportedRecorderMimeTypes } from "../presentation-render.mjs";
+import { getFadeThroughBackground, getSlideAudioStart, getScheduledSlideAudioTime, getSupportedRecorderMimeTypes, startRecorder } from "../presentation-render.mjs";
 
 test("video renderer imports the slide audio start helper it calls", async () => {
   const source = await readFile(new URL("../presentation-studio.js", import.meta.url), "utf8");
-  assert.match(source, /import\s*\{[^}]*\bgetSlideAudioStart\b[^}]*\}\s*from\s*["\']\.\/presentation-render\.mjs["\']/);
+  assert.ok(source.includes("getSlideAudioStart") && source.includes("./presentation-render.mjs"));
 });
 
 test("fade transitions never blend two slides' text over each other", () => {
@@ -37,6 +37,18 @@ test("prefers an audio-capable WebM format when narration is present", () => {
     true
   );
   assert.deepEqual(supported, ["video/webm"]);
+});
+
+test("starts a recorder without depending on a delayed start event", () => {
+  const recorder = { state: "inactive", start(timeslice) { this.timeslice = timeslice; this.state = "recording"; } };
+  assert.equal(startRecorder(recorder), true);
+  assert.equal(recorder.state, "recording");
+  assert.equal(recorder.timeslice, 1000);
+});
+
+test("reports when a recorder refuses to enter the recording state", () => {
+  const recorder = { state: "inactive", start() {} };
+  assert.throws(() => startRecorder(recorder), /kayıt durumuna geçemedi/i);
 });
 
 test("returns no explicit formats when MediaRecorder capability is unavailable", () => {

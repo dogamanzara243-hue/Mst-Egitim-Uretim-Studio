@@ -34,3 +34,14 @@ export function getSupportedRecorderMimeTypes(isTypeSupported, hasAudio = false)
     catch { return false; }
   });
 }
+
+export function startRecorder(recorder, timeslice = 1000) {
+  if (!recorder || typeof recorder.start !== "function") {
+    throw new TypeError("Medya kaydedicisi başlatılamadı.");
+  }
+  recorder.start(timeslice);
+  if (recorder.state !== "recording") {
+    throw new Error("Medya kaydedicisi kayıt durumuna geçemedi.");
+  }
+  return true;
+}
