@@ -1,4 +1,4 @@
-import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration, addSlide, removeSlide, getNarrationMatchedSlideDuration } from "./presentation-timeline.mjs";
+import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration, addSlide, removeSlide } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
 import { getFadeThroughBackground, getScheduledSlideAudioTime, getNarratedSlides, getSlideAudioStart, getSupportedRecorderMimeTypes, startRecorder } from "./presentation-render.mjs";
 import { getSlideVoiceStatus } from "./slide-voice-status.mjs";
