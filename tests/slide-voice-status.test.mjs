@@ -23,3 +23,10 @@ test("shows a retryable error state when narration fails", () => {
 test("treats an existing audio blob as ready after timeline rerender", () => {
   assert.equal(getSlideVoiceStatus("", true).state, "success");
 });
+
+
+test("shows the measured narration duration beside a ready slide", () => {
+  assert.deepEqual(getSlideVoiceStatus("ready", true, 5.2), {
+    label: "Ses hazır", symbol: "✓", state: "success", durationLabel: "Ses süresi: yaklaşık 6 sn"
+  });
+});
