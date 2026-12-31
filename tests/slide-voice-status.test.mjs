@@ -10,7 +10,7 @@ test("shows processing while narration is being generated", () => {
 
 test("shows a green-check ready state after narration succeeds", () => {
   assert.deepEqual(getSlideVoiceStatus("ready", true), {
-    label: "Ses hazır", symbol: "✓", state: "success"
+    label: "Ses hazır", symbol: "✓", state: "success", durationLabel: ""
   });
 });
 
