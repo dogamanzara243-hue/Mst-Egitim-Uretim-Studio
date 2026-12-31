@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSlideTimeline, updateSlideDuration, moveSlide, getTimelineDuration, addSlide, removeSlide } from "../presentation-timeline.mjs";
+import { createSlideTimeline, updateSlideDuration, moveSlide, getTimelineDuration, addSlide, removeSlide, getNarrationMatchedSlideDuration } from "../presentation-timeline.mjs";
 import { getNarratedSlides } from "../presentation-render.mjs";
 
 const slides = [{ id: "s1", title: "Giriş" }, { id: "s2", title: "Konu" }];
@@ -87,4 +87,17 @@ test("selects only slides with narration audio; other slides remain valid", () =
 
 test("video can have no narration audio at all", () => {
   assert.deepEqual(getNarratedSlides(createSlideTimeline(slides)), []);
+});
+
+
+test("matches slide duration to narration length with a one-second reading hold", () => {
+  assert.equal(getNarrationMatchedSlideDuration(3), 4);
+  assert.equal(getNarrationMatchedSlideDuration(3.2), 5);
+  assert.equal(getNarrationMatchedSlideDuration(0.2), 2);
+});
+
+test("clamps narration-matched slide duration to supported limits", () => {
+  assert.equal(getNarrationMatchedSlideDuration(900), 600);
+  assert.equal(getNarrationMatchedSlideDuration(3, 0), 3);
+  assert.throws(() => getNarrationMatchedSlideDuration(-1), /Geçerli ses süresi/);
 });
