@@ -1,4 +1,4 @@
-import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration, addSlide, removeSlide } from "./presentation-timeline.mjs";
+import { createSlideTimeline, updateSlideDuration, updateSlideSettings, moveSlide, getTimelineDuration, addSlide, removeSlide, getNarrationMatchedSlideDuration } from "./presentation-timeline.mjs";
 import { formatPdfPageProgress } from "./presentation-import.mjs";
 import { getFadeThroughBackground, getScheduledSlideAudioTime, getNarratedSlides, getSlideAudioStart, getSupportedRecorderMimeTypes, startRecorder } from "./presentation-render.mjs";
 import { getSlideVoiceStatus } from "./slide-voice-status.mjs";
@@ -204,14 +204,13 @@ timelineNode.addEventListener("click", async event => {
       const audioContext = new (window.AudioContext || window.webkitAudioContext)();
       const decoded = await audioContext.decodeAudioData(await slide.audioBlob.arrayBuffer());
       await audioContext.close();
-      if (decoded.duration + 0.5 > slide.durationSeconds) {
-        timeline = updateSlideDuration(timeline, slide.id, Math.ceil(decoded.duration + 0.5));
-      }
+      const matchedDuration = getNarrationMatchedSlideDuration(decoded.duration, 1);
+      timeline = updateSlideDuration(timeline, slide.id, matchedDuration);
       renderTimeline();
       updateTotal();
       slide.voiceStatus = "ready";
       renderTimeline();
-      status("Slayt " + (timeline.findIndex(item => item.id === slide.id) + 1) + " için ses hazır. Video oluşturulurken slaytın başında çalacak.");
+      status("Slayt " + (timeline.findIndex(item => item.id === slide.id) + 1) + " için ses hazır. Slayt süresi konuşma süresine göre " + matchedDuration + " saniyeye ayarlandı (1 saniye ek bekleme). İsterseniz süreyi elle değiştirebilirsiniz.");
     } catch (error) {
       console.error(error);
       slide.audioBlob = null;
