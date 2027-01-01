@@ -20,3 +20,18 @@ export function getLoginErrorMessage(error) {
   const detail = typeof error?.message === "string" ? error.message.trim() : "";
   return detail ? `Giriş hatası: ${detail}` : "Giriş sırasında beklenmeyen bir hata oluştu. Tekrar deneyin.";
 }
+
+
+export function getSignupErrorMessage(error) {
+  const code = typeof error?.code === "string" ? error.code : "";
+  if (code === "user_already_exists" || code === "email_exists") {
+    return "Bu e-posta adresiyle daha önce hesap oluşturulmuş. Yeni kayıt yerine mevcut hesabınızla giriş yapın veya şifrenizi yenileyin.";
+  }
+  if (code === "weak_password") return "Şifre yeterince güçlü değil. En az 8 karakterli, daha güçlü bir şifre deneyin.";
+  if (code === "signup_disabled") return "Yeni hesap kaydı şu anda kapalı. Supabase kimlik doğrulama ayarlarını kontrol etmek gerekiyor.";
+  if (code === "over_email_send_rate_limit" || code === "email_rate_limit_exceeded") {
+    return "Çok fazla doğrulama e-postası istendi. Bir süre bekleyip tekrar deneyin.";
+  }
+  const detail = typeof error?.message === "string" ? error.message.trim() : "";
+  return detail ? `Kayıt hatası: ${detail}` : "Kayıt sırasında beklenmeyen bir hata oluştu. Tekrar deneyin.";
+}
