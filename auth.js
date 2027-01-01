@@ -50,7 +50,7 @@ function showApp(session, profile) {
     menu.append(trigger);
     const panel = document.createElement("div");
     panel.className = "account-menu-panel";
-    panel.innerHTML = '<div class="account-menu-heading">Hesabım</div><div class="account-menu-name" id="accountMenuName"></div><div class="account-menu-email" id="accountMenuEmail"></div><span class="role-badge" id="accountMenuRole"></span><button type="button" class="account-profile-link" id="accountProfileLink">Profilim</button><button type="button" class="session-logout" id="accountLogout">Çıkış yap</button>';
+    panel.innerHTML = '<div class="account-menu-heading">Hesabım</div><div class="account-menu-name" id="accountMenuName"></div><div class="account-menu-email" id="accountMenuEmail"></div><span class="role-badge" id="accountMenuRole"></span><button type="button" class="session-logout" id="accountLogout">Çıkış yap</button>';
     menu.append(panel);
     topbar?.append(menu);
   }
@@ -72,11 +72,6 @@ function showApp(session, profile) {
   role.textContent = roleLabel(profile.role);
   role.setAttribute("aria-label", `Kullanıcı rolü: ${role.textContent}`);
 
-  const profileLink = menu.querySelector("#accountProfileLink");
-  profileLink.addEventListener("click", () => {
-    menu.open = false;
-    window.dispatchEvent(new CustomEvent("mst:open-profile"));
-  });
   const logout = menu.querySelector("#accountLogout");
   logout.onclick = async () => {
     logout.disabled = true;
