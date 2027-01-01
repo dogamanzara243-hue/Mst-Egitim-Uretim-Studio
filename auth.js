@@ -136,6 +136,39 @@ async function authorizeSession(session) {
   return true;
 }
 
+const signupForm = document.getElementById("signupForm");
+signupForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const signupButton = document.getElementById("signupButton");
+  signupButton.disabled = true;
+  showMessage("Hesap oluşturuluyor…");
+  let displayName;
+  try { displayName = normalizeDisplayName(document.getElementById("signupName").value); }
+  catch (error) { showMessage(error.message, true); signupButton.disabled = false; return; }
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  if (password.length < 8) {
+    showMessage("Şifreniz en az 8 karakter olmalıdır.", true);
+    signupButton.disabled = false;
+    return;
+  }
+  const { data, error } = await supabase.auth.signUp({
+    email, password,
+    options: { data: { full_name: displayName, name: displayName } }
+  });
+  signupButton.disabled = false;
+  if (error) {
+    showMessage("Kayıt oluşturulamadı. Bilgileri kontrol edip tekrar deneyin.", true);
+    return;
+  }
+  if (data.session) {
+    await authorizeSession(data.session);
+    showMessage("Hesabınız oluşturuldu.");
+  } else {
+    showMessage("Hesabınız oluşturuldu. E-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.");
+  }
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   button.disabled = true;
