@@ -236,3 +236,32 @@ footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#778
 .profile-form button{width:100%;margin-top:8px}
 .profile-form [data-state="error"]{color:#b42318}
 .profile-form [data-state="success"]{color:#147a4b}
+
+
+/* Dedicated editable profile page */
+.profile-page{max-width:900px;padding-top:30px;padding-bottom:48px}
+.profile-page-heading{margin-bottom:18px}
+.profile-page-heading h1{margin:12px 0 5px;color:#172b43;font-size:clamp(1.7rem,4vw,2.2rem)}
+.profile-page-heading p{margin:0;color:#64748b;font-size:.9rem}
+.profile-card{padding:clamp(16px,3vw,26px);border:1px solid #dfe7f0;border-radius:18px;background:#fff;box-shadow:0 8px 26px #1722350a}
+.profile-section-title{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #e8edf3}
+.profile-section-title h2{margin:0 0 4px;font-size:1.1rem}
+.profile-section-title p{margin:0}
+.profile-avatar-large{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:50%;background:#e5f1fb;color:#1765b2;font-size:1.4rem;font-weight:900}
+.profile-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;padding:12px 0}
+.profile-field-wide{grid-column:1/-1}
+.profile-form-grid textarea{min-height:110px}
+.profile-readonly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.profile-readonly-grid>div{min-width:0;padding:13px;border:1px solid #e5ebf2;border-radius:11px;background:#f8fafc}
+.profile-readonly-grid span,.profile-readonly-grid b,.profile-readonly-grid small{display:block}
+.profile-readonly-grid span{color:#64748b;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.profile-readonly-grid b{margin-top:6px;color:#20354e;font-size:.88rem;overflow-wrap:anywhere}
+.profile-readonly-grid small{margin-top:5px;color:#78879a;font-size:.7rem;line-height:1.4}
+.profile-save-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding-top:16px;border-top:1px solid #e8edf3}
+.profile-save-row p{margin:0}
+.profile-save-row button{min-width:190px}
+.profile-save-row [data-state="success"]{color:#147a4b}
+.profile-save-row [data-state="error"]{color:#b42318}
+.profile-save-row [data-state="pending"]{color:#8a5a10}
+.profile-open-button{display:block;width:100%;margin:0 0 10px;background:#eaf2fa;color:#205c91}
+@media(max-width:560px){.profile-form-grid,.profile-readonly-grid{grid-template-columns:1fr}.profile-field-wide{grid-column:auto}.profile-save-row{align-items:stretch;flex-direction:column-reverse}.profile-save-row button{width:100%}.profile-page{padding-top:20px}}
