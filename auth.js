@@ -85,20 +85,27 @@ function showApp(session, profile) {
     catch (error) { status.textContent = error.message; status.dataset.state = "error"; return; }
     saveButton.disabled = true;
     status.textContent = "Profil kaydediliyor…";
-    const { data, error } = await supabase.from("studio_profiles")
-      .update({ display_name: displayName })
-      .eq("user_id", session.user.id)
-      .select("display_name, role")
-      .maybeSingle();
-    saveButton.disabled = false;
-    if (error || !data) {
-      status.textContent = "Profil kaydedilemedi. Yetkileri ve bağlantıyı kontrol edin.";
+    try {
+      const { data, error } = await supabase.from("studio_profiles")
+        .update({ display_name: displayName })
+        .eq("user_id", session.user.id)
+        .select("display_name, role")
+        .maybeSingle();
+      if (error || !data) {
+        status.textContent = "Profil kaydedilemedi. Yetkileri ve bağlantıyı kontrol edin.";
+        status.dataset.state = "error";
+        return;
+      }
+      menu.querySelector("#accountMenuName").textContent = getProfileDisplayName(data.display_name, session.user.email);
+      menu.querySelector("#profileDisplayName").value = data.display_name || displayName;
+      status.textContent = "Görünen adınız kaydedildi.";
+      status.dataset.state = "success";
+    } catch {
+      status.textContent = "Bağlantı hatası nedeniyle profil kaydedilemedi. Tekrar deneyin.";
       status.dataset.state = "error";
-      return;
+    } finally {
+      saveButton.disabled = false;
     }
-    menu.querySelector("#accountMenuName").textContent = getProfileDisplayName(data.display_name, session.user.email);
-    status.textContent = "Görünen adınız kaydedildi.";
-    status.dataset.state = "success";
   };
   const logout = menu.querySelector("#accountLogout");
   logout.onclick = async () => {
@@ -126,10 +133,26 @@ async function authorizeSession(session) {
   if (error || !profile || !normalizeRole(profile.role)) {
     await supabase.auth.signOut();
     showLogin(
-      "Hesap rolünüz doğrulanamadı. Yönetici, Supabase studio_profiles tablosundaki kullanıcı kaydını kontrol etmelidir.",
+      "Hesap kaydınız alındı ancak kullanıcı rolünüz henüz tanımlanmamış. Yönetici, Supabase studio_profiles tablosundaki kullanıcı kaydını ve rolünü kontrol etmelidir.",
       true
     );
     return false;
+  }
+
+  // Persist the registration name after the profile trigger has created the row.
+  // Role assignment remains administrator-controlled.
+  const metadataName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || "";
+  if (!profile.display_name && metadataName.trim()) {
+    try {
+      const { data: updatedProfile, error: updateError } = await supabase.from("studio_profiles")
+        .update({ display_name: normalizeDisplayName(metadataName) })
+        .eq("user_id", session.user.id)
+        .select("role, display_name")
+        .maybeSingle();
+      if (!updateError && updatedProfile) Object.assign(profile, updatedProfile);
+    } catch {
+      // Login remains available; the user can save the display name from the account menu.
+    }
   }
 
   showApp(session, profile);
@@ -152,20 +175,25 @@ signupForm?.addEventListener("submit", async (event) => {
     signupButton.disabled = false;
     return;
   }
-  const { data, error } = await supabase.auth.signUp({
-    email, password,
-    options: { data: { full_name: displayName, name: displayName } }
-  });
-  signupButton.disabled = false;
-  if (error) {
-    showMessage("Kayıt oluşturulamadı. Bilgileri kontrol edip tekrar deneyin.", true);
-    return;
-  }
-  if (data.session) {
-    await authorizeSession(data.session);
-    showMessage("Hesabınız oluşturuldu.");
-  } else {
-    showMessage("Hesabınız oluşturuldu. E-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.");
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email, password,
+      options: { data: { full_name: displayName, name: displayName } }
+    });
+    if (error) {
+      showMessage("Kayıt oluşturulamadı. Bilgileri kontrol edip tekrar deneyin.", true);
+      return;
+    }
+    if (data.session) {
+      const authorized = await authorizeSession(data.session);
+      if (authorized) showMessage("Hesabınız oluşturuldu.");
+    } else {
+      showMessage("Hesabınız oluşturuldu. E-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.");
+    }
+  } catch {
+    showMessage("Bağlantı hatası nedeniyle kayıt tamamlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.", true);
+  } finally {
+    signupButton.disabled = false;
   }
 });
 
