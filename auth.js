@@ -20,37 +20,8 @@ function normalizeRole(role) {
   return typeof role === "string" ? role.trim().toLowerCase() : "";
 }
 
-function roleLabel(role) {\n  return getAdminRoleLabel(role);\n}\nport { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
-import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage, buildProfileMetadata } from "./account-profile.mjs?v=0.9.0";
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { canAccessAdminCenter, getAdminRoleLabel } from "./admin-access.mjs?v=0.1.0";
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const loginScreen = document.getElementById("loginScreen");
-const appShell = document.getElementById("appShell");
-const form = document.getElementById("loginForm");
-const message = document.getElementById("authMessage");
-const button = document.getElementById("loginButton");
-
-function showMessage(text, isError = false) {
-  message.textContent = text;
-  message.dataset.state = isError ? "error" : "success";
-}
-
-function normalizeRole(role) {
-  return typeof role === "string" ? role.trim().toLowerCase() : "";
-}
-
 function roleLabel(role) {
-  const labels = {
-    admin: "Yönetici",
-    content_creator: "İçerik üreticisi",
-    reviewer: "İçerik denetçisi",
-    viewer: "Görüntüleyici"
-  };
-  const normalized = normalizeRole(role);
-  return labels[normalized] || (normalized ? `Rol: ${role.trim()}` : "Rol tanımlanmamış");
+  return getAdminRoleLabel(role);
 }
 
 function showLogin(text = "Oturum açmanız gerekiyor.", isError = false) {
@@ -114,7 +85,33 @@ function showApp(session, profile) {
     topbar?.append(menu);
   }
 
-  const adminNav = document.getElementById("adminNavItem");\n  if (adminNav) adminNav.hidden = !canAccessAdminCenter(profile.role);\n  const adminPage = document.getElementById("adminPage");\n  const openAdmin = () => {\n    if (!canAccessAdminCenter(profile.role)) return;\n    document.getElementById("profilePage").hidden = true;\n    document.getElementById("home").hidden = true;\n    document.querySelector(".welcome-section").hidden = true;\n    document.getElementById("mainContent").hidden = true;\n    adminPage.hidden = false;\n    document.querySelectorAll("#appShell > footer").forEach(node => { node.hidden = true; });\n    if (menu) menu.open = false;\n    history.replaceState(null, "", "#admin");\n    window.scrollTo({ top: 0, behavior: "smooth" });\n  };\n  adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); });\n  document.getElementById("adminBack")?.addEventListener("click", () => {\n    adminPage.hidden = true;\n    document.getElementById("home").hidden = false;\n    document.querySelector(".welcome-section").hidden = false;\n    document.getElementById("mainContent").hidden = false;\n    document.querySelectorAll("#appShell > footer").forEach(node => { node.hidden = false; });\n    history.replaceState(null, "", "#home");\n  });\n\n  const trigger = menu.querySelector(".account-menu-trigger");
+  const adminNav = document.getElementById("adminNavItem");
+  if (adminNav) adminNav.hidden = !canAccessAdminCenter(profile.role);
+  const adminPage = document.getElementById("adminPage");
+  const openAdmin = () => {
+    if (!canAccessAdminCenter(profile.role) || !adminPage) return;
+    document.getElementById("profilePage").hidden = true;
+    document.getElementById("home").hidden = true;
+    document.querySelector(".welcome-section").hidden = true;
+    document.getElementById("mainContent").hidden = true;
+    adminPage.hidden = false;
+    document.querySelectorAll("#appShell > footer").forEach(node => { node.hidden = true; });
+    if (menu) menu.open = false;
+    history.replaceState(null, "", "#admin");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); });
+  document.getElementById("adminBack")?.addEventListener("click", () => {
+    if (!adminPage) return;
+    adminPage.hidden = true;
+    document.getElementById("home").hidden = false;
+    document.querySelector(".welcome-section").hidden = false;
+    document.getElementById("mainContent").hidden = false;
+    document.querySelectorAll("#appShell > footer").forEach(node => { node.hidden = false; });
+    history.replaceState(null, "", "#home");
+  });
+
+  const trigger = menu.querySelector(".account-menu-trigger");
   trigger.replaceChildren();
   const avatar = document.createElement("span");
   avatar.className = "account-avatar";
@@ -197,7 +194,8 @@ function showApp(session, profile) {
     form.reset();
   };
 
-  if (window.location.hash === "#profile") showProfilePage(session, profile);\n  if (window.location.hash === "#admin" && canAccessAdminCenter(profile.role)) openAdmin();
+  if (window.location.hash === "#profile") showProfilePage(session, profile);
+  if (window.location.hash === "#admin" && canAccessAdminCenter(profile.role)) openAdmin();
 }
 
 // studio_profiles uses user_id (not id) to reference auth.users.id.
