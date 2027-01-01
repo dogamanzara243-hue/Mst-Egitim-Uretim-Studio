@@ -1,4 +1,8 @@
-export function normalizeCameraMotion(mode) {\n  return ["zoom-in", "zoom-out", "pan", "none"].includes(mode) ? mode : "zoom-in";\n}\n\nexport function getKenBurnsTransform(progress, sceneIndex = 0, mode = "zoom-in") {
+export function normalizeCameraMotion(mode) {
+  return ["zoom-in", "zoom-out", "pan", "none"].includes(mode) ? mode : "zoom-in";
+}
+
+export function getKenBurnsTransform(progress, sceneIndex = 0, mode = "zoom-in") {
   const t = Math.min(1, Math.max(0, Number(progress) || 0));
   const direction = Math.abs(Number(sceneIndex) || 0) % 2 === 0 ? 1 : -1;
   return {
