@@ -34,7 +34,7 @@ test("unknown login errors retain their diagnostic message", () => {
 
 
 test("signup error explains an already registered email", () => {
-  assert.match(getSignupErrorMessage({ code: "user_already_exists" }), /zaten kayıtlı/i);
+  assert.match(getSignupErrorMessage({ code: "user_already_exists" }), /daha önce hesap oluşturulmuş/i);
 });
 
 test("unknown signup errors retain their diagnostic message", () => {
