@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
-import { normalizeDisplayName, getProfileDisplayName } from "./account-profile.mjs";
+import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage } from "./account-profile.mjs";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -204,16 +204,21 @@ form.addEventListener("submit", async (event) => {
 
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
-  if (error || !data.session) {
+    if (error || !data.session) {
+      button.disabled = false;
+      showMessage(getLoginErrorMessage(error), true);
+      return;
+    }
+
+    await authorizeSession(data.session);
+  } catch (error) {
+    showMessage(getLoginErrorMessage(error), true);
+  } finally {
     button.disabled = false;
-    showMessage("Giriş başarısız. E-posta ve şifrenizi kontrol edin.", true);
-    return;
   }
-
-  await authorizeSession(data.session);
-  button.disabled = false;
 });
 
 const { data: { session }, error } = await supabase.auth.getSession();
