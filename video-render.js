@@ -236,10 +236,10 @@ async function createVideo() {
           const previousStart=starts[index-1]||0;
           const previousEnd=Math.max(previousStart+.1,ends[index-1]||sceneStart);
           drawScene(ctx,scenes[index-1],images[index-1],index-1,scenes.length,width,height,
-            Math.min(previousEnd-previousStart,elapsed-previousStart),previousEnd-previousStart,getActiveSubtitle(cues,elapsed,index-1));
+            Math.min(previousEnd-previousStart,elapsed-previousStart),previousEnd-previousStart,(cues.length ? getActiveSubtitle(cues,elapsed,index-1) : null));
         }
         ctx.globalAlpha=fade;
-        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,getActiveSubtitle(cues,elapsed,index));
+        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,(cues.length ? getActiveSubtitle(cues,elapsed,index) : null));
         ctx.globalAlpha=1;
         progress.value=Math.round(elapsed/duration*100);
         if(elapsed>=duration){resolve();return;}
