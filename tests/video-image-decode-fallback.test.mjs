@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 test("video image decoding falls back when createImageBitmap rejects a valid file", async () => {
   const source = await readFile(new URL("../video-render.js", import.meta.url), "utf8");
   assert.match(source, /async function decodeSceneImage\(file\)/);
-  assert.match(source, /catch \(bitmapError\)/);
+  assert.match(source, /catch \(error\)/);
   assert.match(source, /await image\.decode\(\)/);
   assert.match(source, /FileReader/);
 });
