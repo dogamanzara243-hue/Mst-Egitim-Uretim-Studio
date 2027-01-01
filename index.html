@@ -18,6 +18,15 @@
       <label for="loginPassword">Şifre</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Şifreniz">
       <button id="loginButton" class="primary auth-submit" type="submit">Giriş yap</button>
     </form>
+    <details class="signup-details">
+      <summary>Yeni hesap oluştur</summary>
+      <form id="signupForm">
+        <label for="signupName">Adınız</label><input id="signupName" type="text" maxlength="80" autocomplete="name" required placeholder="Adınız soyadınız">
+        <label for="signupEmail">E-posta</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="E-posta adresiniz">
+        <label for="signupPassword">Şifre</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="En az 8 karakter">
+        <button id="signupButton" class="secondary auth-submit" type="submit">Hesap oluştur</button>
+      </form>
+    </details>
     <p id="authMessage" class="muted" role="status">Hesabınız Supabase üzerinden doğrulanır.</p>
   </div>
 </section>
