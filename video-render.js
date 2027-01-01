@@ -19,6 +19,59 @@ function wrapText(ctx,text,maxWidth) {
   }
   if(line) lines.push(line); return lines;
 }
+async function decodeSceneImage(file) {
+  if (!file) return null;
+  let bitmapError = null;
+  if (typeof createImageBitmap === "function") {
+    try {
+      return await createImageBitmap(file);
+    } catch (error) {
+      bitmapError = error;
+      console.warn("createImageBitmap sahne görselini çözemedi; alternatif yöntem deneniyor.", error);
+    }
+  }
+
+  const loadWithUrl = async source => {
+    const image = new Image();
+    image.decoding = "async";
+    image.src = source;
+    if (typeof image.decode === "function") {
+      await image.decode();
+    } else {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("Görsel tarayıcı tarafından okunamadı."));
+      });
+    }
+    if (!image.naturalWidth || !image.naturalHeight) {
+      throw new Error("Görselin boyutları okunamadı.");
+    }
+    return image;
+  };
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    return await loadWithUrl(objectUrl);
+  } catch (urlError) {
+    // Some mobile browsers fail to decode object URLs for certain local image types.
+    // Retry with a data URL before reporting the file as unusable.
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error("Görsel dosyası okunamadı."));
+        reader.readAsDataURL(file);
+      });
+      return await loadWithUrl(dataUrl);
+    } catch (dataError) {
+      const detail = dataError?.message || urlError?.message || bitmapError?.message;
+      throw new Error("Görsel çözümlenemedi. Dosyayı JPG veya PNG olarak yeniden yükleyin." + (detail ? " (" + detail + ")" : ""));
+    }
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration) {
   ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
   const margin=Math.round(width*.055);
@@ -78,15 +131,11 @@ async function createVideo() {
       // Prefer the live file input, then the scene-visuals bridge (including restored archive files).
       const file=cards[i].querySelector("[data-scene-image]")?.files?.[0] || files.get(String(scene.sceneNumber)) || files.get(String(i+1));
       if(!file)return null;
-      if (typeof createImageBitmap === "function") return await createImageBitmap(file);
-      const url = URL.createObjectURL(file);
       try {
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        return image;
-      } finally {
-        URL.revokeObjectURL(url);
+        return await decodeSceneImage(file);
+      } catch (error) {
+        console.warn("Sahne " + scene.sceneNumber + " görseli video için çözümlenemedi.", error);
+        return null;
       }
     }));
     const imageCount = images.filter(Boolean).length;
