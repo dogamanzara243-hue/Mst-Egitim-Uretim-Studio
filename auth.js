@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
-import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage } from "./account-profile.mjs?v=0.8.0";
+import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage } from "./account-profile.mjs?v=0.9.0";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -181,7 +181,7 @@ signupForm?.addEventListener("submit", async (event) => {
       options: { data: { full_name: displayName, name: displayName } }
     });
     if (error) {
-      showMessage("Kayıt oluşturulamadı. Bilgileri kontrol edip tekrar deneyin.", true);
+      showMessage(getSignupErrorMessage(error), true);
       return;
     }
     if (data.session) {
@@ -190,8 +190,8 @@ signupForm?.addEventListener("submit", async (event) => {
     } else {
       showMessage("Hesabınız oluşturuldu. E-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.");
     }
-  } catch {
-    showMessage("Bağlantı hatası nedeniyle kayıt tamamlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.", true);
+  } catch (error) {
+    showMessage(getSignupErrorMessage(error), true);
   } finally {
     signupButton.disabled = false;
   }

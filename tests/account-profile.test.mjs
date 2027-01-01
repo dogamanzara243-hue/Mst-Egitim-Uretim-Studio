@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeDisplayName, getProfileDisplayName } from "../account-profile.mjs";
+import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage } from "../account-profile.mjs";
 
 test("display name is trimmed before saving", () => {
   assert.equal(normalizeDisplayName("  Ada Yılmaz  "), "Ada Yılmaz");
@@ -19,7 +19,6 @@ test("profile display name falls back to email when unset", () => {
   assert.equal(getProfileDisplayName(" Ada ", "ada@example.com"), "Ada");
 });
 
-import { getLoginErrorMessage } from "../account-profile.mjs";
 
 test("login error explains unconfirmed email", () => {
   assert.match(getLoginErrorMessage({ code: "email_not_confirmed" }), /doğrulanmamış/i);
@@ -31,4 +30,13 @@ test("login error identifies invalid credentials", () => {
 
 test("unknown login errors retain their diagnostic message", () => {
   assert.equal(getLoginErrorMessage({ message: "network unavailable" }), "Giriş hatası: network unavailable");
+});
+
+
+test("signup error explains an already registered email", () => {
+  assert.match(getSignupErrorMessage({ code: "user_already_exists" }), /daha önce hesap oluşturulmuş/i);
+});
+
+test("unknown signup errors retain their diagnostic message", () => {
+  assert.equal(getSignupErrorMessage({ message: "signup disabled" }), "Kayıt hatası: signup disabled");
 });
