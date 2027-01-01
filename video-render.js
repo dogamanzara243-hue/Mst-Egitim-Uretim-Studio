@@ -1,5 +1,6 @@
 import { buildSceneTimings } from "./audio-timeline.mjs";
 import { getKenBurnsTransform, getTransitionProgress } from "./scene-motion.mjs";
+import { getImageFitRect, getSceneLayout } from "./video-layout.mjs";
 const $ = id => document.getElementById(id);
 let lastUrl = null, busy = false;
 
@@ -99,39 +100,57 @@ async function getSceneImageFile(card, sceneNumber, files) {
 
 function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration) {
   ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
-  const margin=Math.round(width*.055);
-  const imageY=Math.round(height*.14), imageH=Math.round(height*.53);
+  const layout=getSceneLayout(width,height);
+  const {margin,imageY,imageHeight,panelY,panelHeight}=layout;
+  const boxX=margin,boxY=imageY,boxW=width-margin*2,boxH=imageHeight;
   if(image) {
-    const boxX=margin, boxY=imageY, boxW=width-margin*2, boxH=imageH;
-    const ratio=image.width/image.height, boxRatio=boxW/boxH;
-    const baseW=ratio>boxRatio?boxW:boxH*ratio;
-    const baseH=ratio>boxRatio?boxW/ratio:boxH;
     const motion=getKenBurnsTransform(duration>0?elapsed/duration:0,sceneIndex);
-    const drawW=baseW*motion.scale, drawH=baseH*motion.scale;
+    const cover=getImageFitRect(image.width,image.height,boxW,boxH,"cover");
+    const contain=getImageFitRect(image.width,image.height,boxW,boxH,"contain");
     const centerX=boxX+boxW/2+motion.offsetX*boxW;
     const centerY=boxY+boxH/2+motion.offsetY*boxH;
     ctx.save();
     ctx.beginPath();ctx.rect(boxX,boxY,boxW,boxH);ctx.clip();
+    // Fill unused space with a softened, darkened version of the same image.
+    ctx.filter="blur("+Math.max(10,Math.round(width*.018))+"px) brightness(.48)";
+    ctx.drawImage(image,boxX+cover.x,boxY+cover.y,cover.width,cover.height);
+    ctx.filter="none";
+    const drawW=contain.width*motion.scale,drawH=contain.height*motion.scale;
+    ctx.shadowColor="rgba(0,0,0,.32)";ctx.shadowBlur=Math.round(width*.012);
     ctx.drawImage(image,centerX-drawW/2,centerY-drawH/2,drawW,drawH);
     ctx.restore();
   } else {
-    ctx.fillStyle="#1b3553";ctx.fillRect(margin,imageY,width-margin*2,imageH);
+    ctx.fillStyle="#1b3553";ctx.fillRect(boxX,boxY,boxW,boxH);
     ctx.fillStyle="#8fb8e2";ctx.font="bold "+Math.round(width*.035)+"px system-ui";ctx.textAlign="center";
-    ctx.fillText("SAHNE "+(sceneIndex+1),width/2,imageY+imageH/2);
+    ctx.fillText("SAHNE "+(sceneIndex+1),width/2,imageY+imageHeight/2);
   }
-  const panelY=imageY+imageH+Math.round(height*.035);
-  ctx.fillStyle="#17283d";ctx.fillRect(margin,panelY,width-margin*2,height-panelY-margin);
-  ctx.textAlign="left";ctx.fillStyle="#8fb8e2";ctx.font="bold "+Math.round(width*.018)+"px system-ui";
-  ctx.fillText("MST EĞİTİM · "+(sceneIndex+1)+"/"+total,margin*1.5,panelY+Math.round(height*.055));
-  ctx.fillStyle="#ffffff";ctx.font="bold "+Math.round(width*.033)+"px system-ui";
-  const titleLines=wrapText(ctx,scene.heading||"Eğitim",width-margin*3);
-  let ty=panelY+Math.round(height*.12); for(const line of titleLines.slice(0,2)){ctx.fillText(line,margin*1.5,ty);ty+=Math.round(height*.045);}
-  ctx.fillStyle="#d5dfeb";ctx.font=Math.round(width*.021)+"px system-ui";
-  const lines=wrapText(ctx,scene.narration,width-margin*3);
-  const maxLines=Math.max(2,Math.floor((height-panelY-margin-(ty-panelY)-Math.round(height*.04))/Math.round(height*.032)));
-  let y=ty+Math.round(height*.025);
-  for(const line of lines.slice(0,maxLines)){ctx.fillText(line,margin*1.5,y);y+=Math.round(height*.032);}
-  ctx.fillStyle="#8fb8e2";ctx.fillRect(margin,height-margin*.55,(width-margin*2)*Math.min(1,elapsed/duration),Math.max(4,Math.round(height*.006)));
+
+  ctx.save();
+  ctx.fillStyle="#17283d";ctx.fillRect(margin,panelY,width-margin*2,panelHeight);
+  const left=margin*1.5,contentWidth=width-margin*3;
+  const small=Math.max(15,Math.round(width*.016));
+  const titleSize=Math.max(23,Math.round(width*.031));
+  const bodySize=Math.max(17,Math.round(width*.019));
+  const top=panelY+Math.max(28,Math.round(height*.052));
+  ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  ctx.fillStyle="#9bc5ed";ctx.font="700 "+small+"px system-ui";
+  ctx.fillText("MST EĞİTİM · "+(sceneIndex+1)+"/"+total,left,top);
+  ctx.fillStyle="#ffffff";ctx.font="700 "+titleSize+"px system-ui";
+  const titleLines=wrapText(ctx,scene.heading||"Eğitim",contentWidth);
+  const titleLineHeight=Math.round(titleSize*1.18);
+  let y=top+Math.round(titleSize*1.55);
+  for(const line of titleLines.slice(0,2)){ctx.fillText(line,left,y);y+=titleLineHeight;}
+  ctx.fillStyle="#d8e2ee";ctx.font=bodySize+"px system-ui";
+  const bodyLines=wrapText(ctx,scene.narration,contentWidth);
+  const lineHeight=Math.round(bodySize*1.28);
+  const available=Math.max(1,panelY+panelHeight-Math.round(height*.035)-y);
+  const maxLines=Math.max(1,Math.min(bodyLines.length,Math.floor(available/lineHeight)));
+  y+=Math.round(bodySize*.55);
+  for(const line of bodyLines.slice(0,maxLines)){ctx.fillText(line,left,y);y+=lineHeight;}
+  ctx.fillStyle="#8fb8e2";
+  ctx.fillRect(margin,panelY+panelHeight-Math.max(5,Math.round(height*.006)),
+    (width-margin*2)*Math.min(1,elapsed/Math.max(.1,duration)),Math.max(5,Math.round(height*.006)));
+  ctx.restore();
 }
 async function createVideo() {
   if(busy)return;
