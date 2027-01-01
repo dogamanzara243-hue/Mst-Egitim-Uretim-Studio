@@ -279,3 +279,6 @@ footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#778
 .scene-order-controls button{flex:1;min-height:38px;font-size:.8rem}
 .scene-order-controls button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:480px){.scene-order-controls button{padding:9px 10px}}
+
+
+.scene-card [data-training-transition]{width:100%;margin:5px 0 12px;min-height:42px}
