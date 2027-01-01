@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: 22
       - run: node --check app.js
+      - run: node --check --input-type=module < auth.js
       - run: node --check --input-type=module < tts-ui.js
       - run: node --check --input-type=module < video-render.js
       - run: node --check enpe-tts-engine.mjs

@@ -2,7 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
 import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage, buildProfileMetadata } from "./account-profile.mjs?v=0.9.0";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { canAccessAdminCenter, getAdminRoleLabel } from "./admin-access.mjs?v=0.1.0";
+import { canAccessAdminCenter, getAdminRoleLabel, normalizeAdminRole } from "./admin-access.mjs?v=0.1.0";
+import { filterAdminUsers, getAdminUserSummary } from "./admin-users.mjs?v=0.1.0";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const loginScreen = document.getElementById("loginScreen");
@@ -100,7 +101,73 @@ function showApp(session, profile) {
     history.replaceState(null, "", "#admin");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); });
+  let adminUsersCache = [];
+  const adminUsersStatus = document.getElementById("adminUsersStatus");
+  const adminUsersBody = document.getElementById("adminUsersBody");
+  const adminUserSearch = document.getElementById("adminUserSearch");
+  const adminUserRoleFilter = document.getElementById("adminUserRoleFilter");
+  const renderAdminUsers = () => {
+    const rows = filterAdminUsers(adminUsersCache, {
+      query: adminUserSearch?.value || "",
+      role: adminUserRoleFilter?.value || "all"
+    });
+    const summary = getAdminUserSummary(adminUsersCache);
+    const summaryNode = document.getElementById("adminUserSummary");
+    if (summaryNode) summaryNode.textContent = `Toplam ${summary.total} · Yönetici ${summary.admins} · Eğitmen ${summary.instructors} · Kullanıcı ${summary.users}`;
+    if (!adminUsersBody) return;
+    adminUsersBody.replaceChildren();
+    if (!rows.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 3;
+      td.textContent = adminUsersCache.length ? "Filtrelerle eşleşen kullanıcı bulunamadı." : "Gösterilecek kullanıcı bulunamadı.";
+      tr.append(td);
+      adminUsersBody.append(tr);
+      return;
+    }
+    for (const user of rows) {
+      const tr = document.createElement("tr");
+      const name = document.createElement("td");
+      name.textContent = user.display_name || "İsimsiz kullanıcı";
+      const id = document.createElement("td");
+      id.className = "admin-user-id";
+      id.textContent = user.user_id || "—";
+      const role = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = "admin-user-role";
+      pill.textContent = getAdminRoleLabel(user.role);
+      role.append(pill);
+      tr.append(name, id, role);
+      adminUsersBody.append(tr);
+    }
+  };
+  const loadAdminUsers = async () => {
+    if (!canAccessAdminCenter(profile.role) || !adminUsersStatus) return;
+    const refresh = document.getElementById("refreshAdminUsers");
+    if (refresh) refresh.disabled = true;
+    adminUsersStatus.textContent = "Kullanıcı kayıtları yükleniyor…";
+    try {
+      const { data, error } = await supabase.from("studio_profiles")
+        .select("user_id, display_name, role")
+        .order("display_name", { ascending: true });
+      if (error) throw error;
+      adminUsersCache = Array.isArray(data) ? data : [];
+      renderAdminUsers();
+      adminUsersStatus.textContent = "Kullanıcı listesi güncellendi. E-posta ve hassas hesap bilgileri bu listede gösterilmez.";
+      adminUsersStatus.dataset.state = "success";
+    } catch (error) {
+      adminUsersCache = [];
+      renderAdminUsers();
+      adminUsersStatus.textContent = "Kullanıcı listesi alınamadı. Supabase RLS politikası yönetici hesabının studio_profiles kayıtlarını görüntülemesine izin vermiyor olabilir. Teknik bilgi: " + (error?.message || "Bilinmeyen hata");
+      adminUsersStatus.dataset.state = "error";
+    } finally {
+      if (refresh) refresh.disabled = false;
+    }
+  };
+  document.getElementById("refreshAdminUsers")?.addEventListener("click", loadAdminUsers);
+  adminUserSearch?.addEventListener("input", renderAdminUsers);
+  adminUserRoleFilter?.addEventListener("change", renderAdminUsers);
+  adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); loadAdminUsers(); });
   document.getElementById("adminBack")?.addEventListener("click", () => {
     if (!adminPage) return;
     adminPage.hidden = true;
@@ -195,7 +262,7 @@ function showApp(session, profile) {
   };
 
   if (window.location.hash === "#profile") showProfilePage(session, profile);
-  if (window.location.hash === "#admin" && canAccessAdminCenter(profile.role)) openAdmin();
+  if (window.location.hash === "#admin" && canAccessAdminCenter(profile.role)) { openAdmin(); loadAdminUsers(); }
 }
 
 // studio_profiles uses user_id (not id) to reference auth.users.id.
