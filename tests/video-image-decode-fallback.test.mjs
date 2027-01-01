@@ -10,8 +10,9 @@ test("video image decoding falls back when createImageBitmap rejects a valid fil
   assert.match(source, /FileReader/);
 });
 
-test("a single undecodable scene image does not abort the entire video", async () => {
+test("video export stops clearly when any scene image cannot be decoded", async () => {
   const source = await readFile(new URL("../video-render.js", import.meta.url), "utf8");
-  assert.match(source, /catch \(error\) \{[\s\S]*?console\.warn\("Sahne "[\s\S]*?return null;/);
-  assert.match(source, /Görsel bulunamayan sahneler/);
+  assert.match(source, /images\.every\(Boolean\)/);
+  assert.match(source, /Görseli olmayan sahneler/);
+  assert.match(source, /Video kaydı başlatılmadı/);
 });

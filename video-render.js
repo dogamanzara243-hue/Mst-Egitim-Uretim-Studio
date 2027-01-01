@@ -142,11 +142,13 @@ async function createVideo() {
     }));
     const imageCount = images.filter(Boolean).length;
     const missingScenes = scenes.filter((scene,i)=>!images[i]).map(scene=>scene.sceneNumber);
-    if (missingScenes.length) {
-      setStatus(imageCount + "/" + scenes.length + " sahne görseli bulundu. Görsel bulunamayan sahneler: " + missingScenes.join(", ") + ". Bu sahneler varsayılan görünümle oluşturulacak.", true);
-    } else {
-      setStatus(imageCount + "/" + scenes.length + " sahne görseli videoya aktarıldı.");
+    const sceneImageReport = imageCount + "/" + scenes.length + " sahne görseli doğrulandı.";
+    if (!images.every(Boolean)) {
+      const missingList = missingScenes.join(", ");
+      setStatus(sceneImageReport + " Görseli olmayan sahneler: " + missingList + ". Video kaydı başlatılmadı. Eksik sahnelere JPG, PNG veya WebP görsel ekleyin.", true);
+      throw new Error("Görseli olmayan sahneler: " + missingList + ". Video kaydı başlatılmadı.");
     }
+    setStatus("Sahne görselleri doğrulandı: " + sceneImageReport + " Video hazırlanıyor…");
     const cues=window.MSTTTS?.getCues?.()||[];
     audioContext=new (window.AudioContext||window.webkitAudioContext)();
     await audioContext.resume();
