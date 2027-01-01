@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -37,34 +38,42 @@ function showLogin(text = "Oturum açmanız gerekiyor.", isError = false) {
 function showApp(session, profile) {
   loginScreen.hidden = true;
   appShell.hidden = false;
-  let bar = document.getElementById("sessionBar");
-  if (!bar) {
-    bar = document.createElement("div");
-    bar.id = "sessionBar";
-    bar.className = "session-bar";
-    document.querySelector(".hero .wrap")?.appendChild(bar);
+  const topbar = document.querySelector(".site-topbar");
+  let menu = document.getElementById("accountMenu");
+  if (!menu) {
+    menu = document.createElement("details");
+    menu.id = "accountMenu";
+    menu.className = "account-menu";
+    const trigger = document.createElement("summary");
+    trigger.className = "account-menu-trigger";
+    trigger.setAttribute("aria-label", "Hesap menüsünü aç");
+    menu.append(trigger);
+    const panel = document.createElement("div");
+    panel.className = "account-menu-panel";
+    panel.innerHTML = '<div class="account-menu-heading">Hesabım</div><div class="account-menu-name" id="accountMenuName"></div><div class="account-menu-email" id="accountMenuEmail"></div><span class="role-badge" id="accountMenuRole"></span><button type="button" class="session-logout" id="accountLogout">Çıkış yap</button>';
+    menu.append(panel);
+    topbar?.append(menu);
   }
 
-  bar.replaceChildren();
-  const identity = document.createElement("div");
-  identity.className = "session-identity";
+  const trigger = menu.querySelector(".account-menu-trigger");
+  trigger.replaceChildren();
+  const avatar = document.createElement("span");
+  avatar.className = "account-avatar";
+  avatar.textContent = getAccountInitial(session.user.email);
+  const triggerLabel = document.createElement("span");
+  triggerLabel.className = "account-trigger-label";
+  triggerLabel.textContent = "Hesabım";
+  trigger.append(avatar, triggerLabel);
 
-  const email = document.createElement("span");
-  email.className = "session-email";
-  email.textContent = session.user.email || "Oturum açık";
-
-  const role = document.createElement("span");
-  role.className = "role-badge";
+  const fullName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || "";
+  menu.querySelector("#accountMenuName").textContent = getAccountDisplayName(session.user.email, fullName);
+  menu.querySelector("#accountMenuEmail").textContent = session.user.email || "";
+  const role = menu.querySelector("#accountMenuRole");
   role.textContent = roleLabel(profile.role);
   role.setAttribute("aria-label", `Kullanıcı rolü: ${role.textContent}`);
 
-  identity.append(email, role);
-
-  const logout = document.createElement("button");
-  logout.type = "button";
-  logout.className = "session-logout";
-  logout.textContent = "Çıkış yap";
-  logout.addEventListener("click", async () => {
+  const logout = menu.querySelector("#accountLogout");
+  logout.onclick = async () => {
     logout.disabled = true;
     const { error } = await supabase.auth.signOut();
     if (error) {
@@ -72,10 +81,10 @@ function showApp(session, profile) {
       window.alert("Çıkış yapılamadı. Lütfen tekrar deneyin.");
       return;
     }
+    menu.open = false;
     showLogin("Oturum kapatıldı.");
     form.reset();
-  });
-  bar.append(identity, logout);
+  };
 }
 
 // studio_profiles uses user_id (not id) to reference auth.users.id.
