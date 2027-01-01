@@ -124,7 +124,7 @@ async function createVideo() {
     const scenes=cards.map(card=>({
       sceneNumber: card.dataset.sceneCard,
       heading:card.querySelector("[data-scene-heading]")?.value || card.querySelector(".scene-render-title")?.textContent || "",
-      narration:(card.querySelector("[data-scene-narration]")?.value || card.querySelector("[data-render-narration]")?.textContent || "").replace(/\\[\\[[a-z0-9_]+\\]\\]/gi,"").replace(/\\s+/g," ").trim()
+      narration:(card.querySelector("[data-scene-narration]")?.value || card.querySelector("[data-render-narration]")?.textContent || "").replace(/\\[\\[[a-z0-9_]+\\]\\]/gi,"").replace(/\\s+/g," ").trim(),\n      transition:card.querySelector("[data-training-transition]")?.value || "fade",\n      durationSeconds:Number(card.querySelector("[data-training-duration]")?.value) || 0
     }));
     const files=await (window.MSTSceneVisuals?.getFiles?.() || Promise.resolve(new Map()));
     const images=await Promise.all(scenes.map(async(scene,i)=>{
@@ -180,7 +180,7 @@ async function createVideo() {
         const sceneStart=starts[index]||0, sceneEnd=Math.max(sceneStart+.1,ends[index]||duration);
         const sceneElapsed=elapsed-sceneStart;
         const sceneDuration=sceneEnd-sceneStart;
-        const fade=getTransitionProgress(elapsed,sceneStart,0.45);
+        const fade=scenes[index].transition==="cut"?1:getTransitionProgress(elapsed,sceneStart,0.45);
         ctx.globalAlpha=1;
         ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
         if(index>0 && fade<1) {
