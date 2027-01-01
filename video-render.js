@@ -1,6 +1,7 @@
 import { buildSceneTimings } from "./audio-timeline.mjs";
 import { getKenBurnsTransform, getTransitionProgress } from "./scene-motion.mjs";
 import { getImageFitRect, getSceneLayout } from "./video-layout.mjs";
+import { getActiveSubtitle } from "./video-subtitles.mjs";
 const $ = id => document.getElementById(id);
 let lastUrl = null, busy = false;
 
@@ -98,7 +99,7 @@ async function getSceneImageFile(card, sceneNumber, files) {
   return null;
 }
 
-function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration) {
+function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration,subtitleText=null) {
   ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
   const layout=getSceneLayout(width,height);
   const {margin,imageY,imageHeight,panelY,panelHeight}=layout;
@@ -141,7 +142,7 @@ function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duratio
   let y=top+Math.round(titleSize*1.55);
   for(const line of titleLines.slice(0,2)){ctx.fillText(line,left,y);y+=titleLineHeight;}
   ctx.fillStyle="#d8e2ee";ctx.font=bodySize+"px system-ui";
-  const bodyLines=wrapText(ctx,scene.narration,contentWidth);
+  const bodyLines=wrapText(ctx,subtitleText === null ? scene.narration : subtitleText,contentWidth);
   const lineHeight=Math.round(bodySize*1.28);
   const available=Math.max(1,panelY+panelHeight-Math.round(height*.035)-y);
   const maxLines=Math.max(1,Math.min(bodyLines.length,Math.floor(available/lineHeight)));
@@ -235,10 +236,10 @@ async function createVideo() {
           const previousStart=starts[index-1]||0;
           const previousEnd=Math.max(previousStart+.1,ends[index-1]||sceneStart);
           drawScene(ctx,scenes[index-1],images[index-1],index-1,scenes.length,width,height,
-            Math.min(previousEnd-previousStart,elapsed-previousStart),previousEnd-previousStart);
+            Math.min(previousEnd-previousStart,elapsed-previousStart),previousEnd-previousStart,(cues.length ? getActiveSubtitle(cues,elapsed,index-1) : null));
         }
         ctx.globalAlpha=fade;
-        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration);
+        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,(cues.length ? getActiveSubtitle(cues,elapsed,index) : null));
         ctx.globalAlpha=1;
         progress.value=Math.round(elapsed/duration*100);
         if(elapsed>=duration){resolve();return;}
