@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14243a">
 <title>MST Eğitim Üretim Stüdyosu</title>
-<link rel="stylesheet" href="styles.css?v=0.4.0">
+<link rel="stylesheet" href="styles.css?v=0.5.0">
 </head>
 <body>
 <section id="loginScreen" class="auth-screen">
@@ -22,12 +22,32 @@
   </div>
 </section>
 <div id="appShell" hidden>
-<header class="hero"><div class="wrap">
+<button id="menuBackdrop" class="menu-backdrop" type="button" aria-label="Menüyü kapat" tabindex="-1"></button>
+<aside id="siteSidebar" class="site-sidebar" aria-label="Ana menü" aria-hidden="true">
+  <div class="sidebar-brand"><span class="brand-mark">M</span><div><b>MST STÜDYO</b><small>Eğitim üretim merkezi</small></div></div>
+  <div class="sidebar-caption">MENÜ</div>
+  <nav class="sidebar-nav">
+    <a href="#home" class="sidebar-link active"><span>⌂</span> Ana sayfa</a>
+    <a href="#studio" class="sidebar-link"><span>✦</span> Eğitim üretim stüdyosu</a>
+    <a href="#presentation" class="sidebar-link"><span>▣</span> Sunumdan video</a>
+    <a href="#announcements" class="sidebar-link"><span>◉</span> Duyurular</a>
+    <a href="#about" class="sidebar-link"><span>ⓘ</span> Hakkımızda</a>
+    <a href="#contact" class="sidebar-link"><span>✉</span> İletişim</a>
+  </nav>
+  <div class="sidebar-footer"><span class="sidebar-status-dot"></span> Üretim araçları hazır<br><small>İşlemler cihazınızda yürütülür.</small></div>
+</aside>
+<header class="site-topbar"><button id="menuToggle" class="menu-toggle" type="button" aria-label="Menüyü aç" aria-controls="siteSidebar" aria-expanded="false"><span></span><span></span><span></span></button><a class="topbar-brand" href="#home">MST <span>Eğitim Stüdyosu</span></a><a class="topbar-cta" href="#studio">Üretime başla <span>→</span></a></header>
+<header id="home" class="hero"><div class="wrap">
   <div class="eyebrow">BAĞIMSIZ EĞİTİM İÇERİK ÜRETİM MERKEZİ · SÜRÜM 0.2.1</div>
   <h1>MST Eğitim Üretim Stüdyosu</h1>
   <p>Bir ders fikrinden seslendirilmiş, görselli ve altyazılı eğitim videosuna adım adım ilerleyin.</p>
 </div></header>
-<main class="wrap wizard-wrap">
+<section class="welcome-section wrap" aria-labelledby="welcomeTitle">
+  <div class="welcome-copy"><span class="welcome-kicker">FİKRİ EĞİTİME DÖNÜŞTÜR</span><h2 id="welcomeTitle">Eğitim içeriklerinizi<br><em>tek merkezden üretin.</em></h2><p>Metninizi hazırlayın, yapay zekâ ile seslendirin, görsellerinizi ekleyin ve eğitim videonuzu oluşturun.</p><div class="welcome-actions"><a class="welcome-primary" href="#studio">Stüdyoyu keşfet <span>→</span></a><a class="welcome-secondary" href="#presentation">Sunumdan video</a></div><div class="welcome-points"><span>✓ Mobil uyumlu</span><span>✓ Adım adım üretim</span><span>✓ Cihazınızda işleme</span></div></div>
+  <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-card art-card-back">✦ <small>GÖRSEL</small></div><div class="art-card art-card-front"><span class="art-play">▶</span><b>Eğitim videosu</b><small>SES · GÖRSEL · ALTYAZI</small><div class="art-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="art-chip">AI destekli üretim</span></div>
+</section>
+<main id="mainContent" class="wrap wizard-wrap">
+  <section id="studio" class="studio-intro"><div><span class="section-kicker">ANA ÜRETİM ALANI</span><h2>Video üretim stüdyosu</h2><p>Ders fikrinden tamamlanmış eğitim videosuna beş adımda ilerleyin.</p></div><span class="studio-pill">5 adımlı üretim</span></section>
   <div class="notice"><strong>Üretim akışı:</strong> Her aşamayı ayrı ekranda tamamlayın. İstediğiniz zaman önceki aşamaya dönerek düzenleme yapabilirsiniz.</div>
   <nav class="wizard-nav" aria-label="Video üretim adımları">
     <button class="wizard-nav-item active" type="button" data-go-step="1"><span>01</span><b>Ders</b><small>Bilgiler ve metin</small></button>
@@ -137,7 +157,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
     </aside>
   </div>
   
-<section class="presentation-studio panel" aria-labelledby="presentationTitle">
+<section id="presentation" class="presentation-studio panel" aria-labelledby="presentationTitle">
   <div class="wizard-heading">
     <span>EK MODÜL · SUNUMDAN VİDEO</span>
     <h2 id="presentationTitle">Sunumdan video stüdyosu</h2>
@@ -172,10 +192,14 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
   </div>
 </section>
 
+  <section id="announcements" class="info-section panel"><span class="section-kicker">BİLGİLENDİRME</span><h2>Duyurular</h2><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Stüdyo özellikleri</b><p>Seslendirme, sahne görselleri, altyazı ve sunumdan video araçları aynı çalışma alanında kullanılabilir. Yeni özellikler mevcut üretim akışını koruyacak şekilde aşamalı olarak eklenir.</p></div><span class="announcement-label">SİSTEM</span></div><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Çalışma ve dosya güvenliği</b><p>Tarayıcı üzerinde yürütülen işlemlerde dosyalarınız cihazınızda işlenir. Önemli çıktı dosyalarınızı ayrıca indirip saklayın.</p></div><span class="announcement-label">BİLGİ</span></div></section>
+  <section id="about" class="info-section about-section panel"><span class="section-kicker">MST EĞİTİM ÜRETİM STÜDYOSU</span><h2>Hakkımızda</h2><p>MST Eğitim Üretim Stüdyosu; eğitim metinlerini, seslendirmeleri, görsel sahneleri, altyazıları ve sunumları tek bir dijital çalışma alanında bir araya getirmek amacıyla geliştirilen bir içerik üretim platformudur.</p><p>Hedefimiz, teknik bilgi gereksinimini azaltan, mobil cihazlarda da kullanılabilen ve eğitim materyali üretimini adım adım kolaylaştıran bir deneyim sunmaktır.</p><div class="about-feature-grid"><div><b>01 · Üretim</b><span>Metin, ses ve video araçları</span></div><div><b>02 · Esneklik</b><span>Slayt ve sahne düzenleme</span></div><div><b>03 · Erişilebilirlik</b><span>Telefon ve tablet uyumlu</span></div></div></section>
+  <section id="contact" class="info-section contact-section panel"><span class="section-kicker">BİZE ULAŞIN</span><h2>İletişim ve geri bildirim</h2><p>Stüdyoda karşılaştığınız sorunları veya geliştirilmesini istediğiniz özellikleri paylaşarak platformun gelişimine katkıda bulunabilirsiniz.</p><div class="contact-note"><span>✉</span><div><b>Geri bildirim</b><small>İletişim kanalı yöneticinin kurumsal iletişim bilgileriyle ayrıca tanımlanabilir. Bu alanda doğrulanmamış bir e-posta adresi yayımlanmamıştır.</small></div></div></section>
   <footer>Giriş sistemi ve Supabase bağlantısı korunur. Sahne görselleri bu cihazın tarayıcı arşivinde saklanır; başka cihazlara otomatik aktarılmaz. Tarayıcı verilerini temizlerseniz kayıtlar silinebilir.</footer>
 </main>
 </div>
 <script src="app.js?v=0.2.0"></script>
+<script type="module" src="site-navigation.js?v=1.0.0"></script>
 <script type="module" src="supabase-status.js"></script>
 <script type="module" src="tts-ui.js?v=0.2.1"></script>
 <script type="module" src="scene-visuals.js?v=0.5.0"></script>
