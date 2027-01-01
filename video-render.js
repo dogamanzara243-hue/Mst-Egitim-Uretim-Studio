@@ -186,7 +186,8 @@ async function createVideo() {
       heading:card.querySelector("[data-scene-heading]")?.value || card.querySelector(".scene-render-title")?.textContent || "",
       narration:(card.querySelector("[data-scene-narration]")?.value || card.querySelector("[data-render-narration]")?.textContent || "").replace(/\\[\\[[a-z0-9_]+\\]\\]/gi,"").replace(/\\s+/g," ").trim(),
       transition:card.querySelector("[data-training-transition]")?.value || "fade",
-      transitionDuration:normalizeTransitionDuration(card.querySelector("[data-training-transition-duration]")?.value),\n      cameraMotion:normalizeCameraMotion(card.querySelector("[data-training-camera-motion]")?.value),
+      transitionDuration:normalizeTransitionDuration(card.querySelector("[data-training-transition-duration]")?.value),
+      cameraMotion:normalizeCameraMotion(card.querySelector("[data-training-camera-motion]")?.value),
       durationSeconds:Number(card.querySelector("[data-training-duration]")?.value) || 0
     }));
     const files=await (window.MSTSceneVisuals?.getFiles?.() || Promise.resolve(new Map()));
