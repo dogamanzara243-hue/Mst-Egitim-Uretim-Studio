@@ -18,5 +18,5 @@ test("video export reports image count and scene numbers before rendering", asyn
 test("scene image bridge waits for archive restore and returns a stable numeric-key map", async () => {
  const source = await readFile(new URL("../scene-visuals.js", import.meta.url), "utf8");
  assert.match(source, /await restorePromise/);
- assert.match(source, /String\(number\)/);
+ assert.match(source, /new Map/);
 });
