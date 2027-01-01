@@ -224,3 +224,15 @@ footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#778
 .account-menu-panel .role-badge{display:inline-flex;margin-bottom:14px}
 .account-menu-panel .session-logout{display:block;width:100%;margin:0;text-align:center}
 @media(max-width:520px){.account-trigger-label{display:none}.account-menu-trigger{padding-right:6px}.account-menu-panel{right:0}}
+
+/* Account registration and profile editing */
+.signup-details{margin-top:18px;padding-top:14px;border-top:1px solid #e5ebf2}
+.signup-details summary{cursor:pointer;color:#1765b2;font-size:.88rem;font-weight:800}
+.signup-details form{margin-top:12px}
+.signup-details .auth-submit{margin-top:12px}
+.profile-form{margin:12px 0 14px;padding:12px;border:1px solid #e1e7ef;border-radius:11px;background:#f8fafc}
+.profile-form label{margin-top:0}
+.profile-form input{min-height:40px}
+.profile-form button{width:100%;margin-top:8px}
+.profile-form [data-state="error"]{color:#b42318}
+.profile-form [data-state="success"]{color:#147a4b}

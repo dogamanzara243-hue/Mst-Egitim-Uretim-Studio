@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14243a">
 <title>MST Eğitim Üretim Stüdyosu</title>
-<link rel="stylesheet" href="styles.css?v=0.6.0">
+<link rel="stylesheet" href="styles.css?v=0.7.0">
 </head>
 <body>
 <section id="loginScreen" class="auth-screen">
@@ -18,6 +18,15 @@
       <label for="loginPassword">Şifre</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Şifreniz">
       <button id="loginButton" class="primary auth-submit" type="submit">Giriş yap</button>
     </form>
+    <details class="signup-details">
+      <summary>Yeni hesap oluştur</summary>
+      <form id="signupForm">
+        <label for="signupName">Adınız</label><input id="signupName" type="text" maxlength="80" autocomplete="name" required placeholder="Adınız soyadınız">
+        <label for="signupEmail">E-posta</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="E-posta adresiniz">
+        <label for="signupPassword">Şifre</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="En az 8 karakter">
+        <button id="signupButton" class="secondary auth-submit" type="submit">Hesap oluştur</button>
+      </form>
+    </details>
     <p id="authMessage" class="muted" role="status">Hesabınız Supabase üzerinden doğrulanır.</p>
   </div>
 </section>
@@ -204,7 +213,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
 <script type="module" src="tts-ui.js?v=0.2.1"></script>
 <script type="module" src="scene-visuals.js?v=0.5.0"></script>
 <script type="module" src="video-render.js?v=0.2.0"></script>
-<script type="module" src="auth.js?v=0.6.0"></script>
+<script type="module" src="auth.js?v=0.7.0"></script>
 <script type="module" src="presentation-studio.js?v=0.5.5"></script>
 <script src="wizard.js?v=0.1.9"></script>
 </body>
