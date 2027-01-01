@@ -19,5 +19,5 @@ test("video export has a browser image decode fallback when createImageBitmap is
 test("video export reports how many scene images were loaded", async () => {
   const renderer = await readFile(new URL("../video-render.js", import.meta.url), "utf8");
   assert.match(renderer, /imageCount = images\.filter\(Boolean\)\.length/);
-  assert.match(renderer, /sahne görseli videoya aktarıldı/);
+  assert.match(renderer, /Sahne görselleri doğrulandı/);
 });
