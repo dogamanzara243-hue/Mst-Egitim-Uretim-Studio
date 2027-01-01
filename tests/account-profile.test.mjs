@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage } from "../account-profile.mjs";
+import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage, buildProfileMetadata } from "../account-profile.mjs";
 
 test("display name is trimmed before saving", () => {
   assert.equal(normalizeDisplayName("  Ada Yılmaz  "), "Ada Yılmaz");
@@ -39,4 +39,21 @@ test("signup error explains an already registered email", () => {
 
 test("unknown signup errors retain their diagnostic message", () => {
   assert.equal(getSignupErrorMessage({ message: "signup disabled" }), "Kayıt hatası: signup disabled");
+});
+
+test("profile metadata trims optional fields and keeps the supplied profile values", () => {
+  assert.deepEqual(buildProfileMetadata({
+    displayName: " Ada Yılmaz ",
+    phone: " 555 123 45 67 ",
+    organization: " MST ",
+    jobTitle: " Eğitmen ",
+    bio: " Kısa açıklama "
+  }), {
+    full_name: "Ada Yılmaz",
+    name: "Ada Yılmaz",
+    phone: "555 123 45 67",
+    organization: "MST",
+    job_title: "Eğitmen",
+    bio: "Kısa açıklama"
+  });
 });
