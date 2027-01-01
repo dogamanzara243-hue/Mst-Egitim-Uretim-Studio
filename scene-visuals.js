@@ -6,6 +6,7 @@ import { buildArchiveProjectId, saveArchivedSceneImage, getArchivedSceneImages, 
 const selectedImages = new Map();
 let archiveProjectId = "";
 let restoreInProgress = false;
+let restorePromise = Promise.resolve();
 
 function currentArchiveProjectId() {
   return buildArchiveProjectId(document.getElementById("course")?.value, document.getElementById("code")?.value);
@@ -251,7 +252,7 @@ document.addEventListener("mst:scenes-ready", async () => {
   selectedImages.clear();
 
   setArchiveStatus("Bu dersin kayıtlı sahne görselleri aranıyor.", "info");
-  await restoreArchivedImages();
+  restorePromise = restoreArchivedImages();
 });
 
 enhanceStyleSelector();
@@ -264,5 +265,8 @@ enhanceSceneCards();
 
 // Read-only bridge for the local video renderer. Files remain in this browser tab.
 window.MSTSceneVisuals = {
-  getFiles: () => new Map([...selectedImages].map(([number, item]) => [number, item.file]))
+  getFiles: async () => {
+    await restorePromise;
+    return new Map([...selectedImages].map(([number, item]) => [number, item.file]));
+  }
 };
