@@ -81,6 +81,32 @@
   <div class="admin-welcome"><div><span class="admin-eyebrow">YÖNETİM KONSOLU</span><h2>Kontrol ve yönetişim</h2><p>Yönetim araçları yalnızca yönetici rolündeki hesaplara gösterilir.</p></div><span class="admin-secure">● Yetkili oturum</span></div>
   <div class="admin-stat-grid"><article class="admin-stat"><span>Kullanıcı yönetimi</span><b>Hazırlanıyor</b><small>Kullanıcı kayıtları ve roller</small></article><article class="admin-stat"><span>Eğitim yönetimi</span><b>Hazırlanıyor</b><small>Eğitim ve içerik onayları</small></article><article class="admin-stat"><span>Sistem denetimi</span><b>Hazırlanıyor</b><small>İşlem kayıtları ve güvenlik</small></article><article class="admin-stat"><span>Raporlama</span><b>Hazırlanıyor</b><small>Kullanım ve üretim raporları</small></article></div>
   <div class="admin-columns"><section class="admin-panel"><div class="admin-panel-head"><div><span class="section-kicker">YETKİ MODELİ</span><h2>Kullanıcı rolleri</h2></div><span class="admin-tag">3 rol</span></div><div class="admin-role-row"><b>Yönetici</b><p>Kullanıcı, rol, sistem ayarları ve denetim süreçlerini yönetir.</p><span class="admin-role-level">Tam yönetim</span></div><div class="admin-role-row"><b>Eğitmen</b><p>Eğitim içeriği ve kendi üretim çalışmalarını yönetir.</p><span class="admin-role-level">Eğitim işlemleri</span></div><div class="admin-role-row"><b>Kullanıcı</b><p>Yetkisi dahilindeki stüdyo özelliklerini kullanır.</p><span class="admin-role-level">Standart erişim</span></div></section><section class="admin-panel"><div class="admin-panel-head"><div><span class="section-kicker">GÜVENLİK</span><h2>Yönetim ilkeleri</h2></div><span class="admin-tag">Etkin</span></div><ul class="admin-security-list"><li>Yönetici ekranı rol kontrolüyle açılır.</li><li>Rol bilgisi kullanıcı profilinden değiştirilemez.</li><li>Mevcut Supabase rol kayıtları korunur.</li><li>Veritabanı düzeyindeki izinler ayrıca doğrulanmalıdır.</li></ul><p class="admin-note">Kullanıcı/rol düzenleme ve denetim kayıtları, güvenli yönetici sunucu yetkisi ve RLS politikaları doğrulandıktan sonra etkinleştirilecektir.</p></section></div>
+  <section class="admin-panel admin-users-panel" aria-labelledby="adminUsersTitle">
+    <div class="admin-panel-head">
+      <div><span class="section-kicker">HESAP YÖNETİMİ</span><h2 id="adminUsersTitle">Kullanıcı Yönetimi</h2></div>
+      <button id="refreshAdminUsers" class="secondary" type="button">Listeyi yenile</button>
+    </div>
+    <p id="adminUsersStatus" class="muted" role="status" aria-live="polite">Kullanıcı listesi yüklenmeye hazır.</p>
+    <p id="adminUserSummary" class="admin-user-summary">Kullanıcı sayıları yükleniyor…</p>
+    <div class="admin-user-filters">
+      <label class="admin-search-label" for="adminUserSearch">Kullanıcı ara<input id="adminUserSearch" type="search" placeholder="Ad veya kullanıcı kimliği"></label>
+      <label for="adminUserRoleFilter">Role göre filtrele
+        <select id="adminUserRoleFilter">
+          <option value="all">Tüm roller</option>
+          <option value="admin">Yönetici</option>
+          <option value="instructor">Eğitmen</option>
+          <option value="user">Kullanıcı</option>
+        </select>
+      </label>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-users-table">
+        <thead><tr><th scope="col">Ad soyad</th><th scope="col">Kullanıcı kimliği</th><th scope="col">Rol</th></tr></thead>
+        <tbody id="adminUsersBody"><tr><td colspan="3">Liste henüz yüklenmedi.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="tiny muted">Bu ekranda e-posta ve hassas hesap bilgileri gösterilmez. Rol değiştirme işlemleri güvenlik doğrulaması tamamlanana kadar kapalıdır.</p>
+  </section>
 </section>
 <main id="mainContent" class="wrap wizard-wrap">
   <section id="studio" class="studio-intro"><div><span class="section-kicker">ANA ÜRETİM ALANI</span><h2>Video üretim stüdyosu</h2><p>Ders fikrinden tamamlanmış eğitim videosuna beş adımda ilerleyin.</p></div><span class="studio-pill">5 adımlı üretim</span></section>
