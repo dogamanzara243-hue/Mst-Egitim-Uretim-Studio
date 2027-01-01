@@ -18,5 +18,5 @@ test("video renderer uses the editable scene narration, not the visual suggestio
 test("video renderer reports scenes with missing images instead of silently hiding the issue", async () => {
   const source = await readFile(new URL("../video-render.js", import.meta.url), "utf8");
   assert.match(source, /missingScenes/);
-  assert.match(source, /Görsel bulunamayan sahneler/);
+  assert.match(source, /Görseli olmayan sahneler/);
 });
