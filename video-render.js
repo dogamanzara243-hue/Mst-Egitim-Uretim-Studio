@@ -124,7 +124,9 @@ async function createVideo() {
     const scenes=cards.map(card=>({
       sceneNumber: card.dataset.sceneCard,
       heading:card.querySelector("[data-scene-heading]")?.value || card.querySelector(".scene-render-title")?.textContent || "",
-      narration:(card.querySelector("[data-scene-narration]")?.value || card.querySelector("[data-render-narration]")?.textContent || "").replace(/\\[\\[[a-z0-9_]+\\]\\]/gi,"").replace(/\\s+/g," ").trim(),\n      transition:card.querySelector("[data-training-transition]")?.value || "fade",\n      durationSeconds:Number(card.querySelector("[data-training-duration]")?.value) || 0
+      narration:(card.querySelector("[data-scene-narration]")?.value || card.querySelector("[data-render-narration]")?.textContent || "").replace(/\\[\\[[a-z0-9_]+\\]\\]/gi,"").replace(/\\s+/g," ").trim(),
+      transition:card.querySelector("[data-training-transition]")?.value || "fade",
+      durationSeconds:Number(card.querySelector("[data-training-duration]")?.value) || 0
     }));
     const files=await (window.MSTSceneVisuals?.getFiles?.() || Promise.resolve(new Map()));
     const images=await Promise.all(scenes.map(async(scene,i)=>{
