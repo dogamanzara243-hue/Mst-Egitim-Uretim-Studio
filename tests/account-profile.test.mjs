@@ -18,3 +18,17 @@ test("profile display name falls back to email when unset", () => {
   assert.equal(getProfileDisplayName(null, "ada@example.com"), "ada@example.com");
   assert.equal(getProfileDisplayName(" Ada ", "ada@example.com"), "Ada");
 });
+
+import { getLoginErrorMessage } from "../account-profile.mjs";
+
+test("login error explains unconfirmed email", () => {
+  assert.match(getLoginErrorMessage({ code: "email_not_confirmed" }), /doğrulanmamış/i);
+});
+
+test("login error identifies invalid credentials", () => {
+  assert.match(getLoginErrorMessage({ code: "invalid_credentials" }), /şifre hatalı/i);
+});
+
+test("unknown login errors retain their diagnostic message", () => {
+  assert.equal(getLoginErrorMessage({ message: "network unavailable" }), "Giriş hatası: network unavailable");
+});
