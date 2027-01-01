@@ -233,9 +233,10 @@ function buildPackage() {
 }
 
 function renderScenes(scenes) {
-  el("preview").innerHTML = scenes.map(scene =>
+  el("preview").innerHTML = scenes.map((scene, index) =>
     '<article class="scene-card" data-scene-card="' + scene.scene_number + '">' +
     '<div class="scene-meta">SAHNE ' + scene.scene_number + ' · ' + formatDuration(scene.start_seconds) + ' – ' + formatDuration(scene.end_seconds) + '</div>' +
+    '<div class="scene-order-controls"><button class="secondary" type="button" data-scene-move="up" aria-label="Sahneyi yukarı taşı"' + (index === 0 ? ' disabled' : '') + '>↑ Yukarı</button><button class="secondary" type="button" data-scene-move="down" aria-label="Sahneyi aşağı taşı"' + (index === scenes.length - 1 ? ' disabled' : '') + '>↓ Aşağı</button></div>' +
     '<label>Başlık</label><input class="scene-edit-input" data-scene-heading value="' + escapeHtml(scene.heading) + '">' +
     '<label>Sahne türü</label><select data-scene-type>' + ["Giriş","Tanım","Açıklama","Örnek","Uyarı","Sonuç","Özet"].map(type => '<option' + (type === scene.scene_type ? ' selected' : '') + '>' + type + '</option>').join("") + '</select>' +
     '<label>Varsayılan konuşmacı</label><select data-scene-voice><option value="kadin_1"' + ((scene.voiceId || "kadin_1") === "kadin_1" ? ' selected' : '') + '>Kadın 1</option><option value="erkek_4"' + (scene.voiceId === "erkek_4" ? ' selected' : '') + '>Erkek 4</option><option value="erkek_3"' + (scene.voiceId === "erkek_3" ? ' selected' : '') + '>Erkek 3</option><option value="erkek_2"' + (scene.voiceId === "erkek_2" ? ' selected' : '') + '>Erkek 2</option><option value="erkek_1"' + (scene.voiceId === "erkek_1" ? ' selected' : '') + '>Erkek 1</option><option value="kadin_4"' + (scene.voiceId === "kadin_4" ? ' selected' : '') + '>Kadın 4</option><option value="kadin_2"' + (scene.voiceId === "kadin_2" ? ' selected' : '') + '>Kadın 2</option><option value="erkek_5"' + (scene.voiceId === "erkek_5" ? ' selected' : '') + '>Erkek 5</option><option value="kadin_3"' + (scene.voiceId === "kadin_3" ? ' selected' : '') + '>Kadın 3</option></select>' +
@@ -298,6 +299,24 @@ function downloadVisualBrief() {
 }
 
 el("prepare").addEventListener("click", buildPackage);
+el("preview").addEventListener("click", event => {
+  const button = event.target.closest("[data-scene-move]");
+  if (!button) return;
+  const card = button.closest("[data-scene-card]");
+  if (!card) return;
+  if (button.dataset.sceneMove === "up" && card.previousElementSibling) {
+    el("preview").insertBefore(card, card.previousElementSibling);
+  } else if (button.dataset.sceneMove === "down" && card.nextElementSibling) {
+    el("preview").insertBefore(card.nextElementSibling, card);
+  } else {
+    return;
+  }
+  refreshPackageFromEditor();
+  [...el("preview").querySelectorAll("[data-scene-move]")].forEach(control => {
+    const item = control.closest("[data-scene-card]");
+    control.disabled = control.dataset.sceneMove === "up" ? !item.previousElementSibling : !item.nextElementSibling;
+  });
+});
 el("preview").addEventListener("input", event => {
   if (event.target.matches("[data-scene-heading]")) {
     const strong = event.target.closest("[data-scene-card]")?.querySelector("strong");
