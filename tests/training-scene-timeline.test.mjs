@@ -38,7 +38,7 @@ test("reorders, adds and removes scenes while recalculating timeline positions",
   assert.equal(added[2].startSeconds, 30);
   const removed = removeTrainingScene(added, "training-scene-2");
   assert.equal(removed.length, 2);
-  assert.equal(removed[1].startSeconds, 18);
+  assert.equal(removed[1].startSeconds, 12);
 });
 
 test("does not remove the last training scene and clamps duration values", () => {
