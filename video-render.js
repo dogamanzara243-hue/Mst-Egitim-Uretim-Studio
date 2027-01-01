@@ -280,6 +280,23 @@ async function createVideo() {
     busy=false;button.disabled=false;
   }
 }
+function updateSubtitleStylePreview(){
+  const preview=$("subtitleStylePreview");
+  if(!preview)return;
+  const style=normalizeSubtitleStyle({
+    size:Number($("subtitleSize")?.value)||22,
+    position:$("subtitlePosition")?.value||"bottom",
+    color:$("subtitleColor")?.value||"#ffffff",
+    background:$("subtitleBackground")?.value||"dark"
+  });
+  preview.style.fontSize=style.size+"px";
+  preview.style.color=style.color;
+  preview.style.background=style.background==="dark"?"rgba(3,10,20,.78)":"transparent";
+  preview.style.justifyContent=style.position==="top"?"flex-start":"flex-end";
+  preview.dataset.position=style.position;
+}
+["subtitleSize","subtitlePosition","subtitleColor","subtitleBackground"].forEach(id=>$(id)?.addEventListener("change",updateSubtitleStylePreview));
+updateSubtitleStylePreview();
 $("renderVideo").addEventListener("click",createVideo);
 window.addEventListener("mst:audio-cleared",updateAvailability);
 window.addEventListener("mst:audio-ready",updateAvailability);
