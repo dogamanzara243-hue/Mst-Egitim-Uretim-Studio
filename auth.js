@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
-import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage } from "./account-profile.mjs?v=0.8.0";
+import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage } from "./account-profile.mjs?v=0.9.0";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
