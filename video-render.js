@@ -1,5 +1,5 @@
 import { buildSceneTimings } from "./audio-timeline.mjs";
-import { getKenBurnsTransform, getTransitionProgress } from "./scene-motion.mjs";
+import { getKenBurnsTransform, getTransitionProgress, normalizeTransitionDuration } from "./scene-motion.mjs";
 import { getImageFitRect, getSceneLayout } from "./video-layout.mjs";
 import { getActiveSubtitle } from "./video-subtitles.mjs";
 import { normalizeSubtitleStyle } from "./subtitle-style.mjs";
@@ -186,6 +186,7 @@ async function createVideo() {
       heading:card.querySelector("[data-scene-heading]")?.value || card.querySelector(".scene-render-title")?.textContent || "",
       narration:(card.querySelector("[data-scene-narration]")?.value || card.querySelector("[data-render-narration]")?.textContent || "").replace(/\\[\\[[a-z0-9_]+\\]\\]/gi,"").replace(/\\s+/g," ").trim(),
       transition:card.querySelector("[data-training-transition]")?.value || "fade",
+      transitionDuration:normalizeTransitionDuration(card.querySelector("[data-training-transition-duration]")?.value),
       durationSeconds:Number(card.querySelector("[data-training-duration]")?.value) || 0
     }));
     const files=await (window.MSTSceneVisuals?.getFiles?.() || Promise.resolve(new Map()));
@@ -244,7 +245,7 @@ async function createVideo() {
         const sceneStart=starts[index]||0, sceneEnd=Math.max(sceneStart+.1,ends[index]||duration);
         const sceneElapsed=elapsed-sceneStart;
         const sceneDuration=sceneEnd-sceneStart;
-        const fade=scenes[index].transition==="cut"?1:getTransitionProgress(elapsed,sceneStart,0.45);
+        const fade=scenes[index].transition==="cut"?1:getTransitionProgress(elapsed,sceneStart,scenes[index].transitionDuration);
         ctx.globalAlpha=1;
         ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
         if(index>0 && fade<1) {
