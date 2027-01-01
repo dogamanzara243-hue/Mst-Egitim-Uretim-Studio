@@ -99,7 +99,7 @@ async function getSceneImageFile(card, sceneNumber, files) {
   return null;
 }
 
-function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration,subtitleText="") {
+function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration,subtitleText=null) {
   ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
   const layout=getSceneLayout(width,height);
   const {margin,imageY,imageHeight,panelY,panelHeight}=layout;
@@ -142,7 +142,7 @@ function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duratio
   let y=top+Math.round(titleSize*1.55);
   for(const line of titleLines.slice(0,2)){ctx.fillText(line,left,y);y+=titleLineHeight;}
   ctx.fillStyle="#d8e2ee";ctx.font=bodySize+"px system-ui";
-  const bodyLines=wrapText(ctx,subtitleText || (subtitleText === "" ? scene.narration : subtitleText),contentWidth);
+  const bodyLines=wrapText(ctx,subtitleText === null ? scene.narration : subtitleText,contentWidth);
   const lineHeight=Math.round(bodySize*1.28);
   const available=Math.max(1,panelY+panelHeight-Math.round(height*.035)-y);
   const maxLines=Math.max(1,Math.min(bodyLines.length,Math.floor(available/lineHeight)));
