@@ -187,6 +187,19 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
         <div class="wizard-heading"><span>ADIM 05 / 05</span><h2>Video montaj stüdyosu</h2><p>Ses, sahneler ve altyazı zamanlamasını birleştirerek video çıktısı oluşturun.</p></div>
         <section class="video-export-panel" aria-labelledby="videoExportTitle">
           <div class="export-summary"><div><b id="exportTitle">Ders videosu</b><span id="exportMeta" class="muted">Sahne ve ses bilgileri hazırlanıyor</span></div><span class="tag">WebM</span></div>
+          <div class="subtitle-style-controls" aria-labelledby="subtitleStyleTitle">
+            <h3 id="subtitleStyleTitle">Altyazı görünümü</h3>
+            <div class="two">
+              <div><label for="subtitleSize">Yazı boyutu</label><select id="subtitleSize"><option value="18">Küçük</option><option value="22" selected>Orta</option><option value="26">Büyük</option><option value="30">Çok büyük</option></select></div>
+              <div><label for="subtitlePosition">Konum</label><select id="subtitlePosition"><option value="bottom" selected>Alt</option><option value="top">Üst</option></select></div>
+            </div>
+            <div class="two">
+              <div><label for="subtitleColor">Yazı rengi</label><select id="subtitleColor"><option value="#ffffff" selected>Beyaz</option><option value="#ffdf70">Sarı</option><option value="#bde7ff">Açık mavi</option></select></div>
+              <div><label for="subtitleBackground">Arka plan</label><select id="subtitleBackground"><option value="dark" selected>Koyu yarı saydam</option><option value="none">Yok</option></select></div>
+            </div>
+            <div id="subtitleStylePreview" class="subtitle-style-preview" aria-live="polite">Örnek altyazı görünümü</div>
+            <p class="tiny muted">Bu ayarlar dışa aktarılan videoya uygulanır. Önizleme, yazı ve arka plan görünümünü gösterir.</p>
+          </div>
           <button id="renderVideo" class="primary render-button" type="button" disabled>▶ Videoyu oluştur</button>
           <p id="videoStatus" class="muted" role="status">Önce sahne planını oluşturun, seslendirmeyi tamamlayın ve bu adıma gelin.</p>
           <progress id="videoProgress" max="100" value="0" hidden></progress>

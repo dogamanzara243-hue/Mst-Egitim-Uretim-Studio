@@ -2,6 +2,7 @@ import { buildSceneTimings } from "./audio-timeline.mjs";
 import { getKenBurnsTransform, getTransitionProgress } from "./scene-motion.mjs";
 import { getImageFitRect, getSceneLayout } from "./video-layout.mjs";
 import { getActiveSubtitle } from "./video-subtitles.mjs";
+import { normalizeSubtitleStyle } from "./subtitle-style.mjs";
 const $ = id => document.getElementById(id);
 let lastUrl = null, busy = false;
 
@@ -141,13 +142,27 @@ function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duratio
   const titleLineHeight=Math.round(titleSize*1.18);
   let y=top+Math.round(titleSize*1.55);
   for(const line of titleLines.slice(0,2)){ctx.fillText(line,left,y);y+=titleLineHeight;}
-  ctx.fillStyle="#d8e2ee";ctx.font=bodySize+"px system-ui";
-  const bodyLines=wrapText(ctx,subtitleText === null ? scene.narration : subtitleText,contentWidth);
-  const lineHeight=Math.round(bodySize*1.28);
-  const available=Math.max(1,panelY+panelHeight-Math.round(height*.035)-y);
-  const maxLines=Math.max(1,Math.min(bodyLines.length,Math.floor(available/lineHeight)));
-  y+=Math.round(bodySize*.55);
-  for(const line of bodyLines.slice(0,maxLines)){ctx.fillText(line,left,y);y+=lineHeight;}
+  const subtitleStyle=normalizeSubtitleStyle({
+    size:Number($("subtitleSize")?.value)||22,
+    position:$("subtitlePosition")?.value||"bottom",
+    color:$("subtitleColor")?.value||"#ffffff",
+    background:$("subtitleBackground")?.value||"dark"
+  });
+  const subtitleSize=Math.round(width*(subtitleStyle.size/720)*0.95);
+  ctx.font="600 "+subtitleSize+"px system-ui";
+  ctx.fillStyle=subtitleStyle.color;
+  const bodyLines=wrapText(ctx,subtitleText === null ? scene.narration : subtitleText,contentWidth).slice(0,2);
+  const lineHeight=Math.round(subtitleSize*1.3);
+  const subtitleBlockHeight=bodyLines.length*lineHeight;
+  const subtitleTop=subtitleStyle.position==="top"
+    ? panelY+Math.round(panelHeight*.18)
+    : panelY+panelHeight-Math.round(height*.055)-subtitleBlockHeight;
+  if(subtitleStyle.background==="dark" && bodyLines.length){
+    ctx.fillStyle="rgba(3,10,20,.72)";
+    ctx.fillRect(left-Math.round(width*.012),subtitleTop-lineHeight*.85,contentWidth+Math.round(width*.024),subtitleBlockHeight+lineHeight*.45);
+  }
+  ctx.fillStyle=subtitleStyle.color;
+  bodyLines.forEach((line,i)=>ctx.fillText(line,left,subtitleTop+i*lineHeight));
   ctx.fillStyle="#8fb8e2";
   ctx.fillRect(margin,panelY+panelHeight-Math.max(5,Math.round(height*.006)),
     (width-margin*2)*Math.min(1,elapsed/Math.max(.1,duration)),Math.max(5,Math.round(height*.006)));
@@ -265,6 +280,23 @@ async function createVideo() {
     busy=false;button.disabled=false;
   }
 }
+function updateSubtitleStylePreview(){
+  const preview=$("subtitleStylePreview");
+  if(!preview)return;
+  const style=normalizeSubtitleStyle({
+    size:Number($("subtitleSize")?.value)||22,
+    position:$("subtitlePosition")?.value||"bottom",
+    color:$("subtitleColor")?.value||"#ffffff",
+    background:$("subtitleBackground")?.value||"dark"
+  });
+  preview.style.fontSize=style.size+"px";
+  preview.style.color=style.color;
+  preview.style.background=style.background==="dark"?"rgba(3,10,20,.78)":"transparent";
+  preview.style.justifyContent=style.position==="top"?"flex-start":"flex-end";
+  preview.dataset.position=style.position;
+}
+["subtitleSize","subtitlePosition","subtitleColor","subtitleBackground"].forEach(id=>$(id)?.addEventListener("change",updateSubtitleStylePreview));
+updateSubtitleStylePreview();
 $("renderVideo").addEventListener("click",createVideo);
 window.addEventListener("mst:audio-cleared",updateAvailability);
 window.addEventListener("mst:audio-ready",updateAvailability);
