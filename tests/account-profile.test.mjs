@@ -19,7 +19,6 @@ test("profile display name falls back to email when unset", () => {
   assert.equal(getProfileDisplayName(" Ada ", "ada@example.com"), "Ada");
 });
 
-import { getLoginErrorMessage } from "../account-profile.mjs";
 
 test("login error explains unconfirmed email", () => {
   assert.match(getLoginErrorMessage({ code: "email_not_confirmed" }), /doğrulanmamış/i);
