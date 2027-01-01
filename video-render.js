@@ -67,17 +67,33 @@ async function createVideo() {
   const progress=$("videoProgress");progress.hidden=false;progress.value=0;
   let audioContext, recorder, stream;
   try {
-    setStatus("Görseller hazırlanıyor…");
+    setStatus("Sahne görselleri arşivden ve yüklenen dosyalardan alınıyor…");
     const scenes=cards.map(card=>({
       heading:card.querySelector("strong")?.textContent||"",
       narration:(card.querySelector("p")?.textContent||"").replace(/\[\[[a-z0-9_]+\]\]/gi,"").replace(/\s+/g," ").trim()
     }));
-    const files=window.MSTSceneVisuals?.getFiles?.()||new Map();
+    const files=await (window.MSTSceneVisuals?.getFiles?.() || Promise.resolve(new Map()));
     const images=await Promise.all(scenes.map(async(_,i)=>{
       const file=files.get(String(i+1));
       if(!file)return null;
-      try{return await createImageBitmap(file);}catch{return null;}
+      try {
+        if (typeof createImageBitmap === "function") return await createImageBitmap(file);
+        const url = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+          return image;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      } catch (error) {
+        console.warn("Sahne " + (i + 1) + " görseli video için çözümlenemedi.", error);
+        return null;
+      }
     }));
+    const imageCount = images.filter(Boolean).length;
+    setStatus(imageCount + "/" + scenes.length + " sahne görseli videoya aktarılmak üzere hazırlandı.");
     const cues=window.MSTTTS?.getCues?.()||[];
     audioContext=new (window.AudioContext||window.webkitAudioContext)();
     await audioContext.resume();
