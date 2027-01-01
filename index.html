@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14243a">
 <title>MST Eğitim Üretim Stüdyosu</title>
-<link rel="stylesheet" href="styles.css?v=0.8.0">
+<link rel="stylesheet" href="styles.css?v=0.9.0">
 </head>
 <body>
 <section id="loginScreen" class="auth-screen">
@@ -42,6 +42,7 @@
     <a href="#announcements" class="sidebar-link"><span>◉</span> Duyurular</a>
     <a href="#about" class="sidebar-link"><span>ⓘ</span> Hakkımızda</a>
     <a href="#contact" class="sidebar-link"><span>✉</span> İletişim</a>
+    <a href="#admin" id="adminNavItem" class="sidebar-link" hidden><span>⚙</span> Yönetici Merkezi</a>
   </nav>
   <div class="sidebar-footer"><span class="sidebar-status-dot"></span> Üretim araçları hazır<br><small>İşlemler cihazınızda yürütülür.</small></div>
 </aside>
@@ -74,6 +75,12 @@
     <div class="profile-readonly-grid"><div><span>E-posta adresi</span><b id="fullProfileEmail"></b><small>E-posta adresi bu ekrandan değiştirilemez.</small></div><div><span>Hesap rolü</span><b id="fullProfileRole"></b><small>Rol değişiklikleri yönetici tarafından yapılır.</small></div></div>
     <div class="profile-save-row"><p id="fullProfileStatus" class="muted" role="status"></p><button id="saveFullProfile" class="primary" type="submit">Değişiklikleri kaydet</button></div>
   </form>
+</section>
+<section id="adminPage" class="admin-page wrap" hidden aria-labelledby="adminPageTitle">
+  <div class="admin-heading"><div><span class="section-kicker">GELİŞMİŞ YÖNETİM</span><h1 id="adminPageTitle">Yönetici Merkezi</h1><p>Sistem yönetimi, kullanıcı yetkileri ve denetim süreçleri.</p></div><button id="adminBack" class="secondary" type="button">← Stüdyoya dön</button></div>
+  <div class="admin-welcome"><div><span class="admin-eyebrow">YÖNETİM KONSOLU</span><h2>Kontrol ve yönetişim</h2><p>Yönetim araçları yalnızca yönetici rolündeki hesaplara gösterilir.</p></div><span class="admin-secure">● Yetkili oturum</span></div>
+  <div class="admin-stat-grid"><article class="admin-stat"><span>Kullanıcı yönetimi</span><b>Hazırlanıyor</b><small>Kullanıcı kayıtları ve roller</small></article><article class="admin-stat"><span>Eğitim yönetimi</span><b>Hazırlanıyor</b><small>Eğitim ve içerik onayları</small></article><article class="admin-stat"><span>Sistem denetimi</span><b>Hazırlanıyor</b><small>İşlem kayıtları ve güvenlik</small></article><article class="admin-stat"><span>Raporlama</span><b>Hazırlanıyor</b><small>Kullanım ve üretim raporları</small></article></div>
+  <div class="admin-columns"><section class="admin-panel"><div class="admin-panel-head"><div><span class="section-kicker">YETKİ MODELİ</span><h2>Kullanıcı rolleri</h2></div><span class="admin-tag">3 rol</span></div><div class="admin-role-row"><b>Yönetici</b><p>Kullanıcı, rol, sistem ayarları ve denetim süreçlerini yönetir.</p><span class="admin-role-level">Tam yönetim</span></div><div class="admin-role-row"><b>Eğitmen</b><p>Eğitim içeriği ve kendi üretim çalışmalarını yönetir.</p><span class="admin-role-level">Eğitim işlemleri</span></div><div class="admin-role-row"><b>Kullanıcı</b><p>Yetkisi dahilindeki stüdyo özelliklerini kullanır.</p><span class="admin-role-level">Standart erişim</span></div></section><section class="admin-panel"><div class="admin-panel-head"><div><span class="section-kicker">GÜVENLİK</span><h2>Yönetim ilkeleri</h2></div><span class="admin-tag">Etkin</span></div><ul class="admin-security-list"><li>Yönetici ekranı rol kontrolüyle açılır.</li><li>Rol bilgisi kullanıcı profilinden değiştirilemez.</li><li>Mevcut Supabase rol kayıtları korunur.</li><li>Veritabanı düzeyindeki izinler ayrıca doğrulanmalıdır.</li></ul><p class="admin-note">Kullanıcı/rol düzenleme ve denetim kayıtları, güvenli yönetici sunucu yetkisi ve RLS politikaları doğrulandıktan sonra etkinleştirilecektir.</p></section></div>
 </section>
 <main id="mainContent" class="wrap wizard-wrap">
   <section id="studio" class="studio-intro"><div><span class="section-kicker">ANA ÜRETİM ALANI</span><h2>Video üretim stüdyosu</h2><p>Ders fikrinden tamamlanmış eğitim videosuna beş adımda ilerleyin.</p></div><span class="studio-pill">5 adımlı üretim</span></section>
@@ -233,7 +240,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
 <script type="module" src="tts-ui.js?v=0.2.1"></script>
 <script type="module" src="scene-visuals.js?v=0.5.0"></script>
 <script type="module" src="video-render.js?v=0.2.0"></script>
-<script type="module" src="auth.js?v=1.0.0"></script>
+<script type="module" src="auth.js?v=1.1.0"></script>
 <script type="module" src="presentation-studio.js?v=0.5.5"></script>
 <script src="wizard.js?v=0.1.9"></script>
 </body>
