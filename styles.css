@@ -273,3 +273,9 @@ footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#778
 .subtitle-style-controls h3{margin:0 0 12px;color:#20354e;font-size:1rem}
 .subtitle-style-controls .two{margin:9px 0}
 .subtitle-style-preview{display:flex;align-items:flex-end;justify-content:center;min-height:100px;margin-top:12px;padding:16px 12px;border-radius:10px;background:linear-gradient(135deg,#243c56,#526b83);font-weight:750;text-align:center;text-shadow:0 1px 3px #000;line-height:1.35;transition:font-size .15s ease,color .15s ease,background .15s ease}
+
+
+.scene-order-controls{display:flex;gap:8px;margin:8px 0 12px}
+.scene-order-controls button{flex:1;min-height:38px;font-size:.8rem}
+.scene-order-controls button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:480px){.scene-order-controls button{padding:9px 10px}}
