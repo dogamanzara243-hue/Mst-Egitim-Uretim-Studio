@@ -1,9 +1,24 @@
 import { nextMenuState } from "./site-navigation-state.mjs";
+import { getVisibleSections } from "./site-navigation-pages.mjs";
 
 const toggle = document.getElementById("menuToggle");
 const sidebar = document.getElementById("siteSidebar");
 const backdrop = document.getElementById("menuBackdrop");
 const links = [...document.querySelectorAll(".sidebar-link")];
+const pageElements = {
+  home: [document.getElementById("home"), document.querySelector(".welcome-section")],
+  welcome: [],
+  studio: [document.getElementById("studio")],
+  notice: [document.querySelector(".notice")],
+  wizardNav: [document.querySelector(".wizard-nav")],
+  wizardLayout: [document.querySelector(".wizard-layout")],
+  presentation: [document.getElementById("presentation")],
+  announcements: [document.getElementById("announcements")],
+  about: [document.getElementById("about")],
+  contact: [document.getElementById("contact")],
+  footer: [document.querySelector("#mainContent footer")]
+};
+const pageKeys = ["home", "studio", "presentation", "announcements", "about", "contact"];
 
 function setMenu(open) {
   document.body.classList.toggle("menu-open", open);
@@ -12,6 +27,34 @@ function setMenu(open) {
   sidebar.setAttribute("aria-hidden", String(!open));
   backdrop.tabIndex = open ? 0 : -1;
 }
+
+function renderPage(page) {
+  const visible = new Set(getVisibleSections(page));
+  for (const [key, elements] of Object.entries(pageElements)) {
+    for (const element of elements) {
+      if (element) element.hidden = !visible.has(key);
+    }
+  }
+  links.forEach(link => {
+    const active = link.getAttribute("href") === "#" + page;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  document.title = page === "home" ? "MST Eğitim Üretim Stüdyosu" :
+    links.find(link => link.getAttribute("href") === "#" + page)?.textContent.trim() + " | MST Eğitim Stüdyosu";
+}
+
+function navigate(page, updateHistory = true) {
+  const safePage = pageKeys.includes(page) ? page : "home";
+  renderPage(safePage);
+  if (updateHistory && location.hash !== "#" + safePage) {
+    history.pushState({ page: safePage }, "", "#" + safePage);
+  }
+  setMenu(false);
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
 toggle.addEventListener("click", () => setMenu(nextMenuState(document.body.classList.contains("menu-open"))));
 backdrop.addEventListener("click", () => setMenu(false));
 document.addEventListener("keydown", event => {
@@ -20,13 +63,14 @@ document.addEventListener("keydown", event => {
     toggle.focus();
   }
 });
-links.forEach(link => link.addEventListener("click", () => {
-  setMenu(false);
-  links.forEach(item => item.classList.toggle("active", item === link));
-}));
-function syncActiveLink() {
-  const hash = location.hash || "#home";
-  links.forEach(link => link.classList.toggle("active", link.getAttribute("href") === hash));
-}
-window.addEventListener("hashchange", syncActiveLink);
-syncActiveLink();
+
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    const page = link.getAttribute("href").slice(1);
+    if (!pageKeys.includes(page)) return;
+    event.preventDefault();
+    navigate(page);
+  });
+});
+window.addEventListener("popstate", () => navigate(location.hash.slice(1), false));
+navigate(location.hash.slice(1) || "home", false);
