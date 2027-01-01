@@ -69,31 +69,33 @@ async function createVideo() {
   try {
     setStatus("Sahne görselleri arşivden ve yüklenen dosyalardan alınıyor…");
     const scenes=cards.map(card=>({
-      heading:card.querySelector("strong")?.textContent||"",
-      narration:(card.querySelector("p")?.textContent||"").replace(/\[\[[a-z0-9_]+\]\]/gi,"").replace(/\s+/g," ").trim()
+      sceneNumber: card.dataset.sceneCard,
+      heading:card.querySelector("[data-scene-heading]")?.value || card.querySelector(".scene-render-title")?.textContent || "",
+      narration:(card.querySelector("[data-scene-narration]")?.value || card.querySelector("[data-render-narration]")?.textContent || "").replace(/\\[\\[[a-z0-9_]+\\]\\]/gi,"").replace(/\\s+/g," ").trim()
     }));
     const files=await (window.MSTSceneVisuals?.getFiles?.() || Promise.resolve(new Map()));
-    const images=await Promise.all(scenes.map(async(_,i)=>{
-      const file=files.get(String(i+1));
+    const images=await Promise.all(scenes.map(async(scene,i)=>{
+      // Prefer the live file input, then the scene-visuals bridge (including restored archive files).
+      const file=cards[i].querySelector("[data-scene-image]")?.files?.[0] || files.get(String(scene.sceneNumber)) || files.get(String(i+1));
       if(!file)return null;
+      if (typeof createImageBitmap === "function") return await createImageBitmap(file);
+      const url = URL.createObjectURL(file);
       try {
-        if (typeof createImageBitmap === "function") return await createImageBitmap(file);
-        const url = URL.createObjectURL(file);
-        try {
-          const image = new Image();
-          image.src = url;
-          await image.decode();
-          return image;
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-      } catch (error) {
-        console.warn("Sahne " + (i + 1) + " görseli video için çözümlenemedi.", error);
-        return null;
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return image;
+      } finally {
+        URL.revokeObjectURL(url);
       }
     }));
     const imageCount = images.filter(Boolean).length;
-    setStatus(imageCount + "/" + scenes.length + " sahne görseli videoya aktarılmak üzere hazırlandı.");
+    const missingScenes = scenes.filter((scene,i)=>!images[i]).map(scene=>scene.sceneNumber);
+    if (missingScenes.length) {
+      setStatus(imageCount + "/" + scenes.length + " sahne görseli bulundu. Görsel bulunamayan sahneler: " + missingScenes.join(", ") + ". Bu sahneler varsayılan görünümle oluşturulacak.", true);
+    } else {
+      setStatus(imageCount + "/" + scenes.length + " sahne görseli videoya aktarıldı.");
+    }
     const cues=window.MSTTTS?.getCues?.()||[];
     audioContext=new (window.AudioContext||window.webkitAudioContext)();
     await audioContext.resume();
