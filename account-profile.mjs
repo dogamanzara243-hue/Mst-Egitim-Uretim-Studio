@@ -35,3 +35,15 @@ export function getSignupErrorMessage(error) {
   const detail = typeof error?.message === "string" ? error.message.trim() : "";
   return detail ? `Kayıt hatası: ${detail}` : "Kayıt sırasında beklenmeyen bir hata oluştu. Tekrar deneyin.";
 }
+
+export function buildProfileMetadata({ displayName, phone = "", organization = "", jobTitle = "", bio = "" }) {
+  const name = normalizeDisplayName(displayName);
+  return {
+    full_name: name,
+    name,
+    phone: String(phone).trim(),
+    organization: String(organization).trim(),
+    job_title: String(jobTitle).trim(),
+    bio: String(bio).trim()
+  };
+}

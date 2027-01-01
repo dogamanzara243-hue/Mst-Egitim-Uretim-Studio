@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14243a">
 <title>MST Eğitim Üretim Stüdyosu</title>
-<link rel="stylesheet" href="styles.css?v=0.7.0">
+<link rel="stylesheet" href="styles.css?v=0.8.0">
 </head>
 <body>
 <section id="loginScreen" class="auth-screen">
@@ -54,6 +54,26 @@
 <section class="welcome-section wrap" aria-labelledby="welcomeTitle">
   <div class="welcome-copy"><span class="welcome-kicker">FİKRİ EĞİTİME DÖNÜŞTÜR</span><h2 id="welcomeTitle">Eğitim içeriklerinizi<br><em>tek merkezden üretin.</em></h2><p>Metninizi hazırlayın, yapay zekâ ile seslendirin, görsellerinizi ekleyin ve eğitim videonuzu oluşturun.</p><div class="welcome-actions"><a class="welcome-primary" href="#studio">Stüdyoyu keşfet <span>→</span></a><a class="welcome-secondary" href="#presentation">Sunumdan video</a></div><div class="welcome-points"><span>✓ Mobil uyumlu</span><span>✓ Adım adım üretim</span><span>✓ Cihazınızda işleme</span></div></div>
   <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-card art-card-back">✦ <small>GÖRSEL</small></div><div class="art-card art-card-front"><span class="art-play">▶</span><b>Eğitim videosu</b><small>SES · GÖRSEL · ALTYAZI</small><div class="art-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="art-chip">AI destekli üretim</span></div>
+</section>
+<section id="profilePage" class="profile-page wrap" hidden aria-labelledby="profilePageTitle">
+  <div class="profile-page-heading">
+    <button id="profileBack" class="secondary" type="button">← Ana sayfaya dön</button>
+    <span class="section-kicker">KULLANICI HESABI</span>
+    <h1 id="profilePageTitle">Profilim</h1>
+    <p>Hesap bilgilerinizi görüntüleyin ve güncel tutun.</p>
+  </div>
+  <form id="fullProfileForm" class="profile-card">
+    <div class="profile-section-title"><span class="profile-avatar-large" id="profileAvatarLarge">K</span><div><h2 id="profileHeadingName">Profil bilgileri</h2><p id="profileHeadingEmail" class="muted"></p></div></div>
+    <div class="profile-form-grid">
+      <div><label for="fullProfileName">Ad soyad</label><input id="fullProfileName" maxlength="80" autocomplete="name" required></div>
+      <div><label for="fullProfilePhone">Telefon</label><input id="fullProfilePhone" type="tel" maxlength="30" autocomplete="tel" placeholder="Telefon numaranız"></div>
+      <div><label for="fullProfileUnit">Kurum / Birim</label><input id="fullProfileUnit" maxlength="120" autocomplete="organization" placeholder="Kurum veya biriminiz"></div>
+      <div><label for="fullProfileTitle">Görev / Unvan</label><input id="fullProfileTitle" maxlength="120" placeholder="Görev veya unvanınız"></div>
+      <div class="profile-field-wide"><label for="fullProfileBio">Hakkımda</label><textarea id="fullProfileBio" maxlength="500" rows="4" placeholder="Kendiniz hakkında kısa bilgi yazabilirsiniz."></textarea></div>
+    </div>
+    <div class="profile-readonly-grid"><div><span>E-posta adresi</span><b id="fullProfileEmail"></b><small>E-posta adresi bu ekrandan değiştirilemez.</small></div><div><span>Hesap rolü</span><b id="fullProfileRole"></b><small>Rol değişiklikleri yönetici tarafından yapılır.</small></div></div>
+    <div class="profile-save-row"><p id="fullProfileStatus" class="muted" role="status"></p><button id="saveFullProfile" class="primary" type="submit">Değişiklikleri kaydet</button></div>
+  </form>
 </section>
 <main id="mainContent" class="wrap wizard-wrap">
   <section id="studio" class="studio-intro"><div><span class="section-kicker">ANA ÜRETİM ALANI</span><h2>Video üretim stüdyosu</h2><p>Ders fikrinden tamamlanmış eğitim videosuna beş adımda ilerleyin.</p></div><span class="studio-pill">5 adımlı üretim</span></section>
@@ -213,7 +233,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
 <script type="module" src="tts-ui.js?v=0.2.1"></script>
 <script type="module" src="scene-visuals.js?v=0.5.0"></script>
 <script type="module" src="video-render.js?v=0.2.0"></script>
-<script type="module" src="auth.js?v=0.9.0"></script>
+<script type="module" src="auth.js?v=1.0.0"></script>
 <script type="module" src="presentation-studio.js?v=0.5.5"></script>
 <script src="wizard.js?v=0.1.9"></script>
 </body>

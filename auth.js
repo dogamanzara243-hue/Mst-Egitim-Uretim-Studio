@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
-import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage } from "./account-profile.mjs?v=0.9.0";
+import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage, buildProfileMetadata } from "./account-profile.mjs?v=0.9.0";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -36,6 +36,41 @@ function showLogin(text = "Oturum açmanız gerekiyor.", isError = false) {
   showMessage(text, isError);
 }
 
+function showProfilePage(session, profile) {
+  const page = document.getElementById("profilePage");
+  const menu = document.getElementById("accountMenu");
+  if (!page) return;
+  page.hidden = false;
+  document.getElementById("home").hidden = true;
+  document.querySelector(".welcome-section").hidden = true;
+  document.getElementById("mainContent").hidden = true;
+  document.querySelectorAll("#appShell > footer").forEach(node => { node.hidden = true; });
+  if (menu) menu.open = false;
+
+  const metadata = session.user.user_metadata || {};
+  const name = getProfileDisplayName(profile.display_name || metadata.full_name || metadata.name, session.user.email);
+  document.getElementById("profileAvatarLarge").textContent = getAccountInitial(session.user.email);
+  document.getElementById("profileHeadingName").textContent = name;
+  document.getElementById("profileHeadingEmail").textContent = session.user.email || "";
+  document.getElementById("fullProfileName").value = profile.display_name || metadata.full_name || metadata.name || "";
+  document.getElementById("fullProfilePhone").value = metadata.phone || "";
+  document.getElementById("fullProfileUnit").value = metadata.organization || "";
+  document.getElementById("fullProfileTitle").value = metadata.job_title || "";
+  document.getElementById("fullProfileBio").value = metadata.bio || "";
+  document.getElementById("fullProfileEmail").textContent = session.user.email || "—";
+  document.getElementById("fullProfileRole").textContent = roleLabel(profile.role);
+}
+
+function hideProfilePage() {
+  const page = document.getElementById("profilePage");
+  if (!page) return;
+  page.hidden = true;
+  document.getElementById("home").hidden = false;
+  document.querySelector(".welcome-section").hidden = false;
+  document.getElementById("mainContent").hidden = false;
+  document.querySelectorAll("#appShell > footer").forEach(node => { node.hidden = false; });
+}
+
 function showApp(session, profile) {
   loginScreen.hidden = true;
   appShell.hidden = false;
@@ -51,7 +86,7 @@ function showApp(session, profile) {
     menu.append(trigger);
     const panel = document.createElement("div");
     panel.className = "account-menu-panel";
-    panel.innerHTML = '<div class="account-menu-heading">Hesabım</div><div class="account-menu-name" id="accountMenuName"></div><div class="account-menu-email" id="accountMenuEmail"></div><span class="role-badge" id="accountMenuRole"></span><form id="profileForm" class="profile-form"><label for="profileDisplayName">Görünen ad</label><input id="profileDisplayName" maxlength="80" required><button type="submit" class="secondary">Adımı kaydet</button><p id="profileMessage" class="muted" role="status"></p></form><button type="button" class="session-logout" id="accountLogout">Çıkış yap</button>';
+    panel.innerHTML = '<div class="account-menu-heading">Hesabım</div><div class="account-menu-name" id="accountMenuName"></div><div class="account-menu-email" id="accountMenuEmail"></div><span class="role-badge" id="accountMenuRole"></span><button type="button" class="profile-open-button" id="openProfilePage">Profilimi görüntüle / düzenle</button><button type="button" class="session-logout" id="accountLogout">Çıkış yap</button>';
     menu.append(panel);
     topbar?.append(menu);
   }
@@ -63,50 +98,68 @@ function showApp(session, profile) {
   avatar.textContent = getAccountInitial(session.user.email);
   const triggerLabel = document.createElement("span");
   triggerLabel.className = "account-trigger-label";
-  triggerLabel.textContent = "Hesabım";
+  triggerLabel.textContent = "Profilim";
   trigger.append(avatar, triggerLabel);
 
-  const fullName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || "";
-  const displayName = getProfileDisplayName(profile.display_name || fullName, session.user.email);
+  const metadataName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || "";
+  const displayName = getProfileDisplayName(profile.display_name || metadataName, session.user.email);
   menu.querySelector("#accountMenuName").textContent = displayName;
-  menu.querySelector("#profileDisplayName").value = profile.display_name || fullName || "";
   menu.querySelector("#accountMenuEmail").textContent = session.user.email || "";
-  const role = menu.querySelector("#accountMenuRole");
-  role.textContent = roleLabel(profile.role);
-  role.setAttribute("aria-label", `Kullanıcı rolü: ${role.textContent}`);
+  menu.querySelector("#accountMenuRole").textContent = roleLabel(profile.role);
 
-  const profileForm = menu.querySelector("#profileForm");
+  menu.querySelector("#openProfilePage").onclick = () => {
+    showProfilePage(session, profile);
+    history.replaceState(null, "", "#profile");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  document.getElementById("profileBack").onclick = () => {
+    hideProfilePage();
+    history.replaceState(null, "", "#home");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const profileForm = document.getElementById("fullProfileForm");
   profileForm.onsubmit = async (event) => {
     event.preventDefault();
-    const saveButton = profileForm.querySelector('button[type="submit"]');
-    const status = menu.querySelector("#profileMessage");
+    const saveButton = document.getElementById("saveFullProfile");
+    const status = document.getElementById("fullProfileStatus");
     let displayName;
-    try { displayName = normalizeDisplayName(menu.querySelector("#profileDisplayName").value); }
+    try { displayName = normalizeDisplayName(document.getElementById("fullProfileName").value); }
     catch (error) { status.textContent = error.message; status.dataset.state = "error"; return; }
+    const metadata = buildProfileMetadata({
+      displayName,
+      phone: document.getElementById("fullProfilePhone").value,
+      organization: document.getElementById("fullProfileUnit").value,
+      jobTitle: document.getElementById("fullProfileTitle").value,
+      bio: document.getElementById("fullProfileBio").value
+    });
     saveButton.disabled = true;
-    status.textContent = "Profil kaydediliyor…";
+    status.textContent = "Profil bilgileriniz kaydediliyor…";
+    status.dataset.state = "pending";
     try {
-      const { data, error } = await supabase.from("studio_profiles")
+      const { data: savedProfile, error: profileError } = await supabase.from("studio_profiles")
         .update({ display_name: displayName })
         .eq("user_id", session.user.id)
         .select("display_name, role")
         .maybeSingle();
-      if (error || !data) {
-        status.textContent = "Profil kaydedilemedi. Yetkileri ve bağlantıyı kontrol edin.";
-        status.dataset.state = "error";
-        return;
-      }
-      menu.querySelector("#accountMenuName").textContent = getProfileDisplayName(data.display_name, session.user.email);
-      menu.querySelector("#profileDisplayName").value = data.display_name || displayName;
-      status.textContent = "Görünen adınız kaydedildi.";
+      if (profileError || !savedProfile) throw profileError || new Error("Profil kaydı bulunamadı.");
+      const { data: authData, error: metadataError } = await supabase.auth.updateUser({ data: metadata });
+      if (metadataError) throw metadataError;
+      Object.assign(profile, savedProfile);
+      menu.querySelector("#accountMenuName").textContent = displayName;
+      document.getElementById("profileHeadingName").textContent = displayName;
+      document.getElementById("profileAvatarLarge").textContent = getAccountInitial(session.user.email);
+      if (authData?.user) session.user.user_metadata = authData.user.user_metadata || metadata;
+      status.textContent = "Profil bilgileriniz başarıyla kaydedildi.";
       status.dataset.state = "success";
-    } catch {
-      status.textContent = "Bağlantı hatası nedeniyle profil kaydedilemedi. Tekrar deneyin.";
+    } catch (error) {
+      status.textContent = error?.message ? "Profil kaydedilemedi: " + error.message : "Profil kaydedilemedi. Bağlantıyı kontrol edip tekrar deneyin.";
       status.dataset.state = "error";
     } finally {
       saveButton.disabled = false;
     }
   };
+
   const logout = menu.querySelector("#accountLogout");
   logout.onclick = async () => {
     logout.disabled = true;
@@ -120,6 +173,8 @@ function showApp(session, profile) {
     showLogin("Oturum kapatıldı.");
     form.reset();
   };
+
+  if (window.location.hash === "#profile") showProfilePage(session, profile);
 }
 
 // studio_profiles uses user_id (not id) to reference auth.users.id.
