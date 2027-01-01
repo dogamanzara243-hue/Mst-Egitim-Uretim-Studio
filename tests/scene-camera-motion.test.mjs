@@ -18,3 +18,14 @@ test("camera motion modes produce stable transforms without changing legacy defa
   assert.notEqual(getKenBurnsTransform(1, 0, "pan").offsetX, 0);
   assert.deepEqual(legacy, getKenBurnsTransform(0.5, 0));
 });
+
+test("camera motion transform remains bounded at scene endpoints", () => {
+  for (const mode of ["zoom-in", "zoom-out", "pan", "none"]) {
+    for (const progress of [0, 0.5, 1]) {
+      const transform = getKenBurnsTransform(progress, 1, mode);
+      assert.ok(transform.scale >= 1 && transform.scale <= 1.08);
+      assert.ok(Math.abs(transform.offsetX) <= 0.04);
+      assert.ok(Math.abs(transform.offsetY) <= 0.02);
+    }
+  }
+});
