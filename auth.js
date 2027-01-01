@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
-import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage } from "./account-profile.mjs?v=0.9.0";
+import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage, buildProfileMetadata } from "./account-profile.mjs?v=0.9.0";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -126,14 +126,13 @@ function showApp(session, profile) {
     let displayName;
     try { displayName = normalizeDisplayName(document.getElementById("fullProfileName").value); }
     catch (error) { status.textContent = error.message; status.dataset.state = "error"; return; }
-    const metadata = {
-      full_name: displayName,
-      name: displayName,
-      phone: document.getElementById("fullProfilePhone").value.trim(),
-      organization: document.getElementById("fullProfileUnit").value.trim(),
-      job_title: document.getElementById("fullProfileTitle").value.trim(),
-      bio: document.getElementById("fullProfileBio").value.trim()
-    };
+    const metadata = buildProfileMetadata({
+      displayName,
+      phone: document.getElementById("fullProfilePhone").value,
+      organization: document.getElementById("fullProfileUnit").value,
+      jobTitle: document.getElementById("fullProfileTitle").value,
+      bio: document.getElementById("fullProfileBio").value
+    });
     saveButton.disabled = true;
     status.textContent = "Profil bilgileriniz kaydediliyor…";
     status.dataset.state = "pending";
