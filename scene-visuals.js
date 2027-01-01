@@ -83,6 +83,16 @@ function enhanceStyleSelector() {
   });
   wrapper.append(label, select);
   toolbar.append(wrapper);
+
+  if (!toolbar.querySelector("#imageArchiveStatus")) {
+    const status = document.createElement("p");
+    status.id = "imageArchiveStatus";
+    status.className = "image-archive-status tiny muted";
+    status.dataset.state = "info";
+    status.setAttribute("role", "status");
+    status.textContent = "Sahne görselleri bu cihazda saklanır.";
+    toolbar.append(status);
+  }
 }
 
 function enhanceSceneCards() {
@@ -189,7 +199,8 @@ document.addEventListener("click", async event => {
         throw new Error("Üretilen görsel 10 MB sınırını aşıyor; bu sahneye eklenmedi.");
       }
       previewImage(sceneNumber, file);
-      status.textContent = "Görsel üretildi ve sahneye eklendi. Ücretsiz servisin filigranı bulunabilir.";
+      await persistImage(sceneNumber, file);
+      status.textContent = "Görsel üretildi, sahneye eklendi ve cihaz arşivine kaydedildi. Ücretsiz servisin filigranı bulunabilir.";
       status.dataset.state = "success";
     } catch (error) {
       status.textContent = error.message || "Görsel üretilemedi. Biraz sonra yeniden deneyin.";
@@ -229,6 +240,18 @@ document.addEventListener("click", async event => {
   if (preview) preview.innerHTML = "<span>Henüz görsel seçilmedi</span>";
   if (input) input.value = "";
   button.hidden = true;
+});
+
+document.addEventListener("mst:scenes-ready", async () => {
+  archiveProjectId = currentArchiveProjectId();
+
+  for (const item of selectedImages.values()) {
+    URL.revokeObjectURL(item.url);
+  }
+  selectedImages.clear();
+
+  setArchiveStatus("Bu dersin kayıtlı sahne görselleri aranıyor.", "info");
+  await restoreArchivedImages();
 });
 
 enhanceStyleSelector();
