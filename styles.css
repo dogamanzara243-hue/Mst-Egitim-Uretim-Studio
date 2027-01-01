@@ -209,3 +209,18 @@ body.menu-open .menu-backdrop{opacity:1;visibility:visible}
 footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#77869a;font-size:.75rem;line-height:1.6}
 @media(max-width:700px){.site-topbar{height:60px;padding:0 13px;gap:10px}.topbar-brand{font-size:.83rem}.topbar-brand span{font-size:.76rem}.topbar-cta{padding:9px 10px;font-size:.73rem}.welcome-section{grid-template-columns:1fr;gap:14px;padding-top:28px;padding-bottom:26px}.welcome-copy h2{font-size:2.35rem}.welcome-art{min-height:230px}.art-card-front{left:9%;bottom:14%}.art-card-back{right:8%;top:18%}.studio-intro{align-items:flex-start;flex-direction:column}.about-feature-grid{grid-template-columns:1fr}.announcement-label{display:none}}
 @media(prefers-reduced-motion:reduce){.site-sidebar,.menu-backdrop,.sidebar-link{transition:none}}
+
+
+/* Compact authenticated account menu */
+.account-menu{position:relative;margin-left:4px;z-index:35}
+.account-menu>summary{list-style:none;cursor:pointer}
+.account-menu>summary::-webkit-details-marker{display:none}
+.account-menu-trigger{display:flex;align-items:center;gap:8px;min-height:42px;padding:5px 10px 5px 6px;border:1px solid #ffffff35;border-radius:24px;background:#ffffff12;color:#fff;font:inherit;font-size:.78rem;font-weight:800}
+.account-avatar{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#2c78b9;color:#fff;font-size:.86rem;font-weight:900}
+.account-menu-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(290px,calc(100vw - 28px));padding:16px;border:1px solid #dce5ef;border-radius:14px;background:#fff;color:#172b43;box-shadow:0 16px 40px #07172b30}
+.account-menu-heading{font-size:.68rem;font-weight:900;letter-spacing:.12em;color:#64748b;text-transform:uppercase}
+.account-menu-name{margin-top:10px;font-size:.95rem;font-weight:850;overflow-wrap:anywhere}
+.account-menu-email{margin:4px 0 12px;color:#64748b;font-size:.78rem;overflow-wrap:anywhere}
+.account-menu-panel .role-badge{display:inline-flex;margin-bottom:14px}
+.account-menu-panel .session-logout{display:block;width:100%;margin:0;text-align:center}
+@media(max-width:520px){.account-trigger-label{display:none}.account-menu-trigger{padding-right:6px}.account-menu-panel{right:0}}
