@@ -72,6 +72,31 @@ async function decodeSceneImage(file) {
   }
 }
 
+async function getSceneImageFile(card, sceneNumber, files) {
+  const inputFile = card.querySelector("[data-scene-image]")?.files?.[0];
+  if (inputFile) return inputFile;
+
+  const bridgeFile = files?.get?.(String(sceneNumber)) || files?.get?.(String(card.dataset.sceneCard));
+  if (bridgeFile) return bridgeFile;
+
+  // The scene preview is the visible source of truth when mobile browsers clear
+  // the file input after selection or restore a locally archived image.
+  const previewImage = card.querySelector("[data-image-preview] img, .scene-image-preview img");
+  if (previewImage?.src) {
+    try {
+      const response = await fetch(previewImage.src);
+      if (!response.ok) throw new Error("Sahne önizleme görseli okunamadı.");
+      const blob = await response.blob();
+      const type = blob.type || "image/jpeg";
+      const extension = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
+      return new File([blob], "sahne-" + sceneNumber + "-preview." + extension, { type });
+    } catch (error) {
+      console.warn("Sahne " + sceneNumber + " önizlemesinden dosya alınamadı.", error);
+    }
+  }
+  return null;
+}
+
 function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration) {
   ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
   const margin=Math.round(width*.055);
@@ -131,7 +156,7 @@ async function createVideo() {
     const files=await (window.MSTSceneVisuals?.getFiles?.() || Promise.resolve(new Map()));
     const images=await Promise.all(scenes.map(async(scene,i)=>{
       // Prefer the live file input, then the scene-visuals bridge (including restored archive files).
-      const file=cards[i].querySelector("[data-scene-image]")?.files?.[0] || files.get(String(scene.sceneNumber)) || files.get(String(i+1));
+      const file=await getSceneImageFile(cards[i], scene.sceneNumber || i + 1, files);
       if(!file)return null;
       try {
         return await decodeSceneImage(file);
