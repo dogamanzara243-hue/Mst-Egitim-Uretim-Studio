@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
+import { normalizeDisplayName, getProfileDisplayName } from "./account-profile.mjs";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -50,7 +51,7 @@ function showApp(session, profile) {
     menu.append(trigger);
     const panel = document.createElement("div");
     panel.className = "account-menu-panel";
-    panel.innerHTML = '<div class="account-menu-heading">Hesabım</div><div class="account-menu-name" id="accountMenuName"></div><div class="account-menu-email" id="accountMenuEmail"></div><span class="role-badge" id="accountMenuRole"></span><button type="button" class="session-logout" id="accountLogout">Çıkış yap</button>';
+    panel.innerHTML = '<div class="account-menu-heading">Hesabım</div><div class="account-menu-name" id="accountMenuName"></div><div class="account-menu-email" id="accountMenuEmail"></div><span class="role-badge" id="accountMenuRole"></span><form id="profileForm" class="profile-form"><label for="profileDisplayName">Görünen ad</label><input id="profileDisplayName" maxlength="80" required><button type="submit" class="secondary">Adımı kaydet</button><p id="profileMessage" class="muted" role="status"></p></form><button type="button" class="session-logout" id="accountLogout">Çıkış yap</button>';
     menu.append(panel);
     topbar?.append(menu);
   }
@@ -66,12 +67,39 @@ function showApp(session, profile) {
   trigger.append(avatar, triggerLabel);
 
   const fullName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || "";
-  menu.querySelector("#accountMenuName").textContent = getAccountDisplayName(session.user.email, fullName);
+  const displayName = getProfileDisplayName(profile.display_name || fullName, session.user.email);
+  menu.querySelector("#accountMenuName").textContent = displayName;
+  menu.querySelector("#profileDisplayName").value = profile.display_name || fullName || "";
   menu.querySelector("#accountMenuEmail").textContent = session.user.email || "";
   const role = menu.querySelector("#accountMenuRole");
   role.textContent = roleLabel(profile.role);
   role.setAttribute("aria-label", `Kullanıcı rolü: ${role.textContent}`);
 
+  const profileForm = menu.querySelector("#profileForm");
+  profileForm.onsubmit = async (event) => {
+    event.preventDefault();
+    const saveButton = profileForm.querySelector('button[type="submit"]');
+    const status = menu.querySelector("#profileMessage");
+    let displayName;
+    try { displayName = normalizeDisplayName(menu.querySelector("#profileDisplayName").value); }
+    catch (error) { status.textContent = error.message; status.dataset.state = "error"; return; }
+    saveButton.disabled = true;
+    status.textContent = "Profil kaydediliyor…";
+    const { data, error } = await supabase.from("studio_profiles")
+      .update({ display_name: displayName })
+      .eq("user_id", session.user.id)
+      .select("display_name, role")
+      .maybeSingle();
+    saveButton.disabled = false;
+    if (error || !data) {
+      status.textContent = "Profil kaydedilemedi. Yetkileri ve bağlantıyı kontrol edin.";
+      status.dataset.state = "error";
+      return;
+    }
+    menu.querySelector("#accountMenuName").textContent = getProfileDisplayName(data.display_name, session.user.email);
+    status.textContent = "Görünen adınız kaydedildi.";
+    status.dataset.state = "success";
+  };
   const logout = menu.querySelector("#accountLogout");
   logout.onclick = async () => {
     logout.disabled = true;
@@ -91,7 +119,7 @@ function showApp(session, profile) {
 async function authorizeSession(session) {
   const { data: profile, error } = await supabase
     .from("studio_profiles")
-    .select("role")
+    .select("role, display_name")
     .eq("user_id", session.user.id)
     .maybeSingle();
 
