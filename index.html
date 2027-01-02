@@ -40,6 +40,7 @@
     <a href="#studio" class="sidebar-link"><span>✦</span> Eğitim üretim stüdyosu</a>
     <a href="#presentation" class="sidebar-link"><span>▣</span> Sunumdan video</a>
     <a href="#design" class="sidebar-link"><span>✧</span> Eğitim Tasarım Stüdyosu</a>
+    <a href="#workshop" class="sidebar-link"><span>▧</span> Profesyonel Tasarım Atölyesi</a>
     <a href="#announcements" class="sidebar-link"><span>◉</span> Duyurular</a>
     <a href="#about" class="sidebar-link"><span>ⓘ</span> Hakkımızda</a>
     <a href="#contact" class="sidebar-link"><span>✉</span> İletişim</a>
@@ -358,6 +359,14 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
     </div>
   </div>
 </section>
+<section id="designWorkshop" class="design-workshop-page wrap" aria-labelledby="designWorkshopTitle">
+  <header class="design-page-header"><span class="section-kicker">BAĞIMSIZ TASARIM MODÜLÜ</span><h1 id="designWorkshopTitle">Profesyonel Tasarım Atölyesi</h1><p>Sıfırdan eğitim afişleri, posterler ve infografikler oluşturun. Metinleri ve şekilleri tuval üzerinde taşıyarak kendi tasarımınızı hazırlayın.</p></header>
+  <div class="panel workshop-panel">
+    <div class="workshop-toolbar"><label for="workshopFormat">Tuval boyutu<select id="workshopFormat"><option value="poster">A4 dikey</option><option value="infographic">Dikey infografik</option><option value="square">Kare</option><option value="landscape">Yatay</option></select></label><label for="workshopBackground">Arka plan<input id="workshopBackground" type="color" value="#f3f6fb"></label><button id="workshopAddText" class="secondary" type="button">＋ Metin ekle</button><button id="workshopAddRect" class="secondary" type="button">▭ Dikdörtgen</button><button id="workshopAddCircle" class="secondary" type="button">◯ Daire</button><label class="workshop-upload">＋ Görsel ekle<input id="workshopImage" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+    <div class="workshop-layout"><aside class="workshop-properties"><h2>Seçili öğe</h2><p class="tiny muted">Tuvalde bir öğeye dokunup sürükleyin. Seçili öğeyi buradan düzenleyin.</p><label for="workshopText">Metin</label><textarea id="workshopText" rows="4" maxlength="500" disabled></textarea><label for="workshopColor">Öğe rengi</label><input id="workshopColor" type="color" value="#245b91" disabled><label for="workshopFontSize">Yazı boyutu <output id="workshopFontSizeValue">48</output></label><input id="workshopFontSize" type="range" min="12" max="180" value="48" disabled><label for="workshopWidth">Genişlik</label><input id="workshopWidth" type="range" min="20" max="1200" value="420" disabled><label for="workshopHeight">Yükseklik</label><input id="workshopHeight" type="range" min="20" max="1600" value="150" disabled><button id="workshopDelete" class="danger-button" type="button" disabled>Seçili öğeyi sil</button><h3>Katmanlar</h3><div id="workshopLayers" class="workshop-layers"><p class="tiny muted">Henüz öğe eklenmedi.</p></div></aside>
+    <div class="workshop-canvas-wrap"><div class="workshop-canvas-frame"><canvas id="workshopCanvas" width="900" height="1273" aria-label="Düzenlenebilir tasarım tuvali"></canvas></div><div class="workshop-actions"><button id="workshopExport" class="primary" type="button">PNG olarak indir</button><span id="workshopStatus" class="muted" role="status" aria-live="polite">Yeni tasarım oluşturmaya hazırsınız.</span></div></div></div>
+  </div>
+</section>
 </div>
 <script src="app.js?v=0.2.0"></script>
 <script type="module" src="site-navigation.js?v=1.1.0"></script>
@@ -370,6 +379,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
 <script type="module" src="video-archive-ui.js?v=0.1.0"></script>
 <script type="module" src="presentation-studio.js?v=0.5.5"></script>
 <script type="module" src="design-studio.js?v=0.1.0"></script>
+<script type="module" src="design-editor.js?v=0.1.0"></script>
 <script src="wizard.js?v=0.1.9"></script>
 </body>
 </html>
