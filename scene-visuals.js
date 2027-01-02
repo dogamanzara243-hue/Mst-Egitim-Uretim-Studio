@@ -1,4 +1,5 @@
 import { buildVisualPrompt } from "./visual-prompt.mjs";
+import { rotateImageFile, cropImageFile, calculateCenteredCrop } from "./image-editing.mjs";
 import { STYLE_PRESETS, buildStyledVisualPrompt } from "./style-engine.mjs";
 import { fetchGeneratedImage } from "./image-generation.mjs";
 import { buildArchiveProjectId, saveArchivedSceneImage, getArchivedSceneImages, deleteArchivedSceneImage } from "./image-archive.mjs";
@@ -62,6 +63,15 @@ function previewImage(sceneNumber, file) {
   image.alt = "Sahne " + sceneNumber + " görsel önizlemesi";
   preview.replaceChildren(image);
   remove.hidden = false;
+  let tools = preview.parentElement.querySelector("[data-image-edit-tools]");
+  if (!tools) {
+    tools = document.createElement("div");
+    tools.className = "scene-image-edit-tools";
+    tools.dataset.imageEditTools = "";
+    tools.innerHTML = '<button type="button" class="secondary" data-rotate-image="-90">↶ Sola döndür</button><button type="button" class="secondary" data-rotate-image="90">↷ Sağa döndür</button><button type="button" class="secondary" data-crop-image>Kırp</button>';
+    preview.after(tools);
+  }
+  tools.hidden = false;
 }
 
 function enhanceStyleSelector() {
@@ -138,6 +148,80 @@ function getStyledPrompt(card) {
   });
   const selectedStyle = document.getElementById("visualStyle")?.value || "realistic";
   return buildStyledVisualPrompt(basePrompt, selectedStyle);
+}
+
+let cropSceneNumber = "";
+let cropDialogReady = false;
+
+function ensureCropDialog() {
+  if (cropDialogReady) return document.getElementById("sceneImageCropDialog");
+  const dialog = document.createElement("dialog");
+  dialog.id = "sceneImageCropDialog";
+  dialog.className = "scene-image-crop-dialog";
+  dialog.innerHTML = `
+    <div class="scene-image-crop-head"><div><b>Görseli kırp</b><p>Oranı ve yakınlaştırmayı ayarlayıp sonucu kaydedin.</p></div><button type="button" class="secondary" data-crop-close aria-label="Kapat">✕</button></div>
+    <div class="scene-image-crop-preview"><img data-crop-preview alt="Kırpma önizlemesi"></div>
+    <label for="sceneCropRatio">Kırpma oranı</label>
+    <select id="sceneCropRatio"><option value="16/9">16:9 — Yatay video</option><option value="9/16">9:16 — Dikey video</option><option value="1/1">1:1 — Kare</option><option value="4/3">4:3</option><option value="3/2">3:2</option><option value="original">Orijinal oran</option></select>
+    <label for="sceneCropZoom">Yakınlaştırma <output data-crop-zoom-label>1.0×</output></label>
+    <input id="sceneCropZoom" type="range" min="1" max="3" step="0.1" value="1">
+    <div class="scene-image-crop-actions"><button type="button" class="secondary" data-crop-close>Vazgeç</button><button type="button" class="primary" data-crop-apply>Kırp ve kaydet</button></div>
+    <p class="tiny muted" data-crop-status role="status"></p>`;
+  document.body.append(dialog);
+  cropDialogReady = true;
+  dialog.addEventListener("click", event => {
+    if (event.target.closest("[data-crop-close]")) dialog.close();
+    if (!event.target.closest("[data-crop-apply]")) return;
+    const selected = selectedImages.get(cropSceneNumber);
+    const image = dialog.querySelector("[data-crop-preview]");
+    if (!selected || !image?.naturalWidth) return;
+    const ratioValue = dialog.querySelector("#sceneCropRatio").value;
+    const ratio = ratioValue === "original" ? image.naturalWidth / image.naturalHeight : ratioValue.split("/").reduce((a, b) => Number(a) / Number(b));
+    const zoom = Number(dialog.querySelector("#sceneCropZoom").value) || 1;
+    const crop = calculateCenteredCrop(image.naturalWidth, image.naturalHeight, ratio, zoom);
+    const apply = dialog.querySelector("[data-crop-apply]");
+    const status = dialog.querySelector("[data-crop-status]");
+    apply.disabled = true;
+    status.textContent = "Görsel kırpılıyor…";
+    cropImageFile(selected.file, crop).then(async file => {
+      previewImage(cropSceneNumber, file);
+      await persistImage(cropSceneNumber, file);
+      dialog.close();
+    }).catch(error => {
+      status.textContent = error.message || "Görsel kırpılamadı.";
+    }).finally(() => { apply.disabled = false; });
+  });
+  dialog.querySelector("#sceneCropZoom").addEventListener("input", event => {
+    dialog.querySelector("[data-crop-zoom-label]").textContent = Number(event.target.value).toFixed(1) + "×";
+    updateCropPreview(dialog);
+  });
+  dialog.querySelector("#sceneCropRatio").addEventListener("change", () => updateCropPreview(dialog));
+  return dialog;
+}
+
+function updateCropPreview(dialog) {
+  const image = dialog.querySelector("[data-crop-preview]");
+  if (!image?.naturalWidth) return;
+  const value = dialog.querySelector("#sceneCropRatio").value;
+  const ratio = value === "original" ? image.naturalWidth / image.naturalHeight : value.split("/").reduce((a, b) => Number(a) / Number(b));
+  image.parentElement.style.aspectRatio = String(ratio);
+  image.style.transform = "scale(" + (Number(dialog.querySelector("#sceneCropZoom").value) || 1) + ")";
+}
+
+function openCropEditor(sceneNumber) {
+  const selected = selectedImages.get(sceneNumber);
+  if (!selected) return;
+  cropSceneNumber = sceneNumber;
+  const dialog = ensureCropDialog();
+  const image = dialog.querySelector("[data-crop-preview]");
+  image.src = selected.url;
+  dialog.querySelector("#sceneCropRatio").value = "16/9";
+  dialog.querySelector("#sceneCropZoom").value = "1";
+  dialog.querySelector("[data-crop-zoom-label]").textContent = "1.0×";
+  dialog.querySelector("[data-crop-status]").textContent = "";
+  image.onload = () => updateCropPreview(dialog);
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
 }
 
 async function copyText(text) {
@@ -229,12 +313,38 @@ document.addEventListener("click", async event => {
     return;
   }
 
+  const rotateButton = event.target.closest("[data-rotate-image]");
+  if (rotateButton) {
+    const tools = rotateButton.closest("[data-image-edit-tools]");
+    const sceneNumber = tools?.parentElement.querySelector("[data-remove-image]")?.dataset.removeImage;
+    const selected = selectedImages.get(sceneNumber);
+    if (!selected) return;
+    rotateButton.disabled = true;
+    try {
+      const file = await rotateImageFile(selected.file, Number(rotateButton.dataset.rotateImage));
+      previewImage(sceneNumber, file);
+      await persistImage(sceneNumber, file);
+    } catch (error) {
+      setArchiveStatus(error.message || "Görsel döndürülemedi.", "error");
+    } finally { rotateButton.disabled = false; }
+    return;
+  }
+
+  const cropButton = event.target.closest("[data-crop-image]");
+  if (cropButton) {
+    const sceneNumber = cropButton.closest("[data-image-edit-tools]")?.parentElement.querySelector("[data-remove-image]")?.dataset.removeImage;
+    openCropEditor(sceneNumber);
+    return;
+  }
+
   const button = event.target.closest("[data-remove-image]");
   if (!button) return;
   const sceneNumber = button.dataset.removeImage;
   const selected = selectedImages.get(sceneNumber);
   if (selected) URL.revokeObjectURL(selected.url);
   selectedImages.delete(sceneNumber);
+  const editTools = button.parentElement.querySelector("[data-image-edit-tools]");
+  if (editTools) editTools.hidden = true;
   deleteArchivedSceneImage(archiveProjectId, sceneNumber).then(() => setArchiveStatus("Sahne " + sceneNumber + " görseli arşivden kaldırıldı.", "success")).catch(error => setArchiveStatus(error.message || "Arşiv kaydı kaldırılamadı.", "error"));
   const preview = document.querySelector('[data-image-preview="' + sceneNumber + '"]');
   const input = document.querySelector('[data-scene-image="' + sceneNumber + '"]');
