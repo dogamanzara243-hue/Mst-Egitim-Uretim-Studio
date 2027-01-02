@@ -56,18 +56,16 @@
   $("prepare").addEventListener("click",()=>setTimeout(()=>{
     if(hasScenes()){unlocked=Math.max(unlocked,3);updateChecks();show(1);}
   },150));
-  $("generateAudio").addEventListener("click",()=>{
-    const timer=setInterval(()=>{
-      if(hasAudio()){clearInterval(timer);unlocked=Math.max(unlocked,4);updateChecks();}
-      if(!$("generateAudio").disabled && $("ttsStatus").textContent.includes("başarısız"))clearInterval(timer);
-    },400);
+  window.addEventListener("mst:audio-ready",()=>{
+    unlocked=Math.max(unlocked,4);
+    updateChecks();
   });
+  window.addEventListener("mst:audio-cleared",updateChecks);
   $("downloadRealSrtStage").addEventListener("click",()=>$("downloadRealSrt").click());
   const observer=new MutationObserver(()=>{updateChecks();if(hasScenes())unlocked=Math.max(unlocked,3);});
   observer.observe($("preview"),{childList:true,subtree:true});
   $("videoPreview").addEventListener("loadedmetadata",updateChecks);
   $("videoPreview").addEventListener("error",updateChecks);
   document.addEventListener("click",e=>{if(e.target?.id==="renderVideo")setTimeout(updateChecks,500);});
-  setInterval(updateChecks,1500);
   show(1);
 })();
