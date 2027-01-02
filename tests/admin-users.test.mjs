@@ -22,3 +22,15 @@ test("admin user directory search matches user id and is case insensitive", () =
 test("admin user summary counts the three supported roles", () => {
   assert.deepEqual(getAdminUserSummary(users), { total: 3, admins: 1, instructors: 1, users: 1 });
 });
+
+test("admin user export creates escaped CSV without exposing email addresses", async () => {
+  const { exportAdminUsersCsv } = await import("../admin-users.mjs");
+  const csv = exportAdminUsersCsv([
+    { user_id: "1", display_name: 'Ayşe "A"', role: "admin", email: "private@example.com" },
+    { user_id: "2", display_name: "Mehmet, Kaya", role: "instructor" }
+  ]);
+  assert.match(csv, /^Ad Soyad,Kullanıcı Kimliği,Rol\\r?\\n/);
+  assert.match(csv, /"Ayşe ""A""",1,Yönetici/);
+  assert.match(csv, /"Mehmet, Kaya",2,Eğitmen/);
+  assert.doesNotMatch(csv, /private@example.com/);
+});
