@@ -117,6 +117,16 @@ function showApp(session, profile) {
     const summary = getAdminUserSummary(adminUsersCache);
     const summaryNode = document.getElementById("adminUserSummary");
     if (summaryNode) summaryNode.textContent = `Toplam ${summary.total} · Yönetici ${summary.admins} · Eğitmen ${summary.instructors} · Kullanıcı ${summary.users}`;
+    const statValues = {
+      adminTotalUsers: summary.total,
+      adminCountAdmins: summary.admins,
+      adminCountInstructors: summary.instructors,
+      adminCountUsers: summary.users
+    };
+    for (const [id, value] of Object.entries(statValues)) {
+      const node = document.getElementById(id);
+      if (node) node.textContent = String(value);
+    }
     if (!adminUsersBody) return;
     adminUsersBody.replaceChildren();
     if (!rows.length) {
