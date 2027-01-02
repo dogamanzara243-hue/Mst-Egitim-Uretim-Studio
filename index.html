@@ -196,6 +196,14 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
         <div class="wizard-heading"><span>ADIM 05 / 05</span><h2>Video montaj stüdyosu</h2><p>Ses, sahneler ve altyazı zamanlamasını birleştirerek video çıktısı oluşturun.</p></div>
         <section class="video-export-panel" aria-labelledby="videoExportTitle">
           <div class="export-summary"><div><b id="exportTitle">Ders videosu</b><span id="exportMeta" class="muted">Sahne ve ses bilgileri hazırlanıyor</span></div><span class="tag">WebM</span></div>
+          <section class="video-audio-options" aria-labelledby="backgroundMusicTitle">
+            <h3 id="backgroundMusicTitle">Arka plan müziği</h3>
+            <label for="backgroundMusicFile">Telefondan müzik dosyası seçin</label>
+            <input id="backgroundMusicFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a">
+            <label for="backgroundMusicVolume">Müzik ses seviyesi <output id="backgroundMusicVolumeValue">18%</output></label>
+            <input id="backgroundMusicVolume" type="range" min="0" max="100" step="1" value="18">
+            <p class="tiny muted">Müzik, anlatım sesinin altında çalınır. Dosya seçmezseniz mevcut seslendirme aynen kullanılır.</p>
+          </section>
           <div class="subtitle-output-choice">
             <label for="includeSubtitles">Videoya altyazı eklensin mi?</label>
             <select id="includeSubtitles">
