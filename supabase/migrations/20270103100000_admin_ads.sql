@@ -6,7 +6,10 @@ create table if not exists public.studio_ads (
   description text not null default '' check (char_length(trim(description)) <= 500),
   image_url text not null check (image_url ~* '^https?://'),
   target_url text not null check (target_url ~* '^https?://'),
-  placement text not null default 'homepage' check (placement in ('homepage')),
+  placements text[] not null default array['home']::text[] check (
+    cardinality(placements) > 0
+    and placements <@ array['home','studio','presentation','designStudio','designWorkshop','announcements','about','contact']::text[]
+  ),
   status text not null default 'draft' check (status in ('draft', 'published')),
   created_by uuid not null references auth.users(id) on delete restrict,
   created_at timestamptz not null default now(),
@@ -14,7 +17,9 @@ create table if not exists public.studio_ads (
 );
 
 create index if not exists studio_ads_publication_idx
-  on public.studio_ads (placement, status, created_at desc);
+  on public.studio_ads using gin (placements);
+create index if not exists studio_ads_status_created_idx
+  on public.studio_ads (status, created_at desc);
 
 alter table public.studio_ads enable row level security;
 
