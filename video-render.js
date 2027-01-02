@@ -3,6 +3,7 @@ import { getKenBurnsTransform, getTransitionProgress, normalizeTransitionDuratio
 import { getImageFitRect, getSceneLayout } from "./video-layout.mjs";
 import { getActiveSubtitle } from "./video-subtitles.mjs";
 import { normalizeSubtitleStyle } from "./subtitle-style.mjs";
+import { stopRecorderSafely } from "./media-recorder-safety.mjs";
 const $ = id => document.getElementById(id);
 let lastUrl = null, busy = false;
 
@@ -276,6 +277,7 @@ async function createVideo() {
   } catch(error) {
     console.error(error);setStatus("Video oluşturulamadı: "+(error.message||error),true);
   } finally {
+    stopRecorderSafely(recorder);
     stream?.getTracks().forEach(track=>track.stop());
     await audioContext?.close().catch(()=>{});
     busy=false;button.disabled=false;
