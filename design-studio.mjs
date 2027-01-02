@@ -112,7 +112,6 @@ export function wrapDesignText(value, maxChars = 28) {
 
 export function buildDesignPrompt({ outputType = "cover", templateId, title, subtitle = "", institution = "", content = "" } = {}) {
   const template = getDesignTemplate(templateId);
-  const output = getDesignOutput(outputType);
   const safeTitle = String(title || "Eğitim başlığı").trim();
   const items = normalizeDesignContent(content);
   const format = outputType === "poster"
