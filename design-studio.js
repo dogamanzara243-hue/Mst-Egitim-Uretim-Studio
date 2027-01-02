@@ -1,10 +1,10 @@
-import { DESIGN_TEMPLATES, getDesignTemplate, getCoverDimensions, buildCoverPrompt } from "./design-studio.mjs";
+import { DESIGN_TEMPLATES, getDesignTemplate, getCoverDimensions, buildCoverPrompt, getDesignPalette, getDesignOutput, normalizeDesignContent } from "./design-studio.mjs";
 
 const byId = id => document.getElementById(id);
 const canvas = byId("designCoverCanvas");
 if (canvas) {
   const ctx = canvas.getContext("2d");
-  const state = { templateId: "academic", image: null, ratio: "16:9" };
+  const state = { templateId: "academic", image: null, ratio: "16:9", outputType: "cover", palette: getDesignPalette("academic") };
 
   function fitText(text, maxWidth, fontSize, weight = 800) {
     let size = fontSize;
@@ -18,12 +18,13 @@ if (canvas) {
 
   function drawCover() {
     const template = getDesignTemplate(state.templateId);
-    const dimensions = getCoverDimensions(state.ratio);
+    const output = getDesignOutput(state.outputType);
+    const dimensions = state.outputType === "cover" ? getCoverDimensions(state.ratio) : { width: output.width, height: output.height };
     canvas.width = dimensions.width;
     canvas.height = dimensions.height;
     const w = canvas.width;
     const h = canvas.height;
-    const [base, accent, textColor] = template.colors;
+    const [base, accent, textColor] = state.palette;
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
 
@@ -45,13 +46,14 @@ if (canvas) {
     }
 
     const portrait = h > w;
+    const isPoster = state.outputType === "poster" || state.outputType === "infographic";
     ctx.fillStyle = accent;
     ctx.globalAlpha = 0.96;
     if (portrait) {
-      ctx.fillRect(0, h * 0.68, w, h * 0.32);
+      ctx.fillRect(0, h * (isPoster ? 0.86 : 0.68), w, h * (isPoster ? 0.14 : 0.32));
       ctx.fillRect(w * 0.09, h * 0.12, w * 0.018, h * 0.42);
     } else {
-      ctx.fillRect(0, h * 0.78, w, h * 0.22);
+      ctx.fillRect(0, h * (isPoster ? 0.84 : 0.78), w, h * (isPoster ? 0.16 : 0.22));
       ctx.fillRect(w * 0.07, h * 0.17, w * 0.014, h * 0.48);
     }
     ctx.globalAlpha = 1;
@@ -77,21 +79,37 @@ if (canvas) {
     }
     if (line) lines.push(line);
     const lineHeight = titleSize * 1.18;
-    const titleY = h * (portrait ? 0.31 : 0.37);
-    lines.slice(0, portrait ? 5 : 3).forEach((part, index) => {
+    const titleY = h * (isPoster ? 0.2 : portrait ? 0.31 : 0.37);
+    lines.slice(0, isPoster ? 4 : portrait ? 5 : 3).forEach((part, index) => {
       ctx.fillText(part, left, titleY + index * lineHeight);
     });
-    const subtitleY = titleY + Math.min(lines.length, portrait ? 5 : 3) * lineHeight + 22;
+    const subtitleY = titleY + Math.min(lines.length, isPoster ? 4 : portrait ? 5 : 3) * lineHeight + 22;
     if (subtitle) {
       ctx.font = "500 " + Math.max(24, titleSize * 0.38) + "px system-ui, sans-serif";
       ctx.fillText(subtitle.slice(0, 90), left, Math.min(subtitleY, h * 0.72));
     }
+    if (isPoster) {
+      const items = normalizeDesignContent(byId("designCoverContent").value);
+      const itemSize = Math.max(22, Math.min(38, w * 0.026));
+      ctx.font = "600 " + itemSize + "px system-ui, sans-serif";
+      ctx.fillStyle = textColor;
+      const startY = Math.max(subtitleY + (subtitle ? 64 : 20), h * 0.48);
+      items.forEach((item, index) => {
+        const y = startY + index * itemSize * 1.65;
+        if (y < h * 0.81) {
+          ctx.fillStyle = accent;
+          ctx.beginPath(); ctx.arc(left + 8, y, Math.max(5, itemSize * 0.12), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = textColor;
+          ctx.fillText(item, left + 30, y, maxWidth - 30);
+        }
+      });
+    }
     if (institution) {
       ctx.font = "700 " + Math.max(20, w * 0.018) + "px system-ui, sans-serif";
-      ctx.fillStyle = template.id === "academic" ? "#245b91" : "#ffffff";
+      ctx.fillStyle = textColor;
       ctx.fillText(institution.slice(0, 70), left, h * (portrait ? 0.91 : 0.9));
     }
-    byId("designCoverMeta").textContent = template.name + " · " + state.ratio + " · " + w + "×" + h;
+    byId("designCoverMeta").textContent = template.name + " · " + getDesignOutput(state.outputType).label + " · " + w + "×" + h;
   }
 
   function renderTemplateChoices() {
@@ -106,6 +124,8 @@ if (canvas) {
     const button = event.target.closest("[data-design-template]");
     if (!button) return;
     state.templateId = button.dataset.designTemplate;
+    state.palette = getDesignPalette(state.templateId);
+    ["designCoverBaseColor", "designCoverAccentColor", "designCoverTextColor"].forEach((id, index) => { byId(id).value = state.palette[index]; });
     renderTemplateChoices();
     drawCover();
   });
@@ -113,6 +133,19 @@ if (canvas) {
   ["designCoverTitle", "designCoverSubtitle", "designCoverInstitution"].forEach(id => {
     byId(id).addEventListener("input", drawCover);
   });
+  ["designCoverBaseColor", "designCoverAccentColor", "designCoverTextColor"].forEach((id, index) => {
+    byId(id).addEventListener("input", event => {
+      state.palette[index] = event.target.value;
+      drawCover();
+    });
+  });
+  byId("designOutputType").addEventListener("change", event => {
+    state.outputType = event.target.value;
+    byId("designCoverRatio").disabled = state.outputType !== "cover";
+    byId("designCoverContentWrap").hidden = state.outputType === "cover";
+    drawCover();
+  });
+  byId("designCoverContent").addEventListener("input", drawCover);
   byId("designCoverRatio").addEventListener("change", event => {
     state.ratio = event.target.value;
     drawCover();
@@ -150,10 +183,10 @@ if (canvas) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "mst-egitim-kapak.png";
+      link.download = "mst-egitim-" + state.outputType + ".png";
       link.click();
       URL.revokeObjectURL(url);
-      byId("designCoverStatus").textContent = "Kapak PNG olarak indirildi.";
+      byId("designCoverStatus").textContent = getDesignOutput(state.outputType).label + " PNG olarak indirildi.";
     }, "image/png");
   });
 
@@ -191,6 +224,7 @@ if (canvas) {
   byId("designCoverTitle").addEventListener("input", () => {
     byId("designCoverTitle").dataset.edited = "true";
   });
+  ["designCoverBaseColor", "designCoverAccentColor", "designCoverTextColor"].forEach((id, index) => { byId(id).value = state.palette[index]; });
   renderTemplateChoices();
   drawCover();
 }

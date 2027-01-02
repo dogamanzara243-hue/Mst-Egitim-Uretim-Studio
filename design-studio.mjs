@@ -57,3 +57,33 @@ export function buildCoverPrompt({ templateId, title, subtitle = "", institution
     "Başlık metnini görselin içinde doğru ve eksiksiz yaz."
   ].filter(Boolean).join(" ");
 }
+
+
+export function normalizeDesignColor(value, fallback) {
+  const color = String(value || "").trim();
+  return /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(color) ? color : fallback;
+}
+
+export function getDesignPalette(templateId, overrides = []) {
+  const defaults = getDesignTemplate(templateId).colors;
+  return defaults.map((fallback, index) => normalizeDesignColor(overrides[index], fallback));
+}
+
+
+const DESIGN_OUTPUTS = {
+  cover: { id: "cover", label: "Eğitim kapağı", width: 1280, height: 720 },
+  poster: { id: "poster", label: "Eğitim posteri", width: 1240, height: 1754 },
+  infographic: { id: "infographic", label: "Dikey infografik", width: 1080, height: 1920 }
+};
+
+export function getDesignOutput(id) {
+  return DESIGN_OUTPUTS[id] || DESIGN_OUTPUTS.cover;
+}
+
+export function normalizeDesignContent(value) {
+  return String(value || "")
+    .split(/\r?\n/)
+    .map(line => line.trim().slice(0, 180))
+    .filter(Boolean)
+    .slice(0, 8);
+}
