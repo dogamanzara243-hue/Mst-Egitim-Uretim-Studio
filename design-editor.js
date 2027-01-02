@@ -1,4 +1,4 @@
-import { getEditorFormat, createDesignElement, clampElementPosition, createHistory, pushHistory, undoHistory, redoHistory } from "./design-editor.mjs";
+import { getEditorFormat, createDesignElement, clampElementPosition, createHistory, pushHistory, undoHistory, redoHistory, hitTestDesignElement } from "./design-editor.mjs";
 
 const $ = id => document.getElementById(id);
 const canvas = $("workshopCanvas");
@@ -95,7 +95,7 @@ if (canvas) {
     return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top) * canvas.height / rect.height };
   }
   function hitTest(p) {
-    return [...state.elements].reverse().find(item => p.x >= item.x && p.x <= item.x + item.width && p.y >= item.y && p.y <= item.y + item.height);
+    return hitTestDesignElement(state.elements, p);
   }
   canvas.addEventListener("pointerdown", event => {
     const p = point(event), item = hitTest(p);
