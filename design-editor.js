@@ -48,7 +48,7 @@ if (canvas) {
     $("workshopText").disabled = !item || item.type !== "text";
     $("workshopFontSize").disabled = !item || item.type !== "text";
     if (!item) return;
-    $("workshopText").value = item.text || "";
+    $("workshopText").value = document.activeElement === $("workshopText") ? $("workshopText").value : (item.text || "");
     $("workshopColor").value = item.color || "#245b91";
     $("workshopFontSize").value = item.fontSize || 48;
     $("workshopFontSizeValue").textContent = item.fontSize || 48;
