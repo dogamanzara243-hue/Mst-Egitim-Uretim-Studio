@@ -21,7 +21,7 @@ test("ad payload trims text and preserves supported status and placement", () =>
 });
 
 test("ad payload rejects invalid title, status, placement and unsafe URLs", () => {
-  assert.throws(() => normalizeAdPayload({ title: "x" }), /başlık/i);
+  assert.throws(() => normalizeAdPayload({ title: "x" }), /reklam/i);
   assert.throws(() => normalizeAdPayload({
     title: "Geçerli başlık", description: "Açıklama",
     image_url: "javascript:alert(1)", target_url: "https://example.com",
