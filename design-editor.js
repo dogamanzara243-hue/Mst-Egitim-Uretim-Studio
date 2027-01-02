@@ -118,25 +118,39 @@ if (canvas) {
     const button = event.target.closest("[data-workshop-layer]");
     if (button) { state.selectedId = button.dataset.workshopLayer; draw(); }
   });
+  $("workshopUndo").addEventListener("click", () => {
+    state.history = undoHistory(state.history); restoreHistory(state.history.present);
+    $("workshopStatus").textContent = "Son işlem geri alındı.";
+  });
+  $("workshopRedo").addEventListener("click", () => {
+    state.history = redoHistory(state.history); restoreHistory(state.history.present);
+    $("workshopStatus").textContent = "İşlem yeniden uygulandı.";
+  });
   $("workshopAddText").addEventListener("click", () => add("text"));
   $("workshopAddRect").addEventListener("click", () => add("rect"));
   $("workshopAddCircle").addEventListener("click", () => add("circle"));
   $("workshopText").addEventListener("input", event => { const item = selected(); if (item) { item.text = event.target.value; draw(); } });
   $("workshopColor").addEventListener("input", event => { const item = selected(); if (item) { item.color = event.target.value; draw(); } });
   $("workshopFontSize").addEventListener("input", event => { const item = selected(); if (item) { item.fontSize = Number(event.target.value); draw(); } });
+  $("workshopFontSize").addEventListener("change", saveHistory);
+  $("workshopRotation").addEventListener("input", event => { const item = selected(); if (item) { item.rotation = Number(event.target.value); $("workshopRotationValue").textContent = item.rotation + "°"; draw(); } });
+  $("workshopRotation").addEventListener("change", saveHistory);
   $("workshopWidth").addEventListener("input", event => { const item = selected(); if (item) { item.width = Number(event.target.value); draw(); } });
+  $("workshopWidth").addEventListener("change", saveHistory);
   $("workshopHeight").addEventListener("input", event => { const item = selected(); if (item) { item.height = Number(event.target.value); draw(); } });
+  $("workshopHeight").addEventListener("change", saveHistory);
   $("workshopDelete").addEventListener("click", () => {
-    state.elements = state.elements.filter(item => item.id !== state.selectedId); state.selectedId = null; draw();
+    state.elements = state.elements.filter(item => item.id !== state.selectedId); state.selectedId = null; draw(); saveHistory();
     $("workshopStatus").textContent = "Seçili öğe silindi.";
   });
   $("workshopBackground").addEventListener("input", event => { state.background = event.target.value; draw(); });
+  $("workshopBackground").addEventListener("change", saveHistory);
   $("workshopFormat").addEventListener("change", event => {
     state.format = event.target.value;
     const format = getEditorFormat(state.format);
     canvas.width = format.width; canvas.height = format.height;
     state.elements = state.elements.map(item => clampElementPosition(item, canvas.width, canvas.height));
-    draw(); $("workshopStatus").textContent = format.label + " tuval boyutu seçildi.";
+    draw(); saveHistory(); $("workshopStatus").textContent = format.label + " tuval boyutu seçildi.";
   });
   $("workshopImage").addEventListener("change", event => {
     const file = event.target.files?.[0]; if (!file) return;
