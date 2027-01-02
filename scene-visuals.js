@@ -5,6 +5,7 @@ import { fetchGeneratedImage } from "./image-generation.mjs";
 import { buildArchiveProjectId, saveArchivedSceneImage, getArchivedSceneImages, deleteArchivedSceneImage } from "./image-archive.mjs";
 
 const selectedImages = new Map();
+const originalImages = new Map();
 let archiveProjectId = "";
 let restoreInProgress = false;
 let restorePromise = Promise.resolve();
@@ -22,7 +23,7 @@ function setArchiveStatus(message, state = "info") {
 
 async function persistImage(sceneNumber, file) {
   try {
-    await saveArchivedSceneImage(archiveProjectId, sceneNumber, file);
+    await saveArchivedSceneImage(archiveProjectId, sceneNumber, file, originalImages.get(sceneNumber) || file);
     setArchiveStatus("Görseller bu cihazda otomatik kaydediliyor.", "success");
   } catch (error) {
     setArchiveStatus(error.message || "Görsel cihaza kaydedilemedi.", "error");
@@ -40,7 +41,9 @@ async function restoreArchivedImages() {
       const card = cards.find(item => item.dataset.sceneCard === record.sceneNumber);
       if (!card || selectedImages.has(record.sceneNumber)) continue;
       const file = new File([record.blob], record.name || "sahne-gorseli", { type: record.type || record.blob.type });
-      previewImage(record.sceneNumber, file);
+      if (record.originalBlob) originalImages.set(record.sceneNumber, new File([record.originalBlob], record.originalName || record.name || "orijinal-gorsel", { type: record.originalType || record.type || record.originalBlob.type }));
+      else originalImages.set(record.sceneNumber, file);
+      previewImage(record.sceneNumber, file, true);
     }
     if (records.length) setArchiveStatus(records.length + " kayıtlı sahne görseli bu cihazdan yüklendi.", "success");
   } catch (error) {
@@ -50,10 +53,11 @@ async function restoreArchivedImages() {
   }
 }
 
-function previewImage(sceneNumber, file) {
+function previewImage(sceneNumber, file, preserveOriginal = false) {
   const preview = document.querySelector('[data-image-preview="' + sceneNumber + '"]');
   const remove = document.querySelector('[data-remove-image="' + sceneNumber + '"]');
   if (!preview || !remove) return;
+  if (!preserveOriginal || !originalImages.has(sceneNumber)) originalImages.set(sceneNumber, file);
   const previous = selectedImages.get(sceneNumber);
   if (previous) URL.revokeObjectURL(previous.url);
   const url = URL.createObjectURL(file);
@@ -68,7 +72,7 @@ function previewImage(sceneNumber, file) {
     tools = document.createElement("div");
     tools.className = "scene-image-edit-tools";
     tools.dataset.imageEditTools = "";
-    tools.innerHTML = '<button type="button" class="secondary" data-rotate-image="-90">↶ Sola döndür</button><button type="button" class="secondary" data-rotate-image="90">↷ Sağa döndür</button><button type="button" class="secondary" data-crop-image>Kırp</button>';
+    tools.innerHTML = '<button type="button" class="secondary" data-rotate-image="-90">↶ Sola döndür</button><button type="button" class="secondary" data-rotate-image="90">↷ Sağa döndür</button><button type="button" class="secondary" data-crop-image>Kırp</button><button type="button" class="secondary" data-reset-image>Orijinale dön</button>';
     preview.after(tools);
   }
   tools.hidden = false;
@@ -184,7 +188,7 @@ function ensureCropDialog() {
     apply.disabled = true;
     status.textContent = "Görsel kırpılıyor…";
     cropImageFile(selected.file, crop).then(async file => {
-      previewImage(cropSceneNumber, file);
+      previewImage(cropSceneNumber, file, true);
       await persistImage(cropSceneNumber, file);
       dialog.close();
     }).catch(error => {
@@ -322,11 +326,22 @@ document.addEventListener("click", async event => {
     rotateButton.disabled = true;
     try {
       const file = await rotateImageFile(selected.file, Number(rotateButton.dataset.rotateImage));
-      previewImage(sceneNumber, file);
+      previewImage(sceneNumber, file, true);
       await persistImage(sceneNumber, file);
     } catch (error) {
       setArchiveStatus(error.message || "Görsel döndürülemedi.", "error");
     } finally { rotateButton.disabled = false; }
+    return;
+  }
+
+  const resetButton = event.target.closest("[data-reset-image]");
+  if (resetButton) {
+    const sceneNumber = resetButton.closest("[data-image-edit-tools]")?.parentElement.querySelector("[data-remove-image]")?.dataset.removeImage;
+    const original = originalImages.get(sceneNumber);
+    if (!original) return;
+    previewImage(sceneNumber, original, true);
+    await persistImage(sceneNumber, original);
+    setArchiveStatus("Orijinal görsel geri yüklendi.", "success");
     return;
   }
 
@@ -343,6 +358,7 @@ document.addEventListener("click", async event => {
   const selected = selectedImages.get(sceneNumber);
   if (selected) URL.revokeObjectURL(selected.url);
   selectedImages.delete(sceneNumber);
+  originalImages.delete(sceneNumber);
   const editTools = button.parentElement.querySelector("[data-image-edit-tools]");
   if (editTools) editTools.hidden = true;
   deleteArchivedSceneImage(archiveProjectId, sceneNumber).then(() => setArchiveStatus("Sahne " + sceneNumber + " görseli arşivden kaldırıldı.", "success")).catch(error => setArchiveStatus(error.message || "Arşiv kaydı kaldırılamadı.", "error"));
