@@ -4,6 +4,7 @@ import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getS
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import { canAccessAdminCenter, getAdminRoleLabel, normalizeAdminRole } from "./admin-access.mjs?v=0.1.0";
 import { filterAdminUsers, getAdminUserSummary, exportAdminUsersCsv } from "./admin-users.mjs?v=0.2.0";
+import { normalizeAdPayload } from "./admin-ads.mjs?v=0.1.0";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const loginScreen = document.getElementById("loginScreen");
@@ -363,6 +364,193 @@ function showApp(session, profile) {
   document.getElementById("cancelAdminAnnouncementEdit")?.addEventListener("click", resetAnnouncementForm);
   document.getElementById("refreshAdminAnnouncements")?.addEventListener("click", loadAdminAnnouncements);
 
+  const adminAdsStatus = document.getElementById("adminAdsStatus");
+  const adminAdsList = document.getElementById("adminAdsList");
+  const adminAdForm = document.getElementById("adminAdForm");
+  let adminAdsCache = [];
+
+  const renderPublicAds = rows => {
+    const section = document.getElementById("publicAdsSection");
+    const target = document.getElementById("publicAdsList");
+    if (!section || !target) return;
+    target.replaceChildren();
+    section.hidden = !rows.length;
+    for (const ad of rows) {
+      const card = document.createElement("article");
+      card.className = "public-ad-card";
+      const link = document.createElement("a");
+      link.href = ad.target_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label", ad.title + " bağlantısını aç");
+      const image = document.createElement("img");
+      image.src = ad.image_url;
+      image.alt = ad.title;
+      image.loading = "lazy";
+      const content = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = ad.title;
+      const description = document.createElement("p");
+      description.textContent = ad.description || "";
+      const action = document.createElement("span");
+      action.className = "public-ad-action";
+      action.textContent = "İncele →";
+      content.append(title, description, action);
+      link.append(image, content);
+      card.append(link);
+      target.append(card);
+    }
+  };
+
+  const resetAdminAdForm = () => {
+    adminAdForm?.reset();
+    const id = document.getElementById("adminAdId");
+    if (id) id.value = "";
+    const save = document.getElementById("saveAdminAd");
+    if (save) save.textContent = "Reklamı kaydet";
+  };
+
+  const renderAdminAds = () => {
+    if (!adminAdsList) return;
+    adminAdsList.replaceChildren();
+    if (!adminAdsCache.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Henüz reklam kaydı bulunmuyor.";
+      adminAdsList.append(empty);
+      return;
+    }
+    for (const ad of adminAdsCache) {
+      const card = document.createElement("article");
+      card.className = "admin-ad-card";
+      const heading = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = ad.title;
+      const meta = document.createElement("small");
+      meta.textContent = (ad.placement === "homepage" ? "Ana sayfa" : ad.placement) + " · " + (ad.status === "published" ? "Yayında" : "Taslak");
+      heading.append(title, meta);
+      const description = document.createElement("p");
+      description.textContent = ad.description || "Açıklama yok.";
+      const actions = document.createElement("div");
+      actions.className = "admin-user-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "secondary";
+      edit.textContent = "Düzenle";
+      edit.addEventListener("click", () => {
+        document.getElementById("adminAdId").value = ad.id;
+        document.getElementById("adminAdTitle").value = ad.title;
+        document.getElementById("adminAdDescription").value = ad.description || "";
+        document.getElementById("adminAdImageUrl").value = ad.image_url;
+        document.getElementById("adminAdTargetUrl").value = ad.target_url;
+        document.getElementById("adminAdPlacement").value = ad.placement;
+        document.getElementById("adminAdStatus").value = ad.status;
+        document.getElementById("saveAdminAd").textContent = "Değişiklikleri kaydet";
+        adminAdForm?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "secondary";
+      remove.textContent = "Sil";
+      remove.addEventListener("click", async () => {
+        if (!canAccessAdminCenter(profile.role) || !window.confirm("Bu reklamı silmek istediğinize emin misiniz?")) return;
+        remove.disabled = true;
+        try {
+          const { error } = await supabase.from("studio_ads").delete().eq("id", ad.id);
+          if (error) throw error;
+          await loadAdminAds();
+          await loadPublicAds();
+        } catch (error) {
+          adminAdsStatus.textContent = "Reklam silinemedi: " + (error?.message || "Bilinmeyen hata");
+          adminAdsStatus.dataset.state = "error";
+        } finally {
+          remove.disabled = false;
+        }
+      });
+      actions.append(edit, remove);
+      card.append(heading, description, actions);
+      adminAdsList.append(card);
+    }
+  };
+
+  const loadPublicAds = async () => {
+    try {
+      const { data, error } = await supabase.from("studio_ads")
+        .select("id,title,description,image_url,target_url,placement")
+        .eq("status", "published")
+        .eq("placement", "homepage")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      renderPublicAds(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.warn("Yayınlanmış reklamlar alınamadı:", error?.message || error);
+    }
+  };
+
+  const loadAdminAds = async () => {
+    if (!canAccessAdminCenter(profile.role) || !adminAdsStatus) return;
+    const refresh = document.getElementById("refreshAdminAds");
+    if (refresh) refresh.disabled = true;
+    adminAdsStatus.textContent = "Reklamlar yükleniyor…";
+    try {
+      const { data, error } = await supabase.from("studio_ads")
+        .select("id,title,description,image_url,target_url,placement,status,created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      adminAdsCache = Array.isArray(data) ? data : [];
+      renderAdminAds();
+      adminAdsStatus.textContent = "Reklamlar güncellendi.";
+      adminAdsStatus.dataset.state = "success";
+    } catch (error) {
+      adminAdsCache = [];
+      renderAdminAds();
+      adminAdsStatus.textContent = "Reklamlar alınamadı. Önce supabase/migrations/20270103100000_admin_ads.sql dosyasını Supabase SQL Editor'de çalıştırın. Teknik bilgi: " + (error?.message || "Bilinmeyen hata");
+      adminAdsStatus.dataset.state = "error";
+    } finally {
+      if (refresh) refresh.disabled = false;
+    }
+  };
+
+  adminAdForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!canAccessAdminCenter(profile.role)) return;
+    const save = document.getElementById("saveAdminAd");
+    const id = document.getElementById("adminAdId").value;
+    let payload;
+    try {
+      payload = normalizeAdPayload({
+        title: document.getElementById("adminAdTitle").value,
+        description: document.getElementById("adminAdDescription").value,
+        image_url: document.getElementById("adminAdImageUrl").value,
+        target_url: document.getElementById("adminAdTargetUrl").value,
+        placement: document.getElementById("adminAdPlacement").value,
+        status: document.getElementById("adminAdStatus").value
+      });
+    } catch (error) {
+      adminAdsStatus.textContent = error.message;
+      adminAdsStatus.dataset.state = "error";
+      return;
+    }
+    save.disabled = true;
+    adminAdsStatus.textContent = "Reklam kaydediliyor…";
+    try {
+      const result = id
+        ? await supabase.from("studio_ads").update({ ...payload, updated_at: new Date().toISOString() }).eq("id", id)
+        : await supabase.from("studio_ads").insert({ ...payload, created_by: session.user.id });
+      if (result.error) throw result.error;
+      resetAdminAdForm();
+      await loadAdminAds();
+      await loadPublicAds();
+    } catch (error) {
+      adminAdsStatus.textContent = "Reklam kaydedilemedi: " + (error?.message || "Bilinmeyen hata");
+      adminAdsStatus.dataset.state = "error";
+    } finally {
+      save.disabled = false;
+    }
+  });
+  document.getElementById("cancelAdminAdEdit")?.addEventListener("click", resetAdminAdForm);
+  document.getElementById("refreshAdminAds")?.addEventListener("click", loadAdminAds);
+
   document.getElementById("refreshAdminUsers")?.addEventListener("click", loadAdminUsers);
   document.getElementById("exportAdminUsers")?.addEventListener("click", () => {
     if (!canAccessAdminCenter(profile.role) || !adminUsersCache.length) return;
@@ -379,7 +567,7 @@ function showApp(session, profile) {
   });
   adminUserSearch?.addEventListener("input", renderAdminUsers);
   adminUserRoleFilter?.addEventListener("change", renderAdminUsers);
-  adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); loadAdminUsers(); loadAdminAnnouncements(); });
+  adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); loadAdminUsers(); loadAdminAnnouncements(); loadAdminAds(); });
   document.getElementById("adminBack")?.addEventListener("click", () => {
     if (!adminPage) return;
     adminPage.hidden = true;
@@ -391,6 +579,7 @@ function showApp(session, profile) {
   });
 
   loadPublicAnnouncements();
+  loadPublicAds();
 
   const trigger = menu.querySelector(".account-menu-trigger");
   trigger.replaceChildren();
@@ -478,7 +667,7 @@ function showApp(session, profile) {
   };
 
   if (window.location.hash === "#profile") showProfilePage(session, profile);
-  if (window.location.hash === "#admin" && canAccessAdminCenter(profile.role)) { openAdmin(); loadAdminUsers(); }
+  if (window.location.hash === "#admin" && canAccessAdminCenter(profile.role)) { openAdmin(); loadAdminUsers(); loadAdminAnnouncements(); loadAdminAds(); }
 }
 
 // studio_profiles uses user_id (not id) to reference auth.users.id.
