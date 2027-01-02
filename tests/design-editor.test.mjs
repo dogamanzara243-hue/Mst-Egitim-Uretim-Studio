@@ -55,3 +55,20 @@ test("rotation is normalized to a finite angle", () => {
   const invalid = normalizeDesignElement({ type: "rect", rotation: "bad" });
   assert.equal(invalid.rotation, 0);
 });
+
+
+import { hitTestDesignElement } from "../design-editor.mjs";
+
+test("text elements remain selectable at their visible rotated canvas position", () => {
+  const text = { id: "text-1", type: "text", x: 100, y: 100, width: 300, height: 100, rotation: 90 };
+  assert.equal(hitTestDesignElement([text], { x: 150, y: 50 })?.id, "text-1");
+  assert.equal(hitTestDesignElement([text], { x: 350, y: 150 }), null);
+});
+
+test("topmost overlapping design element is selected first", () => {
+  const elements = [
+    { id: "bottom", type: "text", x: 10, y: 10, width: 100, height: 60, rotation: 0 },
+    { id: "top", type: "rect", x: 30, y: 20, width: 100, height: 60, rotation: 0 }
+  ];
+  assert.equal(hitTestDesignElement(elements, { x: 50, y: 40 })?.id, "top");
+});
