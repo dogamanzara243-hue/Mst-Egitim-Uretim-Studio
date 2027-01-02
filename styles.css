@@ -449,3 +449,18 @@ footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#778
   .admin-welcome{padding:16px}
   .admin-secure{white-space:normal}
 }
+
+/* Accessibility: keyboard focus and reduced-motion preferences */
+:where(a,button,input,textarea,select,[tabindex]:not([tabindex="-1"])):focus-visible{
+  outline:3px solid #1765b2;
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
