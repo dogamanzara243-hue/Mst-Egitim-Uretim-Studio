@@ -1,5 +1,5 @@
 import { nextMenuState } from "./site-navigation-state.mjs";
-import { getVisibleSections } from "./site-navigation-pages.mjs";
+import { getVisibleSections, getAdPlacementForPage } from "./site-navigation-pages.mjs";
 
 const toggle = document.getElementById("menuToggle");
 const sidebar = document.getElementById("siteSidebar");
@@ -33,6 +33,10 @@ function setMenu(open) {
 
 function renderPage(page) {
   const visible = new Set(getVisibleSections(page));
+  const adPlacement = getAdPlacementForPage(page);
+  document.querySelectorAll(".page-ad-slot[data-ad-page]").forEach(slot => {
+    slot.hidden = slot.dataset.adPage !== adPlacement;
+  });
   for (const [key, elements] of Object.entries(pageElements)) {
     for (const element of elements) {
       if (element) element.hidden = !visible.has(key);
