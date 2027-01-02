@@ -2,6 +2,7 @@ import { EMA, RATE, wavBlob as emaWavBlob } from "./tts-engine.js";
 import { EnpeTTS, ENPE_VOICES, releaseEnpeModelsExcept } from "./enpe-tts-engine.mjs";
 import { synthesizeEnpeScenes } from "./enpe-multi-speaker.mjs";
 import { wavBlob as timelineWavBlob } from "./audio-timeline.mjs";
+import { getSynthesisProgress } from "./tts-progress.mjs";
 
 const byId = id => document.getElementById(id);
 const MODEL_BASE = "https://cdn.jsdelivr.net/gh/ozcancelik/ema-lightning-web@a9a688b19badc36486cdc2444ba957bc63ac860e/models/";
@@ -159,7 +160,14 @@ async function generate() {
         scenes, engine, defaultVoice: byId("defaultSpeaker").value,
         speed: Number(byId("speechSpeed").value),
         onProgress: info => {
-          if (info.phase === "synthesis") status(`Enpe seslendiriyor: sahne ${info.sceneIndex + 1} · ${info.voiceId} · ${info.completed + 1}/${info.total}`);
+          if (info.phase === "synthesis" || info.phase === "synthesis-step") {
+            const progress = getSynthesisProgress(info);
+            const detail = info.detail;
+            const stepLabel = detail?.sentences
+              ? ` · cümle ${detail.sentence}/${detail.sentences}`
+              : "";
+            status(`Enpe seslendiriyor: sahne ${info.sceneIndex + 1} · ${info.voiceId} · ${progress.completed}/${progress.total} bölüm · %${progress.percent}${stepLabel}`);
+          }
         }
       });
       setOutput(result, "Enpe AI");
