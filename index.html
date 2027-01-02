@@ -316,6 +316,9 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
         <h3>1. Eğitim tasarım şablonu</h3>
         <div id="designTemplateChoices" class="design-template-choices" aria-label="Eğitim tasarım şablonları"></div>
         <p class="tiny muted">Şablon seçimi kapak tasarımının renk ve görsel dilini değiştirir; mevcut video sahnelerinizi değiştirmez.</p>
+        <h3 class="design-section-subtitle">1. Çıktı türü</h3>
+        <label for="designOutputType">Tasarım türü</label>
+        <select id="designOutputType"><option value="cover">Eğitim kapağı</option><option value="poster">Eğitim posteri (A4)</option><option value="infographic">Dikey infografik</option></select>
         <h3 class="design-section-subtitle">2. Kapak bilgileri</h3>
         <label for="designCoverTitle">Ana başlık</label>
         <input id="designCoverTitle" maxlength="100" value="Eğitim başlığı">
@@ -330,6 +333,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
           <label for="designCoverTextColor">Yazı rengi<input id="designCoverTextColor" type="color" value="#172235"></label>
         </div>
         <p class="tiny muted">Şablon değiştirdiğinizde o şablonun varsayılan renkleri yüklenir. Renkleri istediğiniz gibi düzenleyebilirsiniz.</p>
+        <div id="designCoverContentWrap" hidden><label for="designCoverContent">Poster / infografik maddeleri (her satıra bir madde)</label><textarea id="designCoverContent" rows="6" maxlength="1500" placeholder="Temel kavramlar&#10;Görev ve sorumluluklar&#10;Emniyet kontrolleri"></textarea><p class="tiny muted">En fazla 8 madde ekleyebilirsiniz.</p></div>
         <label for="designCoverImage">Telefondan kapak görseli ekle</label>
         <input id="designCoverImage" type="file" accept="image/jpeg,image/png,image/webp">
         <label for="designCoverRatio">Kapak boyutu</label>
