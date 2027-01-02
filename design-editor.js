@@ -68,7 +68,7 @@ if (canvas) {
 
   function syncProperties() {
     const item = selected();
-    ["workshopText", "workshopColor", "workshopFontSize", "workshopWidth", "workshopHeight", "workshopDelete"].forEach(id => { $(id).disabled = !item; });
+    ["workshopText", "workshopColor", "workshopFontSize", "workshopRotation", "workshopWidth", "workshopHeight", "workshopDelete"].forEach(id => { $(id).disabled = !item; });
     $("workshopText").disabled = !item || item.type !== "text";
     $("workshopFontSize").disabled = !item || item.type !== "text";
     if (!item) return;
@@ -76,6 +76,8 @@ if (canvas) {
     $("workshopColor").value = item.color || "#245b91";
     $("workshopFontSize").value = item.fontSize || 48;
     $("workshopFontSizeValue").textContent = item.fontSize || 48;
+    $("workshopRotation").value = Math.max(-180, Math.min(180, Number(item.rotation) || 0));
+    $("workshopRotationValue").textContent = (Number(item.rotation) || 0) + "°";
     $("workshopWidth").value = item.width; $("workshopWidth").max = canvas.width;
     $("workshopHeight").value = item.height; $("workshopHeight").max = canvas.height;
   }
@@ -84,7 +86,7 @@ if (canvas) {
     const item = createDesignElement(type, state.elements.length);
     item.id = "element-" + Date.now() + "-" + state.elements.length;
     if (type === "text") item.text = "Metninizi buraya yazın";
-    state.elements.push(item); state.selectedId = item.id; draw();
+    state.elements.push(item); state.selectedId = item.id; draw(); saveHistory();
     $("workshopStatus").textContent = "Yeni öğe eklendi. Tuval üzerinde taşıyabilirsiniz.";
   }
 
@@ -167,5 +169,7 @@ if (canvas) {
       $("workshopStatus").textContent = "Tasarım PNG olarak indirildi."; state.selectedId = current; draw();
     }, "image/png");
   });
+  state.history = createHistory(snapshot());
+  updateHistoryButtons();
   draw();
 }
