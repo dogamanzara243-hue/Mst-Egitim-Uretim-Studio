@@ -4,7 +4,7 @@ import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getS
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import { canAccessAdminCenter, getAdminRoleLabel, normalizeAdminRole } from "./admin-access.mjs?v=0.1.0";
 import { filterAdminUsers, getAdminUserSummary, exportAdminUsersCsv } from "./admin-users.mjs?v=0.2.0";
-import { normalizeAdPayload } from "./admin-ads.mjs?v=0.1.0";
+import { normalizeAdPayload, AD_PAGE_LABELS } from "./admin-ads.mjs?v=0.2.0";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const loginScreen = document.getElementById("loginScreen");
@@ -231,6 +231,7 @@ function showApp(session, profile) {
     announcementForm?.reset();
     const id = document.getElementById("adminAnnouncementId");
     if (id) id.value = "";
+    document.querySelectorAll('input[name="adminAdPlacement"]').forEach(input => { input.checked = false; });
     const save = document.getElementById("saveAdminAnnouncement");
     if (save) save.textContent = "Duyuruyu kaydet";
   };
@@ -370,36 +371,37 @@ function showApp(session, profile) {
   let adminAdsCache = [];
 
   const renderPublicAds = rows => {
-    const section = document.getElementById("publicAdsSection");
-    const target = document.getElementById("publicAdsList");
-    if (!section || !target) return;
-    target.replaceChildren();
-    section.hidden = !rows.length;
-    for (const ad of rows) {
-      const card = document.createElement("article");
-      card.className = "public-ad-card";
-      const link = document.createElement("a");
-      link.href = ad.target_url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.setAttribute("aria-label", ad.title + " bağlantısını aç");
-      const image = document.createElement("img");
-      image.src = ad.image_url;
-      image.alt = ad.title;
-      image.loading = "lazy";
-      const content = document.createElement("div");
-      const title = document.createElement("b");
-      title.textContent = ad.title;
-      const description = document.createElement("p");
-      description.textContent = ad.description || "";
-      const action = document.createElement("span");
-      action.className = "public-ad-action";
-      action.textContent = "İncele →";
-      content.append(title, description, action);
-      link.append(image, content);
-      card.append(link);
-      target.append(card);
-    }
+    document.querySelectorAll(".page-ad-slot[data-ad-page]").forEach(slot => {
+      const page = slot.dataset.adPage;
+      const matchingAds = rows.filter(ad => Array.isArray(ad.placements) && ad.placements.includes(page));
+      slot.replaceChildren();
+      slot.hidden = !matchingAds.length;
+      for (const ad of matchingAds) {
+        const card = document.createElement("article");
+        card.className = "public-ad-card";
+        const link = document.createElement("a");
+        link.href = ad.target_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-label", ad.title + " bağlantısını aç");
+        const image = document.createElement("img");
+        image.src = ad.image_url;
+        image.alt = ad.title;
+        image.loading = "lazy";
+        const content = document.createElement("div");
+        const title = document.createElement("b");
+        title.textContent = ad.title;
+        const description = document.createElement("p");
+        description.textContent = ad.description || "";
+        const action = document.createElement("span");
+        action.className = "public-ad-action";
+        action.textContent = "İncele →";
+        content.append(title, description, action);
+        link.append(image, content);
+        card.append(link);
+        slot.append(card);
+      }
+    });
   };
 
   const resetAdminAdForm = () => {
@@ -427,7 +429,7 @@ function showApp(session, profile) {
       const title = document.createElement("b");
       title.textContent = ad.title;
       const meta = document.createElement("small");
-      meta.textContent = (ad.placement === "homepage" ? "Ana sayfa" : ad.placement) + " · " + (ad.status === "published" ? "Yayında" : "Taslak");
+      meta.textContent = (Array.isArray(ad.placements) ? ad.placements.map(page => AD_PAGE_LABELS[page] || page).join(", ") : "Sayfa seçilmedi") + " · " + (ad.status === "published" ? "Yayında" : "Taslak");
       heading.append(title, meta);
       const description = document.createElement("p");
       description.textContent = ad.description || "Açıklama yok.";
@@ -443,7 +445,7 @@ function showApp(session, profile) {
         document.getElementById("adminAdDescription").value = ad.description || "";
         document.getElementById("adminAdImageUrl").value = ad.image_url;
         document.getElementById("adminAdTargetUrl").value = ad.target_url;
-        document.getElementById("adminAdPlacement").value = ad.placement;
+        document.querySelectorAll('input[name="adminAdPlacement"]').forEach(input => { input.checked = Array.isArray(ad.placements) && ad.placements.includes(input.value); });
         document.getElementById("adminAdStatus").value = ad.status;
         document.getElementById("saveAdminAd").textContent = "Değişiklikleri kaydet";
         adminAdForm?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -476,9 +478,8 @@ function showApp(session, profile) {
   const loadPublicAds = async () => {
     try {
       const { data, error } = await supabase.from("studio_ads")
-        .select("id,title,description,image_url,target_url,placement")
+        .select("id,title,description,image_url,target_url,placements")
         .eq("status", "published")
-        .eq("placement", "homepage")
         .order("created_at", { ascending: false });
       if (error) throw error;
       renderPublicAds(Array.isArray(data) ? data : []);
@@ -494,7 +495,7 @@ function showApp(session, profile) {
     adminAdsStatus.textContent = "Reklamlar yükleniyor…";
     try {
       const { data, error } = await supabase.from("studio_ads")
-        .select("id,title,description,image_url,target_url,placement,status,created_at")
+        .select("id,title,description,image_url,target_url,placements,status,created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
       adminAdsCache = Array.isArray(data) ? data : [];
@@ -523,7 +524,7 @@ function showApp(session, profile) {
         description: document.getElementById("adminAdDescription").value,
         image_url: document.getElementById("adminAdImageUrl").value,
         target_url: document.getElementById("adminAdTargetUrl").value,
-        placement: document.getElementById("adminAdPlacement").value,
+        placements: Array.from(document.querySelectorAll('input[name="adminAdPlacement"]:checked')).map(input => input.value),
         status: document.getElementById("adminAdStatus").value
       });
     } catch (error) {
