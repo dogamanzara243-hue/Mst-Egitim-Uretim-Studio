@@ -36,6 +36,21 @@ export function normalizeDesignElement(element, index = 0) {
   };
 }
 
+export function hitTestDesignElement(elements, point) {
+  return [...elements].reverse().find(element => {
+    const width = Number(element.width) || 0;
+    const height = Number(element.height) || 0;
+    const centerX = Number(element.x) + width / 2;
+    const centerY = Number(element.y) + height / 2;
+    const angle = -(Number(element.rotation) || 0) * Math.PI / 180;
+    const dx = point.x - centerX;
+    const dy = point.y - centerY;
+    const localX = dx * Math.cos(angle) - dy * Math.sin(angle) + width / 2;
+    const localY = dx * Math.sin(angle) + dy * Math.cos(angle) + height / 2;
+    return localX >= 0 && localX <= width && localY >= 0 && localY <= height;
+  }) || null;
+}
+
 export function clampElementPosition(element, canvasWidth, canvasHeight) {
   const safe = normalizeDesignElement(element);
   return {
