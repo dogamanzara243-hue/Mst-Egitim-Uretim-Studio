@@ -1,5 +1,5 @@
 import { buildSceneTimings } from "./audio-timeline.mjs";
-import { getKenBurnsTransform, getTransitionProgress, normalizeTransitionDuration } from "./scene-motion.mjs";
+import { getKenBurnsTransform, getTransitionProgress, normalizeTransitionDuration, normalizeCameraMotion } from "./scene-motion.mjs";
 import { getImageFitRect, getSceneLayout } from "./video-layout.mjs";
 import { getActiveSubtitle } from "./video-subtitles.mjs";
 import { normalizeSubtitleStyle } from "./subtitle-style.mjs";
@@ -106,7 +106,7 @@ function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duratio
   const {margin,imageY,imageHeight,panelY,panelHeight}=layout;
   const boxX=margin,boxY=imageY,boxW=width-margin*2,boxH=imageHeight;
   if(image) {
-    const motion=getKenBurnsTransform(duration>0?elapsed/duration:0,sceneIndex);
+    const motion=getKenBurnsTransform(duration>0?elapsed/duration:0,sceneIndex,scene.cameraMotion || "zoom-in");
     const cover=getImageFitRect(image.width,image.height,boxW,boxH,"cover");
     const contain=getImageFitRect(image.width,image.height,boxW,boxH,"contain");
     const centerX=boxX+boxW/2+motion.offsetX*boxW;
@@ -187,6 +187,7 @@ async function createVideo() {
       narration:(card.querySelector("[data-scene-narration]")?.value || card.querySelector("[data-render-narration]")?.textContent || "").replace(/\\[\\[[a-z0-9_]+\\]\\]/gi,"").replace(/\\s+/g," ").trim(),
       transition:card.querySelector("[data-training-transition]")?.value || "fade",
       transitionDuration:normalizeTransitionDuration(card.querySelector("[data-training-transition-duration]")?.value),
+      cameraMotion:normalizeCameraMotion(card.querySelector("[data-training-camera-motion]")?.value),
       durationSeconds:Number(card.querySelector("[data-training-duration]")?.value) || 0
     }));
     const files=await (window.MSTSceneVisuals?.getFiles?.() || Promise.resolve(new Map()));
