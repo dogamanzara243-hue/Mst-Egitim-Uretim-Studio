@@ -113,8 +113,8 @@ async function getSceneImageFile(card, sceneNumber, files) {
   return null;
 }
 
-function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration,subtitleText=null) {
-  ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
+function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration,subtitleText=null,clearBackground=true) {
+  if(clearBackground){ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);}
   const layout=getSceneLayout(width,height);
   const {margin,imageY,imageHeight,panelY,panelHeight}=layout;
   const boxX=margin,boxY=imageY,boxW=width-margin*2,boxH=imageHeight;
@@ -292,7 +292,7 @@ async function createVideo() {
           ctx.scale(transition.scale,transition.scale);
           ctx.translate(-width/2,-height/2);
         }
-        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,(subtitlesEnabled ? (cues.length ? getActiveSubtitle(cues,elapsed,index) : null) : ""));
+        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,(subtitlesEnabled ? (cues.length ? getActiveSubtitle(cues,elapsed,index) : null) : ""),false);
         ctx.restore();
         const percent=Math.min(100,Math.floor(elapsed/duration*100));
         progress.value=percent;
