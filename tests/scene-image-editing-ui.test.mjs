@@ -18,3 +18,10 @@ test("crop editor offers landscape, portrait, square and original ratios", async
   assert.match(source, /calculateCenteredCrop/);
   assert.match(source, /originalBlob/);
 });
+
+test("video image bridge initializes and restores the current project when scene-ready event was missed", async () => {
+  const source = await readFile(new URL("../scene-visuals.js", import.meta.url), "utf8");
+  assert.match(source, /if\s*\(!archiveProjectId\)\s*archiveProjectId\s*=\s*currentArchiveProjectId\(\)/);
+  assert.match(source, /restorePromise\s*=\s*restoreArchivedImages\(\)/);
+  assert.match(source, /await restorePromise/);
+});
