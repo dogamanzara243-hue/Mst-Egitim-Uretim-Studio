@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14243a">
 <title>MST Eğitim Üretim Stüdyosu</title>
-<link rel="stylesheet" href="styles.css?v=1.0.0">
+<link rel="stylesheet" href="styles.css?v=1.1.0">
 </head>
 <body>
 <section id="loginScreen" class="auth-screen">
@@ -90,12 +90,12 @@
 <section id="adminPage" class="admin-page wrap" hidden aria-labelledby="adminPageTitle">
   <div class="admin-heading"><div><span class="section-kicker">GELİŞMİŞ YÖNETİM</span><h1 id="adminPageTitle">Yönetici Merkezi</h1><p>Sistem yönetimi, kullanıcı yetkileri ve denetim süreçleri.</p></div><button id="adminBack" class="secondary" type="button">← Stüdyoya dön</button></div>
   <div class="admin-welcome"><div><span class="admin-eyebrow">YÖNETİM KONSOLU</span><h2>Kontrol ve yönetişim</h2><p>Yönetim araçları yalnızca yönetici rolündeki hesaplara gösterilir.</p></div><span class="admin-secure">● Yetkili oturum</span></div>
-  <div class="admin-stat-grid"><article class="admin-stat"><span>Kullanıcı yönetimi</span><b>Hazırlanıyor</b><small>Kullanıcı kayıtları ve roller</small></article><article class="admin-stat"><span>Eğitim yönetimi</span><b>Hazırlanıyor</b><small>Eğitim ve içerik onayları</small></article><article class="admin-stat"><span>Sistem denetimi</span><b>Hazırlanıyor</b><small>İşlem kayıtları ve güvenlik</small></article><article class="admin-stat"><span>Raporlama</span><b>Hazırlanıyor</b><small>Kullanım ve üretim raporları</small></article></div>
+  <div class="admin-stat-grid"><article class="admin-stat"><span>Toplam kayıtlı</span><b id="adminTotalUsers">—</b><small>Sistemdeki kullanıcı profilleri</small></article><article class="admin-stat"><span>Yöneticiler</span><b id="adminCountAdmins">—</b><small>Yönetici rolündeki hesaplar</small></article><article class="admin-stat"><span>Eğitmenler</span><b id="adminCountInstructors">—</b><small>Eğitmen rolündeki hesaplar</small></article><article class="admin-stat"><span>Kullanıcılar</span><b id="adminCountUsers">—</b><small>Standart kullanıcı hesapları</small></article></div>
   <div class="admin-columns"><section class="admin-panel"><div class="admin-panel-head"><div><span class="section-kicker">YETKİ MODELİ</span><h2>Kullanıcı rolleri</h2></div><span class="admin-tag">3 rol</span></div><div class="admin-role-row"><b>Yönetici</b><p>Kullanıcı, rol, sistem ayarları ve denetim süreçlerini yönetir.</p><span class="admin-role-level">Tam yönetim</span></div><div class="admin-role-row"><b>Eğitmen</b><p>Eğitim içeriği ve kendi üretim çalışmalarını yönetir.</p><span class="admin-role-level">Eğitim işlemleri</span></div><div class="admin-role-row"><b>Kullanıcı</b><p>Yetkisi dahilindeki stüdyo özelliklerini kullanır.</p><span class="admin-role-level">Standart erişim</span></div></section><section class="admin-panel"><div class="admin-panel-head"><div><span class="section-kicker">GÜVENLİK</span><h2>Yönetim ilkeleri</h2></div><span class="admin-tag">Etkin</span></div><ul class="admin-security-list"><li>Yönetici ekranı rol kontrolüyle açılır.</li><li>Rol bilgisi kullanıcı profilinden değiştirilemez.</li><li>Mevcut Supabase rol kayıtları korunur.</li><li>Veritabanı düzeyindeki izinler ayrıca doğrulanmalıdır.</li></ul><p class="admin-note">Kullanıcı/rol düzenleme ve denetim kayıtları, güvenli yönetici sunucu yetkisi ve RLS politikaları doğrulandıktan sonra etkinleştirilecektir.</p></section></div>
   <section class="admin-panel admin-users-panel" aria-labelledby="adminUsersTitle">
     <div class="admin-panel-head">
       <div><span class="section-kicker">HESAP YÖNETİMİ</span><h2 id="adminUsersTitle">Kullanıcı Yönetimi</h2></div>
-      <button id="refreshAdminUsers" class="secondary" type="button">Listeyi yenile</button>
+      <div class="admin-user-actions"><button id="exportAdminUsers" class="secondary" type="button">CSV olarak indir</button><button id="refreshAdminUsers" class="secondary" type="button">Listeyi yenile</button></div>
     </div>
     <p id="adminUsersStatus" class="muted" role="status" aria-live="polite">Kullanıcı listesi yüklenmeye hazır.</p>
     <p id="adminUserSummary" class="admin-user-summary">Kullanıcı sayıları yükleniyor…</p>
@@ -117,6 +117,24 @@
       </table>
     </div>
     <p class="tiny muted">Bu ekranda e-posta ve hassas hesap bilgileri gösterilmez. Rol değiştirme işlemleri güvenlik doğrulaması tamamlanana kadar kapalıdır.</p>
+  </section>
+  <section class="admin-panel admin-announcements-panel" aria-labelledby="adminAnnouncementsTitle">
+    <div class="admin-panel-head"><div><span class="section-kicker">İÇERİK YÖNETİMİ</span><h2 id="adminAnnouncementsTitle">Duyuru Yönetimi</h2></div><button id="refreshAdminAnnouncements" class="secondary" type="button">Duyuruları yenile</button></div>
+    <form id="adminAnnouncementForm" class="admin-announcement-form">
+      <input id="adminAnnouncementId" type="hidden">
+      <label for="adminAnnouncementTitle">Duyuru başlığı</label>
+      <input id="adminAnnouncementTitle" maxlength="160" required placeholder="Duyuru başlığı">
+      <label for="adminAnnouncementBody">Duyuru açıklaması</label>
+      <textarea id="adminAnnouncementBody" rows="4" maxlength="5000" required placeholder="Duyuru metnini yazın"></textarea>
+      <div class="admin-announcement-fields">
+        <label for="adminAnnouncementCategory">Kategori<select id="adminAnnouncementCategory"><option value="Bilgi">Bilgi</option><option value="Sistem">Sistem</option><option value="Eğitim">Eğitim</option><option value="Bakım">Bakım</option></select></label>
+        <label for="adminAnnouncementStatus">Durum<select id="adminAnnouncementStatus"><option value="draft">Taslak</option><option value="published">Yayınla</option></select></label>
+      </div>
+      <div class="admin-user-actions"><button id="saveAdminAnnouncement" class="primary" type="submit">Duyuruyu kaydet</button><button id="cancelAdminAnnouncementEdit" class="secondary" type="button">Formu temizle</button></div>
+    </form>
+    <p id="adminAnnouncementsStatus" class="muted" role="status" aria-live="polite">Duyuru kayıtları yüklenmeye hazır.</p>
+    <div id="adminAnnouncementsList" class="admin-announcements-list"><p class="muted">Duyurular yüklenmedi.</p></div>
+    <p class="tiny muted">Duyuru yönetimi için Supabase migration dosyasının SQL Editor üzerinden uygulanması gerekir. Yalnızca yönetici rolü kayıt ekleyebilir, düzenleyebilir veya silebilir.</p>
   </section>
 </section>
 <main id="mainContent" class="wrap wizard-wrap">
@@ -295,7 +313,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
   </div>
 </section>
 
-  <section id="announcements" class="info-section panel"><span class="section-kicker">BİLGİLENDİRME</span><h2>Duyurular</h2><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Stüdyo özellikleri</b><p>Seslendirme, sahne görselleri, altyazı ve sunumdan video araçları aynı çalışma alanında kullanılabilir. Yeni özellikler mevcut üretim akışını koruyacak şekilde aşamalı olarak eklenir.</p></div><span class="announcement-label">SİSTEM</span></div><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Çalışma ve dosya güvenliği</b><p>Tarayıcı üzerinde yürütülen işlemlerde dosyalarınız cihazınızda işlenir. Önemli çıktı dosyalarınızı ayrıca indirip saklayın.</p></div><span class="announcement-label">BİLGİ</span></div></section>
+  <section id="announcements" class="info-section panel"><span class="section-kicker">BİLGİLENDİRME</span><h2>Duyurular</h2><div id="publicAnnouncementsList"><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Stüdyo özellikleri</b><p>Seslendirme, sahne görselleri, altyazı ve sunumdan video araçları aynı çalışma alanında kullanılabilir. Yeni özellikler mevcut üretim akışını koruyacak şekilde aşamalı olarak eklenir.</p></div><span class="announcement-label">SİSTEM</span></div><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Çalışma ve dosya güvenliği</b><p>Tarayıcı üzerinde yürütülen işlemlerde dosyalarınız cihazınızda işlenir. Önemli çıktı dosyalarınızı ayrıca indirip saklayın.</p></div><span class="announcement-label">BİLGİ</span></div></div></section>
   <section id="about" class="info-section about-section panel"><span class="section-kicker">MST EĞİTİM ÜRETİM STÜDYOSU</span><h2>Hakkımızda</h2><p>MST Eğitim Üretim Stüdyosu; eğitim metinlerini, seslendirmeleri, görsel sahneleri, altyazıları ve sunumları tek bir dijital çalışma alanında bir araya getirmek amacıyla geliştirilen bir içerik üretim platformudur.</p><p>Hedefimiz, teknik bilgi gereksinimini azaltan, mobil cihazlarda da kullanılabilen ve eğitim materyali üretimini adım adım kolaylaştıran bir deneyim sunmaktır.</p><div class="about-feature-grid"><div><b>01 · Üretim</b><span>Metin, ses ve video araçları</span></div><div><b>02 · Esneklik</b><span>Slayt ve sahne düzenleme</span></div><div><b>03 · Erişilebilirlik</b><span>Telefon ve tablet uyumlu</span></div></div></section>
   <section id="contact" class="info-section contact-section panel"><span class="section-kicker">BİZE ULAŞIN</span><h2>İletişim ve geri bildirim</h2><p>Stüdyoda karşılaştığınız sorunları veya geliştirilmesini istediğiniz özellikleri paylaşarak platformun gelişimine katkıda bulunabilirsiniz.</p><div class="contact-note"><span>✉</span><div><b>Geri bildirim</b><small>İletişim kanalı yöneticinin kurumsal iletişim bilgileriyle ayrıca tanımlanabilir. Bu alanda doğrulanmamış bir e-posta adresi yayımlanmamıştır.</small></div></div></section>
   <footer>Giriş sistemi ve Supabase bağlantısı korunur. Sahne görselleri bu cihazın tarayıcı arşivinde saklanır; başka cihazlara otomatik aktarılmaz. Tarayıcı verilerini temizlerseniz kayıtlar silinebilir.</footer>
@@ -375,7 +393,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
 <script type="module" src="scene-visuals.js?v=0.6.0"></script>
 <script type="module" src="training-scene-editor.js?v=0.1.0"></script>
 <script type="module" src="video-render.js?v=0.3.0"></script>
-<script type="module" src="auth.js?v=1.2.0"></script>
+<script type="module" src="auth.js?v=1.3.0"></script>
 <script type="module" src="video-archive-ui.js?v=0.1.0"></script>
 <script type="module" src="presentation-studio.js?v=0.5.5"></script>
 <script type="module" src="design-studio.js?v=0.1.0"></script>
