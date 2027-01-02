@@ -36,3 +36,18 @@ test("cover palette uses template colors unless valid overrides are supplied", a
   assert.deepEqual(getDesignPalette("rescue"), ["#172b3b", "#e87524", "#f7f1e7"]);
   assert.deepEqual(getDesignPalette("rescue", ["#111111", "invalid", "#eeeeee"]), ["#111111", "#e87524", "#eeeeee"]);
 });
+
+test("design output presets define cover, poster and infographic dimensions", async () => {
+  const { getDesignOutput } = await import("../design-studio.mjs");
+  assert.deepEqual(getDesignOutput("cover"), { id: "cover", label: "Eğitim kapağı", width: 1280, height: 720 });
+  assert.deepEqual(getDesignOutput("poster"), { id: "poster", label: "Eğitim posteri", width: 2480, height: 3508 });
+  assert.deepEqual(getDesignOutput("infographic"), { id: "infographic", label: "Dikey infografik", width: 1080, height: 1920 });
+  assert.equal(getDesignOutput("unknown").id, "cover");
+});
+
+test("poster content is normalized into safe non-empty lines", async () => {
+  const { normalizeDesignContent } = await import("../design-studio.mjs");
+  assert.deepEqual(normalizeDesignContent("  İlk madde\n\nİkinci madde  "), ["İlk madde", "İkinci madde"]);
+  assert.deepEqual(normalizeDesignContent(""), []);
+  assert.equal(normalizeDesignContent("x".repeat(300))[0].length, 180);
+});
