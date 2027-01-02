@@ -393,7 +393,5 @@ window.addEventListener("mst:audio-ready",updateAvailability);
 function updateAvailability(){
   $("renderVideo").disabled=!(window.MSTTTS?.getAudioBlob?.() && document.querySelector("[data-scene-card]"));
 }
-document.addEventListener("click",e=>{if(e.target?.id==="prepare"||e.target?.id==="generateAudio")setTimeout(updateAvailability,500);});
 const observer=new MutationObserver(updateAvailability);
 observer.observe($("preview"),{childList:true,subtree:true});
-setInterval(updateAvailability,1200);
