@@ -12,3 +12,9 @@ export const PAGE_SECTIONS = {
 export function getVisibleSections(page) {
   return PAGE_SECTIONS[page] || PAGE_SECTIONS.home;
 }
+
+export function getAdPlacementForPage(page) {
+  if (page === "design") return "designStudio";
+  if (page === "workshop") return "designWorkshop";
+  return Object.hasOwn(PAGE_SECTIONS, page) ? page : null;
+}
