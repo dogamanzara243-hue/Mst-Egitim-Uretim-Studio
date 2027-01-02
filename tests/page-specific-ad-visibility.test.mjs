@@ -24,3 +24,10 @@ test("navigation toggles each ad slot to match only the active page", async () =
   assert.match(source, /querySelectorAll\(["']\.page-ad-slot\[data-ad-page\]["']\)/);
   assert.match(source, /slot\.hidden\s*=\s*slot\.dataset\.adPage\s*!==\s*adPlacement/);
 });
+
+test("profile and admin views hide page-specific advertisements and return to home placement", async () => {
+  const source = await readFile(new URL("../auth.js", import.meta.url), "utf8");
+  assert.match(source, /function setAdPlacement\(placement\)/);
+  assert.match(source, /setAdPlacement\(null\)/);
+  assert.match(source, /setAdPlacement\(["']home["']\)/);
+});
