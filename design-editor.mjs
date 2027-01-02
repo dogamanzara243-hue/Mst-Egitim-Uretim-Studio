@@ -30,6 +30,8 @@ export function normalizeDesignElement(element, index = 0) {
     width: Math.max(20, number(element?.width, 200)),
     height: Math.max(20, number(element?.height, 100)),
     fontSize: Math.min(180, Math.max(12, number(element?.fontSize, 48))),
+    textAlign: ["left", "center", "right"].includes(element?.textAlign) ? element.textAlign : "left",
+    fontWeight: ["400", "700"].includes(String(element?.fontWeight)) ? String(element.fontWeight) : "700",
     rotation: number(element?.rotation, 0),
     color: /^#[0-9a-f]{6}$/i.test(String(element?.color || "")) ? element.color : "#245b91",
     text: String(element?.text || "").slice(0, 500)
