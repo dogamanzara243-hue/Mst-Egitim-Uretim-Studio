@@ -32,6 +32,7 @@ function showLogin(text = "Oturum açmanız gerekiyor.", isError = false) {
 }
 
 function showProfilePage(session, profile) {
+  window.dispatchEvent(new CustomEvent("mst:profile-opened"));
   const page = document.getElementById("profilePage");
   const menu = document.getElementById("accountMenu");
   if (!page) return;
@@ -67,6 +68,8 @@ function hideProfilePage() {
 }
 
 function showApp(session, profile) {
+  window.MSTCurrentUserId = session.user.id;
+  window.dispatchEvent(new CustomEvent("mst:auth-user", { detail: { userId: session.user.id } }));
   loginScreen.hidden = true;
   appShell.hidden = false;
   const topbar = document.querySelector(".site-topbar");
@@ -257,6 +260,8 @@ function showApp(session, profile) {
       return;
     }
     menu.open = false;
+    window.MSTCurrentUserId = "";
+    window.dispatchEvent(new CustomEvent("mst:auth-user", { detail: { userId: "" } }));
     showLogin("Oturum kapatıldı.");
     form.reset();
   };
