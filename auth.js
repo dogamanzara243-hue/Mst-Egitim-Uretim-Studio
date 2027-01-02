@@ -379,7 +379,7 @@ function showApp(session, profile) {
   });
   adminUserSearch?.addEventListener("input", renderAdminUsers);
   adminUserRoleFilter?.addEventListener("change", renderAdminUsers);
-  adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); loadAdminUsers(); });
+  adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); loadAdminUsers(); loadAdminAnnouncements(); });
   document.getElementById("adminBack")?.addEventListener("click", () => {
     if (!adminPage) return;
     adminPage.hidden = true;
@@ -389,6 +389,8 @@ function showApp(session, profile) {
     document.querySelectorAll("#appShell > footer").forEach(node => { node.hidden = false; });
     history.replaceState(null, "", "#home");
   });
+
+  loadPublicAnnouncements();
 
   const trigger = menu.querySelector(".account-menu-trigger");
   trigger.replaceChildren();
