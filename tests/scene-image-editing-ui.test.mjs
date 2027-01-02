@@ -25,3 +25,15 @@ test("video image bridge initializes and restores the current project when scene
   assert.match(source, /restorePromise\s*=\s*restoreArchivedImages\(\)/);
   assert.match(source, /await restorePromise/);
 });
+
+test("video renderer prefers the edited scene image bridge over the original file input", async () => {
+  const source = await readFile(new URL("../video-render.js", import.meta.url), "utf8");
+  const start = source.indexOf("async function getSceneImageFile");
+  const end = source.indexOf("\nfunction drawScene", start);
+  assert.ok(start >= 0 && end > start, "scene image resolver should be present");
+  const resolver = source.slice(start, end);
+  assert.ok(
+    resolver.indexOf("files?.get?.") < resolver.indexOf("inputFile"),
+    "edited image from MSTSceneVisuals must take priority over the original file input"
+  );
+});

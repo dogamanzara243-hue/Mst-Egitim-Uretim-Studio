@@ -80,11 +80,14 @@ async function decodeSceneImage(file) {
 }
 
 async function getSceneImageFile(card, sceneNumber, files) {
-  const inputFile = card.querySelector("[data-scene-image]")?.files?.[0];
-  if (inputFile) return inputFile;
-
+  // Prefer the edited file held by MSTSceneVisuals. The file input still
+  // contains the original upload after rotate/crop operations, so checking it
+  // first silently discards the user's edits during video rendering.
   const bridgeFile = files?.get?.(String(sceneNumber)) || files?.get?.(String(card.dataset.sceneCard));
   if (bridgeFile) return bridgeFile;
+
+  const inputFile = card.querySelector("[data-scene-image]")?.files?.[0];
+  if (inputFile) return inputFile;
 
   // The scene preview is the visible source of truth when mobile browsers clear
   // the file input after selection or restore a locally archived image.
