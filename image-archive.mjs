@@ -53,14 +53,18 @@ async function withStore(mode, action) {
   });
 }
 
-export async function saveArchivedSceneImage(projectId, sceneNumber, file) {
+export async function saveArchivedSceneImage(projectId, sceneNumber, file, originalFile = file) {
   if (!projectId || !sceneNumber) throw new TypeError("Proje ve sahne bilgisi gerekli.");
   if (!validateSceneImage(file)) throw new TypeError("Yalnızca 10 MB altındaki JPG, PNG veya WebP görseller kaydedilebilir.");
   const id = projectId + "::" + String(sceneNumber);
   await withStore("readwrite", store => store.put({
     id, projectId, sceneNumber: String(sceneNumber),
     name: file.name || "sahne-gorseli",
-    type: file.type, blob: file, updatedAt: Date.now()
+    type: file.type, blob: file,
+    originalName: originalFile?.name || file.name || "sahne-gorseli",
+    originalType: originalFile?.type || file.type,
+    originalBlob: originalFile || file,
+    updatedAt: Date.now()
   }));
 }
 
