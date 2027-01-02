@@ -279,6 +279,11 @@ async function createVideo() {
     recorder.stop();await stopped;
     const blob=new Blob(chunks,{type:recorder.mimeType||mime});
     if(!blob.size)throw new Error("Video dosyası boş oluştu.");
+    window.dispatchEvent(new CustomEvent("mst:video-ready", { detail: {
+      blob,
+      title: $("title")?.value?.trim() || $("course")?.value?.trim() || "Eğitim videosu",
+      source: "studio"
+    }}));
     if(lastUrl)URL.revokeObjectURL(lastUrl);
     lastUrl=URL.createObjectURL(blob);
     const video=$("videoPreview");video.src=lastUrl;video.hidden=false;
