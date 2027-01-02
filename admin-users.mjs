@@ -27,7 +27,7 @@ export function getAdminUserSummary(users) {
 
 function escapeCsvCell(value) {
   const text = String(value ?? "");
-  return /[",\\r\\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
 }
 
 export function exportAdminUsersCsv(users) {
@@ -38,5 +38,5 @@ export function exportAdminUsersCsv(users) {
     user?.user_id || "",
     ({ admin: "Yönetici", instructor: "Eğitmen", user: "Kullanıcı" })[normalizeAdminRole(user?.role)]
   ])];
-  return lines.map(row => row.map(escapeCsvCell).join(",")).join("\\r\\n");
+  return lines.map(row => row.map(escapeCsvCell).join(",")).join("\r\n");
 }
