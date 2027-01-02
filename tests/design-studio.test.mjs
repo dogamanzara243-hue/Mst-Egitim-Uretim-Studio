@@ -51,3 +51,20 @@ test("poster content is normalized into safe non-empty lines", async () => {
   assert.deepEqual(normalizeDesignContent(""), []);
   assert.equal(normalizeDesignContent("x".repeat(300))[0].length, 180);
 });
+
+
+test("poster text wraps long content into readable lines", async () => {
+  const { wrapDesignText } = await import("../design-studio.mjs");
+  assert.deepEqual(wrapDesignText("Ana emniyet noktalarının kontrol edilmesi", 14), [
+    "Ana emniyet", "noktalarının", "kontrol edilmesi"
+  ]);
+});
+
+test("design prompt describes the selected poster or infographic output", async () => {
+  const { buildDesignPrompt } = await import("../design-studio.mjs");
+  const poster = buildDesignPrompt({ outputType: "poster", templateId: "rescue", title: "Afet Farkındalık", content: "Tahliye\nToplanma alanı" });
+  assert.match(poster, /A4 eğitim posteri/);
+  assert.match(poster, /Tahliye/);
+  const infographic = buildDesignPrompt({ outputType: "infographic", templateId: "academic", title: "İş Güvenliği" });
+  assert.match(infographic, /dikey eğitim infografiği/);
+});
