@@ -14,6 +14,10 @@ test("design studio opens as its own standalone page", () => {
   assert.deepEqual(getVisibleSections("design"), ["designStudio"]);
 });
 
+test("professional design workshop opens as its own standalone page", () => {
+  assert.deepEqual(getVisibleSections("workshop"), ["designWorkshop"]);
+});
+
 test("each information page opens as a standalone section", () => {
   for (const page of ["announcements", "about", "contact"]) {
     assert.deepEqual(getVisibleSections(page), ["mainContent", page, "footer"]);
