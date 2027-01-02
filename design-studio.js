@@ -1,10 +1,10 @@
-import { DESIGN_TEMPLATES, getDesignTemplate, getCoverDimensions, buildCoverPrompt } from "./design-studio.mjs";
+import { DESIGN_TEMPLATES, getDesignTemplate, getCoverDimensions, buildCoverPrompt, getDesignPalette } from "./design-studio.mjs";
 
 const byId = id => document.getElementById(id);
 const canvas = byId("designCoverCanvas");
 if (canvas) {
   const ctx = canvas.getContext("2d");
-  const state = { templateId: "academic", image: null, ratio: "16:9" };
+  const state = { templateId: "academic", image: null, ratio: "16:9", palette: getDesignPalette("academic") };
 
   function fitText(text, maxWidth, fontSize, weight = 800) {
     let size = fontSize;
@@ -23,7 +23,7 @@ if (canvas) {
     canvas.height = dimensions.height;
     const w = canvas.width;
     const h = canvas.height;
-    const [base, accent, textColor] = template.colors;
+    const [base, accent, textColor] = state.palette;
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
 
@@ -106,12 +106,20 @@ if (canvas) {
     const button = event.target.closest("[data-design-template]");
     if (!button) return;
     state.templateId = button.dataset.designTemplate;
+    state.palette = getDesignPalette(state.templateId);
+    ["designCoverBaseColor", "designCoverAccentColor", "designCoverTextColor"].forEach((id, index) => { byId(id).value = state.palette[index]; });
     renderTemplateChoices();
     drawCover();
   });
 
   ["designCoverTitle", "designCoverSubtitle", "designCoverInstitution"].forEach(id => {
     byId(id).addEventListener("input", drawCover);
+  });
+  ["designCoverBaseColor", "designCoverAccentColor", "designCoverTextColor"].forEach((id, index) => {
+    byId(id).addEventListener("input", event => {
+      state.palette[index] = event.target.value;
+      drawCover();
+    });
   });
   byId("designCoverRatio").addEventListener("change", event => {
     state.ratio = event.target.value;
@@ -191,6 +199,7 @@ if (canvas) {
   byId("designCoverTitle").addEventListener("input", () => {
     byId("designCoverTitle").dataset.edited = "true";
   });
+  ["designCoverBaseColor", "designCoverAccentColor", "designCoverTextColor"].forEach((id, index) => { byId(id).value = state.palette[index]; });
   renderTemplateChoices();
   drawCover();
 }
