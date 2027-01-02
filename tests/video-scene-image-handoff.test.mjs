@@ -21,3 +21,13 @@ test("video export reports how many scene images were loaded", async () => {
   assert.match(renderer, /imageCount = images\.filter\(Boolean\)\.length/);
   assert.match(renderer, /Sahne görselleri doğrulandı/);
 });
+
+
+test("video export falls back to the already-visible scene preview when file decoding fails on mobile", async () => {
+  const renderer = await readFile(new URL("../video-render.js", import.meta.url), "utf8");
+  assert.match(renderer, /async function decodeSceneImageWithPreviewFallback/);
+  assert.match(renderer, /catch \(fileError\)/);
+  assert.match(renderer, /card\.querySelector\("\[data-image-preview\] img, \.scene-image-preview img"\)/);
+  assert.match(renderer, /return preview;/);
+  assert.match(renderer, /decodeSceneImageWithPreviewFallback\(cards\[i\], file, scene\.sceneNumber\)/);
+});

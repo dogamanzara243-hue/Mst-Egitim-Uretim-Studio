@@ -181,6 +181,34 @@ function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duratio
     (width-margin*2)*Math.min(1,elapsed/Math.max(.1,duration)),Math.max(5,Math.round(height*.006)));
   ctx.restore();
 }
+async function decodeSceneImageWithPreviewFallback(card, file, sceneNumber) {
+  try {
+    return await decodeSceneImage(file);
+  } catch (fileError) {
+    // Mobile browsers can keep a successfully displayed preview while refusing
+    // to decode the same File/Blob again during export. Reuse that decoded image.
+    const preview = card.querySelector("[data-image-preview] img, .scene-image-preview img");
+    if (preview) {
+      try {
+        if (!preview.complete || !preview.naturalWidth) {
+          if (typeof preview.decode === "function") await preview.decode();
+          else await new Promise((resolve, reject) => {
+            preview.onload = resolve;
+            preview.onerror = () => reject(new Error("Sahne önizlemesi yüklenemedi."));
+          });
+        }
+        if (preview.naturalWidth && preview.naturalHeight) {
+          console.warn("Sahne " + sceneNumber + ": dosya çözümlenemedi; ekrandaki önizleme kullanılıyor.", fileError);
+          return preview;
+        }
+      } catch (previewError) {
+        console.warn("Sahne " + sceneNumber + " önizlemesi de çözümlenemedi.", previewError);
+      }
+    }
+    throw fileError;
+  }
+}
+
 async function createVideo() {
   if(busy)return;
   const audioBlob=window.MSTTTS?.getAudioBlob?.();
@@ -209,7 +237,7 @@ async function createVideo() {
       const file=await getSceneImageFile(cards[i], scene.sceneNumber || i + 1, files);
       if(!file)return null;
       try {
-        return await decodeSceneImage(file);
+        return await decodeSceneImageWithPreviewFallback(cards[i], file, scene.sceneNumber);
       } catch (error) {
         console.warn("Sahne " + scene.sceneNumber + " görseli video için çözümlenemedi.", error);
         return null;
