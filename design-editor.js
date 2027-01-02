@@ -1,11 +1,33 @@
-import { getEditorFormat, createDesignElement, clampElementPosition } from "./design-editor.mjs";
+import { getEditorFormat, createDesignElement, clampElementPosition, createHistory, pushHistory, undoHistory, redoHistory } from "./design-editor.mjs";
 
 const $ = id => document.getElementById(id);
 const canvas = $("workshopCanvas");
 if (canvas) {
   const ctx = canvas.getContext("2d");
-  const state = { format: "poster", background: "#f3f6fb", elements: [], selectedId: null, dragging: null };
+  const state = { format: "poster", background: "#f3f6fb", elements: [], selectedId: null, dragging: null, history: null };
   const selected = () => state.elements.find(item => item.id === state.selectedId) || null;
+  const snapshot = () => ({ format: state.format, background: state.background, selectedId: state.selectedId, elements: state.elements.map(({ image, ...item }) => ({ ...item })) });
+  function updateHistoryButtons() {
+    $("workshopUndo").disabled = !state.history?.past.length;
+    $("workshopRedo").disabled = !state.history?.future.length;
+  }
+  function saveHistory() {
+    const next = snapshot();
+    if (JSON.stringify(next) !== JSON.stringify(state.history.present)) state.history = pushHistory(state.history, next);
+    updateHistoryButtons();
+  }
+  function restoreHistory(next) {
+    state.format = next.format; state.background = next.background; state.selectedId = next.selectedId;
+    state.elements = next.elements.map(item => {
+      if (item.type !== "image" || !item.src) return { ...item };
+      const image = new Image(); image.onload = draw; image.src = item.src;
+      return { ...item, image };
+    });
+    const format = getEditorFormat(state.format);
+    canvas.width = format.width; canvas.height = format.height;
+    $("workshopFormat").value = state.format; $("workshopBackground").value = state.background;
+    draw(); updateHistoryButtons();
+  }
 
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
