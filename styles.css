@@ -407,3 +407,7 @@ footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#778
 #workshopCanvas:active{cursor:grabbing}
 .workshop-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px}.workshop-actions span{font-size:.76rem}
 @media(max-width:760px){.workshop-layout{grid-template-columns:1fr}.workshop-properties{order:2}.workshop-canvas-wrap{order:1}.workshop-toolbar>*{flex:1 1 42%}.workshop-toolbar label{min-width:0}.workshop-actions{align-items:stretch;flex-direction:column}.workshop-actions button{width:100%}#workshopCanvas{max-height:62svh}}
+
+.workshop-transform-hint{margin:8px 0 0;color:#64748b;font-size:.7rem}
+#workshopRotation{width:100%;accent-color:#1765b2}
+.workshop-toolbar button:disabled{opacity:.45;cursor:not-allowed}
