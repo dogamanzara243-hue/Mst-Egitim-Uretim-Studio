@@ -100,7 +100,8 @@ if (canvas) {
   canvas.addEventListener("pointerdown", event => {
     const p = point(event), item = hitTest(p);
     state.selectedId = item?.id || null;
-    state.dragging = item ? { id: item.id, dx: p.x - item.x, dy: p.y - item.y } : null;
+    const resize = item && p.x >= item.x + item.width - 24 && p.y >= item.y + item.height - 24;
+    state.dragging = item ? { id: item.id, mode: resize ? "resize" : "move", dx: p.x - item.x, dy: p.y - item.y, startX: p.x, startY: p.y, width: item.width, height: item.height } : null;
     if (item) canvas.setPointerCapture(event.pointerId);
     draw();
   });
@@ -108,11 +109,16 @@ if (canvas) {
     if (!state.dragging) return;
     const item = selected(); if (!item) return;
     const p = point(event);
-    Object.assign(item, clampElementPosition({ ...item, x: p.x - state.dragging.dx, y: p.y - state.dragging.dy }, canvas.width, canvas.height));
+    if (state.dragging.mode === "resize") {
+      item.width = Math.max(20, Math.min(canvas.width - item.x, state.dragging.width + p.x - state.dragging.startX));
+      item.height = Math.max(20, Math.min(canvas.height - item.y, state.dragging.height + p.y - state.dragging.startY));
+    } else {
+      Object.assign(item, clampElementPosition({ ...item, x: p.x - state.dragging.dx, y: p.y - state.dragging.dy }, canvas.width, canvas.height));
+    }
     draw();
   });
-  canvas.addEventListener("pointerup", () => { state.dragging = null; });
-  canvas.addEventListener("pointercancel", () => { state.dragging = null; });
+  canvas.addEventListener("pointerup", () => { if (state.dragging) saveHistory(); state.dragging = null; });
+  canvas.addEventListener("pointercancel", () => { if (state.dragging) saveHistory(); state.dragging = null; });
 
   $("workshopLayers").addEventListener("click", event => {
     const button = event.target.closest("[data-workshop-layer]");
