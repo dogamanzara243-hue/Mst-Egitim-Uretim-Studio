@@ -72,7 +72,7 @@ export function getDesignPalette(templateId, overrides = []) {
 
 const DESIGN_OUTPUTS = {
   cover: { id: "cover", label: "Eğitim kapağı", width: 1280, height: 720 },
-  poster: { id: "poster", label: "Eğitim posteri", width: 2480, height: 3508 },
+  poster: { id: "poster", label: "Eğitim posteri", width: 1240, height: 1754 },
   infographic: { id: "infographic", label: "Dikey infografik", width: 1080, height: 1920 }
 };
 
