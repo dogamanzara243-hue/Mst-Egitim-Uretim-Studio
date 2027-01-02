@@ -72,3 +72,19 @@ test("topmost overlapping design element is selected first", () => {
   ];
   assert.equal(hitTestDesignElement(elements, { x: 50, y: 40 })?.id, "top");
 });
+
+
+test("text formatting defaults to left alignment and regular weight", () => {
+  const element = createDesignElement("text");
+  assert.equal(element.textAlign, "left");
+  assert.equal(element.fontWeight, "700");
+});
+
+test("text formatting normalization accepts supported alignment and weight values", () => {
+  const element = normalizeDesignElement({ type: "text", textAlign: "center", fontWeight: "400" });
+  assert.equal(element.textAlign, "center");
+  assert.equal(element.fontWeight, "400");
+  const invalid = normalizeDesignElement({ type: "text", textAlign: "middle", fontWeight: "900" });
+  assert.equal(invalid.textAlign, "left");
+  assert.equal(invalid.fontWeight, "700");
+});
