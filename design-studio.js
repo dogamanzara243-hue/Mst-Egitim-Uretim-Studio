@@ -106,7 +106,7 @@ if (canvas) {
     }
     if (institution) {
       ctx.font = "700 " + Math.max(20, w * 0.018) + "px system-ui, sans-serif";
-      ctx.fillStyle = template.id === "academic" ? "#245b91" : "#ffffff";
+      ctx.fillStyle = textColor;
       ctx.fillText(institution.slice(0, 70), left, h * (portrait ? 0.91 : 0.9));
     }
     byId("designCoverMeta").textContent = template.name + " · " + getDesignOutput(state.outputType).label + " · " + w + "×" + h;
@@ -186,7 +186,7 @@ if (canvas) {
       link.download = "mst-egitim-" + state.outputType + ".png";
       link.click();
       URL.revokeObjectURL(url);
-      byId("designCoverStatus").textContent = "Kapak PNG olarak indirildi.";
+      byId("designCoverStatus").textContent = getDesignOutput(state.outputType).label + " PNG olarak indirildi.";
     }, "image/png");
   });
 
