@@ -274,7 +274,7 @@ async function createVideo() {
         const sceneElapsed=elapsed-sceneStart;
         const sceneDuration=sceneEnd-sceneStart;
         const transitionType=scenes[index].transition||"fade";
-        const transitionProgress=transitionType==="cut"?1:getTransitionProgress(elapsed,sceneStart,scenes[index].transitionDuration);
+        const transitionProgress=scenes[index].transition==="cut"?1:getTransitionProgress(elapsed,sceneStart,scenes[index].transitionDuration);
         const transition=getTransitionFrame(transitionType,transitionProgress);
         ctx.globalAlpha=1;
         ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
