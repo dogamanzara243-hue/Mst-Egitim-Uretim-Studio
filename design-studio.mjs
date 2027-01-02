@@ -87,3 +87,48 @@ export function normalizeDesignContent(value) {
     .filter(Boolean)
     .slice(0, 8);
 }
+
+
+export function wrapDesignText(value, maxChars = 28) {
+  const limit = Math.max(1, Math.floor(Number(maxChars) || 28));
+  const words = String(value || "").trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    if (word.length > limit) {
+      if (line) lines.push(line), line = "";
+      for (let i = 0; i < word.length; i += limit) lines.push(word.slice(i, i + limit));
+      continue;
+    }
+    const next = line ? line + " " + word : word;
+    if (next.length > limit && line) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+export function buildDesignPrompt({ outputType = "cover", templateId, title, subtitle = "", institution = "", content = "" } = {}) {
+  const template = getDesignTemplate(templateId);
+  const output = getDesignOutput(outputType);
+  const safeTitle = String(title || "Eğitim başlığı").trim();
+  const items = normalizeDesignContent(content);
+  const format = outputType === "poster"
+    ? "A4 eğitim posteri, dikey sayfa düzeni"
+    : outputType === "infographic"
+      ? "dikey eğitim infografiği, adım adım görsel anlatım"
+      : "eğitim videosu kapağı";
+  return [
+    "Türkçe " + format + " tasarla.",
+    "Tasarım tarzı: " + template.promptStyle + ".",
+    "Ana başlık: " + safeTitle + ".",
+    String(subtitle || "").trim() ? "Alt başlık: " + String(subtitle).trim() + "." : "",
+    String(institution || "").trim() ? "Kurum: " + String(institution).trim() + "." : "",
+    items.length ? "İçerik maddeleri: " + items.join("; ") + "." : "",
+    "Okunaklı Türkçe tipografi, net başlık hiyerarşisi, dengeli boşluk ve yüksek kontrast kullan.",
+    "Metinleri taşırma, üst üste bindirme veya kırpma; her maddeyi ayrı ve okunabilir yerleştir.",
+    "Yazım hatası, uydurma logo, sahte kurum arması veya gerçek dışı teknik bilgi kullanma."
+  ].filter(Boolean).join(" ");
+}
