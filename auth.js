@@ -3,7 +3,7 @@ import { getAccountInitial, getAccountDisplayName } from "./account-menu.mjs";
 import { normalizeDisplayName, getProfileDisplayName, getLoginErrorMessage, getSignupErrorMessage, buildProfileMetadata } from "./account-profile.mjs?v=0.9.0";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import { canAccessAdminCenter, getAdminRoleLabel, normalizeAdminRole } from "./admin-access.mjs?v=0.1.0";
-import { filterAdminUsers, getAdminUserSummary } from "./admin-users.mjs?v=0.1.0";
+import { filterAdminUsers, getAdminUserSummary, exportAdminUsersCsv } from "./admin-users.mjs?v=0.2.0";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const loginScreen = document.getElementById("loginScreen");
@@ -168,6 +168,19 @@ function showApp(session, profile) {
     }
   };
   document.getElementById("refreshAdminUsers")?.addEventListener("click", loadAdminUsers);
+  document.getElementById("exportAdminUsers")?.addEventListener("click", () => {
+    if (!canAccessAdminCenter(profile.role) || !adminUsersCache.length) return;
+    const csv = "\\uFEFF" + exportAdminUsersCsv(adminUsersCache);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "mst-kullanici-listesi-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  });
   adminUserSearch?.addEventListener("input", renderAdminUsers);
   adminUserRoleFilter?.addEventListener("change", renderAdminUsers);
   adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); loadAdminUsers(); });
