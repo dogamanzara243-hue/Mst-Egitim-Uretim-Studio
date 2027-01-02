@@ -392,6 +392,12 @@ enhanceSceneCards();
 // Read-only bridge for the local video renderer. Files remain in this browser tab.
 window.MSTSceneVisuals = {
   getFiles: async () => {
+    // The video renderer may be opened after scene cards are rebuilt or if the
+    // scenes-ready event fired before this module finished initializing.
+    // Resolve the project lazily and make one final archive-restore attempt
+    // before exposing the image map to the renderer.
+    if (!archiveProjectId) archiveProjectId = currentArchiveProjectId();
+    if (!restoreInProgress) restorePromise = restoreArchivedImages();
     await restorePromise;
     return new Map([...selectedImages].map(([number, item]) => [number, item.file]));
   }
