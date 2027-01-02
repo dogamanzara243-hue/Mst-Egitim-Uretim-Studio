@@ -46,7 +46,7 @@ if (canvas) {
       } else if (item.type === "image" && item.image) ctx.drawImage(item.image, 0, 0, item.width, item.height);
       else if (item.type === "text") {
         ctx.fillStyle = item.color; ctx.font = (item.fontWeight || "700") + " " + item.fontSize + "px system-ui, sans-serif"; ctx.textBaseline = "top"; ctx.textAlign = item.textAlign || "left";
-        String(item.text || "").split("\\n").forEach((line, index) => ctx.fillText(line, item.textAlign === "center" ? item.width / 2 : item.textAlign === "right" ? item.width : 0, index * item.fontSize * 1.2, item.width));
+        String(item.text || "").split("\n").forEach((line, index) => ctx.fillText(line, item.textAlign === "center" ? item.width / 2 : item.textAlign === "right" ? item.width : 0, index * item.fontSize * 1.2, item.width));
       }
       if (item.id === state.selectedId) {
         ctx.strokeStyle = "#e87524"; ctx.lineWidth = Math.max(3, canvas.width / 300);
