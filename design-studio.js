@@ -1,0 +1,196 @@
+import { DESIGN_TEMPLATES, getDesignTemplate, getCoverDimensions, buildCoverPrompt } from "./design-studio.mjs";
+
+const byId = id => document.getElementById(id);
+const canvas = byId("designCoverCanvas");
+if (canvas) {
+  const ctx = canvas.getContext("2d");
+  const state = { templateId: "academic", image: null, ratio: "16:9" };
+
+  function fitText(text, maxWidth, fontSize, weight = 800) {
+    let size = fontSize;
+    ctx.font = weight + " " + size + "px system-ui, sans-serif";
+    while (ctx.measureText(text).width > maxWidth && size > 24) {
+      size -= 2;
+      ctx.font = weight + " " + size + "px system-ui, sans-serif";
+    }
+    return size;
+  }
+
+  function drawCover() {
+    const template = getDesignTemplate(state.templateId);
+    const dimensions = getCoverDimensions(state.ratio);
+    canvas.width = dimensions.width;
+    canvas.height = dimensions.height;
+    const w = canvas.width;
+    const h = canvas.height;
+    const [base, accent, textColor] = template.colors;
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+
+    if (state.image) {
+      const imageRatio = state.image.width / state.image.height;
+      const targetRatio = w / h;
+      let sx = 0, sy = 0, sw = state.image.width, sh = state.image.height;
+      if (imageRatio > targetRatio) {
+        sw = state.image.height * targetRatio;
+        sx = (state.image.width - sw) / 2;
+      } else {
+        sh = state.image.width / targetRatio;
+        sy = (state.image.height - sh) / 2;
+      }
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(state.image, sx, sy, sw, sh, 0, 0, w, h);
+      ctx.restore();
+    }
+
+    const portrait = h > w;
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = 0.96;
+    if (portrait) {
+      ctx.fillRect(0, h * 0.68, w, h * 0.32);
+      ctx.fillRect(w * 0.09, h * 0.12, w * 0.018, h * 0.42);
+    } else {
+      ctx.fillRect(0, h * 0.78, w, h * 0.22);
+      ctx.fillRect(w * 0.07, h * 0.17, w * 0.014, h * 0.48);
+    }
+    ctx.globalAlpha = 1;
+
+    const title = byId("designCoverTitle").value.trim() || "EĞİTİM BAŞLIĞI";
+    const subtitle = byId("designCoverSubtitle").value.trim();
+    const institution = byId("designCoverInstitution").value.trim();
+    const left = w * (portrait ? 0.14 : 0.11);
+    const maxWidth = w * (portrait ? 0.76 : 0.79);
+    const titleSize = fitText(title.toLocaleUpperCase("tr-TR"), maxWidth, portrait ? 64 : 76);
+    ctx.fillStyle = textColor;
+    ctx.font = "800 " + titleSize + "px system-ui, sans-serif";
+    ctx.textBaseline = "middle";
+    const words = title.toLocaleUpperCase("tr-TR").split(/\s+/);
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const next = line ? line + " " + word : word;
+      if (line && ctx.measureText(next).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else line = next;
+    }
+    if (line) lines.push(line);
+    const lineHeight = titleSize * 1.18;
+    const titleY = h * (portrait ? 0.31 : 0.37);
+    lines.slice(0, portrait ? 5 : 3).forEach((part, index) => {
+      ctx.fillText(part, left, titleY + index * lineHeight);
+    });
+    const subtitleY = titleY + Math.min(lines.length, portrait ? 5 : 3) * lineHeight + 22;
+    if (subtitle) {
+      ctx.font = "500 " + Math.max(24, titleSize * 0.38) + "px system-ui, sans-serif";
+      ctx.fillText(subtitle.slice(0, 90), left, Math.min(subtitleY, h * 0.72));
+    }
+    if (institution) {
+      ctx.font = "700 " + Math.max(20, w * 0.018) + "px system-ui, sans-serif";
+      ctx.fillStyle = template.id === "academic" ? "#245b91" : "#ffffff";
+      ctx.fillText(institution.slice(0, 70), left, h * (portrait ? 0.91 : 0.9));
+    }
+    byId("designCoverMeta").textContent = template.name + " · " + state.ratio + " · " + w + "×" + h;
+  }
+
+  function renderTemplateChoices() {
+    byId("designTemplateChoices").innerHTML = DESIGN_TEMPLATES.map(template =>
+      '<button type="button" class="design-template-choice' + (template.id === state.templateId ? ' selected' : '') + '" data-design-template="' + template.id + '">' +
+      '<span class="design-template-swatch" style="--template-base:' + template.colors[0] + ';--template-accent:' + template.colors[1] + '"></span>' +
+      '<b>' + template.name + '</b><small>' + template.description + '</small></button>'
+    ).join("");
+  }
+
+  byId("designTemplateChoices").addEventListener("click", event => {
+    const button = event.target.closest("[data-design-template]");
+    if (!button) return;
+    state.templateId = button.dataset.designTemplate;
+    renderTemplateChoices();
+    drawCover();
+  });
+
+  ["designCoverTitle", "designCoverSubtitle", "designCoverInstitution"].forEach(id => {
+    byId(id).addEventListener("input", drawCover);
+  });
+  byId("designCoverRatio").addEventListener("change", event => {
+    state.ratio = event.target.value;
+    drawCover();
+  });
+  byId("designCoverImage").addEventListener("change", event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+      byId("designCoverStatus").textContent = "Lütfen JPG, PNG veya WebP görsel seçin.";
+      event.target.value = "";
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      state.image = image;
+      URL.revokeObjectURL(url);
+      drawCover();
+      byId("designCoverStatus").textContent = "Görsel kapak önizlemesine eklendi.";
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      byId("designCoverStatus").textContent = "Görsel açılamadı. Başka bir dosya deneyin.";
+    };
+    image.src = url;
+  });
+
+  byId("designDownloadCover").addEventListener("click", () => {
+    drawCover();
+    canvas.toBlob(blob => {
+      if (!blob) {
+        byId("designCoverStatus").textContent = "Kapak dosyası oluşturulamadı.";
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "mst-egitim-kapak.png";
+      link.click();
+      URL.revokeObjectURL(url);
+      byId("designCoverStatus").textContent = "Kapak PNG olarak indirildi.";
+    }, "image/png");
+  });
+
+  byId("designGeneratePrompt").addEventListener("click", () => {
+    byId("designAiPrompt").value = buildCoverPrompt({
+      templateId: state.templateId,
+      title: byId("designCoverTitle").value,
+      subtitle: byId("designCoverSubtitle").value,
+      institution: byId("designCoverInstitution").value
+    });
+    byId("designAiPromptPanel").hidden = false;
+    byId("designCoverStatus").textContent = "Yapay zekâ görsel araçlarında kullanabileceğiniz tasarım komutu hazırlandı.";
+  });
+
+  byId("designCopyPrompt").addEventListener("click", async () => {
+    const prompt = byId("designAiPrompt").value;
+    try {
+      await navigator.clipboard.writeText(prompt);
+      byId("designCoverStatus").textContent = "Tasarım komutu panoya kopyalandı.";
+    } catch {
+      byId("designAiPrompt").focus();
+      byId("designAiPrompt").select();
+      byId("designCoverStatus").textContent = "Metni seçtik. Kopyalamak için telefonunuzdaki Kopyala seçeneğini kullanın.";
+    }
+  });
+
+  const courseTitle = byId("title");
+  if (courseTitle) {
+    byId("designCoverTitle").value = courseTitle.value;
+    courseTitle.addEventListener("input", () => {
+      if (!byId("designCoverTitle").dataset.edited) byId("designCoverTitle").value = courseTitle.value;
+      drawCover();
+    });
+  }
+  byId("designCoverTitle").addEventListener("input", () => {
+    byId("designCoverTitle").dataset.edited = "true";
+  });
+  renderTemplateChoices();
+  drawCover();
+}
