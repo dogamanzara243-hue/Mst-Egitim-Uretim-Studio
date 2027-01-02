@@ -22,3 +22,17 @@ test("AI visual prompt includes the selected style and user supplied title", () 
   assert.match(prompt, /afet ve arama kurtarma/);
   assert.match(prompt, /Temel bilgiler/);
 });
+
+test("custom cover colors accept valid hex values and fall back safely", async () => {
+  const { normalizeDesignColor } = await import("../design-studio.mjs");
+  assert.equal(normalizeDesignColor("#12aBcF", "#000000"), "#12aBcF");
+  assert.equal(normalizeDesignColor("#abc", "#000000"), "#abc");
+  assert.equal(normalizeDesignColor("red", "#123456"), "#123456");
+  assert.equal(normalizeDesignColor("#12345", "#654321"), "#654321");
+});
+
+test("cover palette uses template colors unless valid overrides are supplied", async () => {
+  const { getDesignPalette } = await import("../design-studio.mjs");
+  assert.deepEqual(getDesignPalette("rescue"), ["#172b3b", "#e87524", "#f7f1e7"]);
+  assert.deepEqual(getDesignPalette("rescue", ["#111111", "invalid", "#eeeeee"]), ["#111111", "#e87524", "#eeeeee"]);
+});
