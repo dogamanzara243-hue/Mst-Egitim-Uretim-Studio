@@ -1,4 +1,4 @@
-import { DESIGN_TEMPLATES, getDesignTemplate, getCoverDimensions, buildCoverPrompt, getDesignPalette, getDesignOutput, normalizeDesignContent } from "./design-studio.mjs";
+import { DESIGN_TEMPLATES, getDesignTemplate, getCoverDimensions, buildCoverPrompt, buildDesignPrompt, getDesignPalette, getDesignOutput, normalizeDesignContent, wrapDesignText } from "./design-studio.mjs";
 
 const byId = id => document.getElementById(id);
 const canvas = byId("designCoverCanvas");
@@ -91,17 +91,28 @@ if (canvas) {
     if (isPoster) {
       const items = normalizeDesignContent(byId("designCoverContent").value);
       const itemSize = Math.max(22, Math.min(38, w * 0.026));
-      ctx.font = "600 " + itemSize + "px system-ui, sans-serif";
-      ctx.fillStyle = textColor;
-      const startY = Math.max(subtitleY + (subtitle ? 64 : 20), h * 0.48);
+      const itemLineHeight = itemSize * 1.35;
+      const itemGap = itemSize * 0.7;
+      const contentTop = Math.max(subtitleY + (subtitle ? 64 : 20), h * 0.45);
+      const contentBottom = h * 0.81;
+      const availableHeight = Math.max(itemLineHeight, contentBottom - contentTop);
+      const lineCapacity = Math.max(1, Math.floor(availableHeight / (itemLineHeight + itemGap)));
+      const allLines = items.map(item => wrapDesignText(item, Math.max(12, Math.floor((maxWidth - 54) / (itemSize * 0.55)))));
+      const totalLines = allLines.reduce((sum, lines) => sum + lines.length, 0);
+      const scale = totalLines > lineCapacity ? Math.max(0.68, Math.sqrt(lineCapacity / totalLines)) : 1;
+      const fontSize = Math.max(18, Math.floor(itemSize * scale));
+      const lineHeight = fontSize * 1.35;
+      const gap = fontSize * 0.7;
+      ctx.font = "600 " + fontSize + "px system-ui, sans-serif";
+      let y = contentTop + fontSize * 0.35;
       items.forEach((item, index) => {
-        const y = startY + index * itemSize * 1.65;
-        if (y < h * 0.81) {
-          ctx.fillStyle = accent;
-          ctx.beginPath(); ctx.arc(left + 8, y, Math.max(5, itemSize * 0.12), 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = textColor;
-          ctx.fillText(item, left + 30, y, maxWidth - 30);
-        }
+        const lines = wrapDesignText(item, Math.max(12, Math.floor((maxWidth - 54) / (fontSize * 0.55))));
+        if (y + lines.length * lineHeight > contentBottom) return;
+        ctx.fillStyle = accent;
+        ctx.beginPath(); ctx.arc(left + 8, y, Math.max(5, fontSize * 0.12), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = textColor;
+        lines.forEach((part, lineIndex) => ctx.fillText(part, left + 30, y + lineIndex * lineHeight, maxWidth - 30));
+        y += lines.length * lineHeight + gap;
       });
     }
     if (institution) {
@@ -191,12 +202,21 @@ if (canvas) {
   });
 
   byId("designGeneratePrompt").addEventListener("click", () => {
-    byId("designAiPrompt").value = buildCoverPrompt({
-      templateId: state.templateId,
-      title: byId("designCoverTitle").value,
-      subtitle: byId("designCoverSubtitle").value,
-      institution: byId("designCoverInstitution").value
-    });
+    byId("designAiPrompt").value = state.outputType === "cover"
+      ? buildCoverPrompt({
+          templateId: state.templateId,
+          title: byId("designCoverTitle").value,
+          subtitle: byId("designCoverSubtitle").value,
+          institution: byId("designCoverInstitution").value
+        })
+      : buildDesignPrompt({
+          outputType: state.outputType,
+          templateId: state.templateId,
+          title: byId("designCoverTitle").value,
+          subtitle: byId("designCoverSubtitle").value,
+          institution: byId("designCoverInstitution").value,
+          content: byId("designCoverContent").value
+        });
     byId("designAiPromptPanel").hidden = false;
     byId("designCoverStatus").textContent = "Yapay zekâ görsel araçlarında kullanabileceğiniz tasarım komutu hazırlandı.";
   });
