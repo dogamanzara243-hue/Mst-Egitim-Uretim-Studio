@@ -29,7 +29,7 @@ test("admin user export creates escaped CSV without exposing email addresses", a
     { user_id: "1", display_name: 'Ayşe "A"', role: "admin", email: "private@example.com" },
     { user_id: "2", display_name: "Mehmet, Kaya", role: "instructor" }
   ]);
-  assert.match(csv, /^Ad Soyad,Kullanıcı Kimliği,Rol\\r?\\n/);
+  assert.ok(csv.startsWith("Ad Soyad,Kullanıcı Kimliği,Rol\r\n"));
   assert.match(csv, /"Ayşe ""A""",1,Yönetici/);
   assert.match(csv, /"Mehmet, Kaya",2,Eğitmen/);
   assert.doesNotMatch(csv, /private@example.com/);
