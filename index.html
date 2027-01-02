@@ -258,6 +258,52 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
     </aside>
   </div>
   
+<section id="designStudio" class="design-studio panel" aria-labelledby="designStudioTitle">
+  <div class="wizard-heading">
+    <span>EK MODÜL · EĞİTİM TASARIM MERKEZİ</span>
+    <h2 id="designStudioTitle">Hazır şablonlar ve kapak tasarımı</h2>
+    <p>Askerî, afet ve arama kurtarma, akademik veya infografik tasarım seçin. Telefonunuzdan görsel ekleyip kapak dosyanızı hazırlayın.</p>
+  </div>
+  <div class="design-studio-grid">
+    <div>
+      <h3>1. Eğitim tasarım şablonu</h3>
+      <div id="designTemplateChoices" class="design-template-choices" aria-label="Eğitim tasarım şablonları"></div>
+      <p class="tiny muted">Şablon seçimi kapak tasarımının renk ve görsel dilini değiştirir; mevcut video sahnelerinizi değiştirmez.</p>
+      <h3 class="design-section-subtitle">2. Kapak bilgileri</h3>
+      <label for="designCoverTitle">Ana başlık</label>
+      <input id="designCoverTitle" maxlength="100" value="Eğitim başlığı">
+      <label for="designCoverSubtitle">Alt başlık</label>
+      <input id="designCoverSubtitle" maxlength="120" placeholder="Örn. Temel kavramlar ve uygulama">
+      <label for="designCoverInstitution">Kurum / birim adı (isteğe bağlı)</label>
+      <input id="designCoverInstitution" maxlength="70" placeholder="Kurum veya birim">
+      <label for="designCoverImage">Telefondan kapak görseli ekle</label>
+      <input id="designCoverImage" type="file" accept="image/jpeg,image/png,image/webp">
+      <label for="designCoverRatio">Kapak boyutu</label>
+      <select id="designCoverRatio">
+        <option value="16:9">YouTube yatay · 16:9</option>
+        <option value="9:16">Dikey · 9:16</option>
+        <option value="1:1">Kare · 1:1</option>
+      </select>
+      <div class="design-actions">
+        <button id="designDownloadCover" class="primary" type="button">PNG kapak indir</button>
+        <button id="designGeneratePrompt" class="secondary" type="button">AI görsel komutu hazırla</button>
+      </div>
+      <div id="designAiPromptPanel" hidden class="design-prompt-panel">
+        <label for="designAiPrompt">Yapay zekâ görsel üretim komutu</label>
+        <textarea id="designAiPrompt" rows="5" readonly></textarea>
+        <button id="designCopyPrompt" class="secondary" type="button">Komutu kopyala</button>
+        <p class="tiny muted">Bu araç görsel üretim komutunu hazırlar. Gerçek yapay zekâ görsel üretimi için ayrıca bir görsel üretim servisi bağlantısı gerekir.</p>
+      </div>
+    </div>
+    <div class="design-preview-panel">
+      <h3>Kapak önizlemesi</h3>
+      <canvas id="designCoverCanvas" width="1280" height="720" aria-label="Hazırlanan eğitim kapağı önizlemesi"></canvas>
+      <p id="designCoverMeta" class="tiny muted" aria-live="polite"></p>
+      <p id="designCoverStatus" class="muted" role="status">Kapak tasarımınız hazır. Düzenlemeler anında önizlenir.</p>
+    </div>
+  </div>
+</section>
+
 <section id="presentation" class="presentation-studio panel" aria-labelledby="presentationTitle">
   <div class="wizard-heading">
     <span>EK MODÜL · SUNUMDAN VİDEO</span>
@@ -309,6 +355,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
 <script type="module" src="auth.js?v=1.2.0"></script>
 <script type="module" src="video-archive-ui.js?v=0.1.0"></script>
 <script type="module" src="presentation-studio.js?v=0.5.5"></script>
+<script type="module" src="design-studio.js?v=0.1.0"></script>
 <script src="wizard.js?v=0.1.9"></script>
 </body>
 </html>
