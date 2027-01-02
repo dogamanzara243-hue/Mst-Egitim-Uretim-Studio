@@ -17,3 +17,14 @@ test("workshop editor uses pointer events for touch and mouse movement", async (
   assert.match(source, /pointermove/);
   assert.match(source, /toBlob/);
 });
+
+test("workshop exposes undo redo rotation and corner resize controls", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const source = await readFile(new URL("../design-editor.js", import.meta.url), "utf8");
+  assert.match(html, /id="workshopUndo"/);
+  assert.match(html, /id="workshopRedo"/);
+  assert.match(html, /id="workshopRotation"/);
+  assert.match(source, /undoHistory/);
+  assert.match(source, /redoHistory/);
+  assert.match(source, /mode: resize \? "resize" : "move"/);
+});
