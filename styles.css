@@ -316,3 +316,8 @@ footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#778
 .scene-image-crop-actions{display:flex;gap:9px;margin-top:14px}
 .scene-image-crop-actions button{flex:1}
 @media(max-width:420px){.scene-image-edit-tools{grid-template-columns:1fr 1fr}.scene-image-edit-tools [data-crop-image]{grid-column:1/-1}.scene-image-crop-dialog{padding:12px}}
+
+.subtitle-output-choice { margin: 0 0 16px; padding: 14px; border: 1px solid var(--line, #d7e0ea); border-radius: 12px; background: var(--surface, #f7f9fc); }
+.subtitle-output-choice label { display: block; margin-bottom: 8px; font-weight: 700; }
+.subtitle-output-choice select { width: 100%; }
+.subtitle-output-choice p { margin: 8px 0 0; }

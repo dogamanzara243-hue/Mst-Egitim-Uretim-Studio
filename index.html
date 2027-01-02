@@ -196,7 +196,15 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
         <div class="wizard-heading"><span>ADIM 05 / 05</span><h2>Video montaj stüdyosu</h2><p>Ses, sahneler ve altyazı zamanlamasını birleştirerek video çıktısı oluşturun.</p></div>
         <section class="video-export-panel" aria-labelledby="videoExportTitle">
           <div class="export-summary"><div><b id="exportTitle">Ders videosu</b><span id="exportMeta" class="muted">Sahne ve ses bilgileri hazırlanıyor</span></div><span class="tag">WebM</span></div>
-          <div class="subtitle-style-controls" aria-labelledby="subtitleStyleTitle">
+          <div class="subtitle-output-choice">
+            <label for="includeSubtitles">Videoya altyazı eklensin mi?</label>
+            <select id="includeSubtitles">
+              <option value="on" selected>Altyazılı video</option>
+              <option value="off">Altyazısız video</option>
+            </select>
+            <p class="tiny muted">Bu seçim yalnızca videonun üzerine yazılan altyazıyı etkiler. Seslendirme ve ayrı SRT indirme özelliği korunur.</p>
+          </div>
+          <div id="subtitleStyleControls" class="subtitle-style-controls" aria-labelledby="subtitleStyleTitle">
             <h3 id="subtitleStyleTitle">Altyazı görünümü</h3>
             <div class="two">
               <div><label for="subtitleSize">Yazı boyutu</label><select id="subtitleSize"><option value="18">Küçük</option><option value="22" selected>Orta</option><option value="26">Büyük</option><option value="30">Çok büyük</option></select></div>
