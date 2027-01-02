@@ -45,8 +45,8 @@ if (canvas) {
         } else ctx.fillRect(0, 0, item.width, item.height);
       } else if (item.type === "image" && item.image) ctx.drawImage(item.image, 0, 0, item.width, item.height);
       else if (item.type === "text") {
-        ctx.fillStyle = item.color; ctx.font = "700 " + item.fontSize + "px system-ui, sans-serif"; ctx.textBaseline = "top";
-        String(item.text || "").split("\n").forEach((line, index) => ctx.fillText(line, 0, index * item.fontSize * 1.2, item.width));
+        ctx.fillStyle = item.color; ctx.font = (item.fontWeight || "700") + " " + item.fontSize + "px system-ui, sans-serif"; ctx.textBaseline = "top"; ctx.textAlign = item.textAlign || "left";
+        String(item.text || "").split("\n").forEach((line, index) => ctx.fillText(line, item.textAlign === "center" ? item.width / 2 : item.textAlign === "right" ? item.width : 0, index * item.fontSize * 1.2, item.width));
       }
       if (item.id === state.selectedId) {
         ctx.strokeStyle = "#e87524"; ctx.lineWidth = Math.max(3, canvas.width / 300);
@@ -68,14 +68,14 @@ if (canvas) {
 
   function syncProperties() {
     const item = selected();
-    ["workshopText", "workshopColor", "workshopFontSize", "workshopRotation", "workshopWidth", "workshopHeight", "workshopDelete"].forEach(id => { $(id).disabled = !item; });
+    ["workshopText", "workshopColor", "workshopFontSize", "workshopTextAlign", "workshopFontWeight", "workshopRotation", "workshopWidth", "workshopHeight", "workshopDelete"].forEach(id => { $(id).disabled = !item; });
     $("workshopText").disabled = !item || item.type !== "text";
-    $("workshopFontSize").disabled = !item || item.type !== "text";
+    $("workshopFontSize").disabled = !item || item.type !== "text";\n    $("workshopTextAlign").disabled = !item || item.type !== "text";\n    $("workshopFontWeight").disabled = !item || item.type !== "text";
     if (!item) return;
     $("workshopText").value = document.activeElement === $("workshopText") ? $("workshopText").value : (item.text || "");
     $("workshopColor").value = item.color || "#245b91";
     $("workshopFontSize").value = item.fontSize || 48;
-    $("workshopFontSizeValue").textContent = item.fontSize || 48;
+    $("workshopFontSizeValue").textContent = item.fontSize || 48;\n    $("workshopTextAlign").value = item.textAlign || "left";\n    $("workshopFontWeight").value = item.fontWeight || "700";
     $("workshopRotation").value = Math.max(-180, Math.min(180, Number(item.rotation) || 0));
     $("workshopRotationValue").textContent = (Number(item.rotation) || 0) + "°";
     $("workshopWidth").value = item.width; $("workshopWidth").max = canvas.width;
@@ -138,7 +138,7 @@ if (canvas) {
   $("workshopText").addEventListener("input", event => { const item = selected(); if (item) { item.text = event.target.value; draw(); } });
   $("workshopColor").addEventListener("input", event => { const item = selected(); if (item) { item.color = event.target.value; draw(); } });
   $("workshopFontSize").addEventListener("input", event => { const item = selected(); if (item) { item.fontSize = Number(event.target.value); draw(); } });
-  $("workshopFontSize").addEventListener("change", saveHistory);
+  $("workshopFontSize").addEventListener("change", saveHistory);\n  $("workshopTextAlign").addEventListener("change", event => { const item = selected(); if (item) { item.textAlign = event.target.value; draw(); saveHistory(); } });\n  $("workshopFontWeight").addEventListener("change", event => { const item = selected(); if (item) { item.fontWeight = event.target.value; draw(); saveHistory(); } });
   $("workshopRotation").addEventListener("input", event => { const item = selected(); if (item) { item.rotation = Number(event.target.value); $("workshopRotationValue").textContent = item.rotation + "°"; draw(); } });
   $("workshopRotation").addEventListener("change", saveHistory);
   $("workshopWidth").addEventListener("input", event => { const item = selected(); if (item) { item.width = Number(event.target.value); draw(); } });
