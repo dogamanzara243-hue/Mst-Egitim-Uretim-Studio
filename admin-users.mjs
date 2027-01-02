@@ -24,3 +24,19 @@ export function getAdminUserSummary(users) {
     return summary;
   }, { total: 0, admins: 0, instructors: 0, users: 0 });
 }
+
+function escapeCsvCell(value) {
+  const text = String(value ?? "");
+  return /[",\\r\\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+}
+
+export function exportAdminUsersCsv(users) {
+  const rows = Array.isArray(users) ? users : [];
+  const header = ["Ad Soyad", "Kullanıcı Kimliği", "Rol"];
+  const lines = [header, ...rows.map(user => [
+    user?.display_name || "İsimsiz kullanıcı",
+    user?.user_id || "",
+    ({ admin: "Yönetici", instructor: "Eğitmen", user: "Kullanıcı" })[normalizeAdminRole(user?.role)]
+  ])];
+  return lines.map(row => row.map(escapeCsvCell).join(",")).join("\\r\\n");
+}
