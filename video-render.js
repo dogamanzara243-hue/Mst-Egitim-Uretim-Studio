@@ -1,7 +1,7 @@
 import { buildSceneTimings } from "./audio-timeline.mjs";
 import { getKenBurnsTransform, getTransitionProgress, normalizeTransitionDuration } from "./scene-motion.mjs";
 import { getImageFitRect, getSceneLayout } from "./video-layout.mjs";
-import { getActiveSubtitle } from "./video-subtitles.mjs";
+import { getActiveSubtitle, isSubtitleEnabled } from "./video-subtitles.mjs";
 import { normalizeSubtitleStyle } from "./subtitle-style.mjs";
 import { stopRecorderSafely } from "./media-recorder-safety.mjs";
 const $ = id => document.getElementById(id);
@@ -224,6 +224,7 @@ async function createVideo() {
     }
     setStatus("Sahne görselleri doğrulandı: " + sceneImageReport + " Video hazırlanıyor…");
     const cues=window.MSTTTS?.getCues?.()||[];
+    const subtitlesEnabled=isSubtitleEnabled($("includeSubtitles")?.value);
     audioContext=new (window.AudioContext||window.webkitAudioContext)();
     await audioContext.resume();
     const audioData=await audioBlob.arrayBuffer();
@@ -265,10 +266,10 @@ async function createVideo() {
           const previousStart=starts[index-1]||0;
           const previousEnd=Math.max(previousStart+.1,ends[index-1]||sceneStart);
           drawScene(ctx,scenes[index-1],images[index-1],index-1,scenes.length,width,height,
-            Math.min(previousEnd-previousStart,elapsed-previousStart),previousEnd-previousStart,(cues.length ? getActiveSubtitle(cues,elapsed,index-1) : null));
+            Math.min(previousEnd-previousStart,elapsed-previousStart),previousEnd-previousStart,(subtitlesEnabled ? (cues.length ? getActiveSubtitle(cues,elapsed,index-1) : null) : ""));
         }
         ctx.globalAlpha=fade;
-        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,(cues.length ? getActiveSubtitle(cues,elapsed,index) : null));
+        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,(subtitlesEnabled ? (cues.length ? getActiveSubtitle(cues,elapsed,index) : null) : ""));
         ctx.globalAlpha=1;
         const percent=Math.min(100,Math.floor(elapsed/duration*100));
         progress.value=percent;
@@ -303,6 +304,13 @@ async function createVideo() {
     busy=false;button.disabled=false;
   }
 }
+function updateSubtitleOutputChoice(){
+  const enabled=isSubtitleEnabled($("includeSubtitles")?.value);
+  const controls=$("subtitleStyleControls");
+  if(controls)controls.hidden=!enabled;
+}
+$("includeSubtitles")?.addEventListener("change",updateSubtitleOutputChoice);
+updateSubtitleOutputChoice();
 function updateSubtitleStylePreview(){
   const preview=$("subtitleStylePreview");
   if(!preview)return;
