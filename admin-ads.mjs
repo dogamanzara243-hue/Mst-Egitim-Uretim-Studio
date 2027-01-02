@@ -1,4 +1,4 @@
-const AD_PLACEMENTS = new Set(["homepage"]);
+const AD_PLACEMENTS = new Set(["home", "studio", "presentation", "designStudio", "designWorkshop", "announcements", "about", "contact"]);
 const AD_STATUSES = new Set(["draft", "published"]);
 
 export function isSafeAdUrl(value) {
@@ -16,7 +16,9 @@ export function normalizeAdPayload(input = {}) {
   const description = typeof input.description === "string" ? input.description.trim() : "";
   const imageUrl = typeof input.image_url === "string" ? input.image_url.trim() : "";
   const targetUrl = typeof input.target_url === "string" ? input.target_url.trim() : "";
-  const placement = input.placement;
+  const placements = Array.isArray(input.placements)
+    ? [...new Set(input.placements.filter(value => typeof value === "string"))]
+    : [];
   const status = input.status;
 
   if (title.length < 3 || title.length > 120) {
@@ -28,8 +30,8 @@ export function normalizeAdPayload(input = {}) {
   if (!isSafeAdUrl(imageUrl) || !isSafeAdUrl(targetUrl)) {
     throw new Error("Görsel ve hedef bağlantısı geçerli HTTP veya HTTPS URL olmalıdır.");
   }
-  if (!AD_PLACEMENTS.has(placement)) {
-    throw new Error("Geçersiz reklam konumu.");
+  if (!placements.length || placements.some(value => !AD_PLACEMENTS.has(value))) {
+    throw new Error("En az bir geçerli sayfa konumu seçmelisiniz.");
   }
   if (!AD_STATUSES.has(status)) {
     throw new Error("Geçersiz reklam durumu.");
@@ -40,7 +42,18 @@ export function normalizeAdPayload(input = {}) {
     description,
     image_url: imageUrl,
     target_url: targetUrl,
-    placement,
+    placements,
     status
   };
 }
+
+export const AD_PAGE_LABELS = Object.freeze({
+  home: "Ana sayfa",
+  studio: "Eğitim üretim stüdyosu",
+  presentation: "Sunumdan video",
+  designStudio: "Eğitim Tasarım Stüdyosu",
+  designWorkshop: "Profesyonel Tasarım Atölyesi",
+  announcements: "Duyurular",
+  about: "Hakkımızda",
+  contact: "İletişim"
+});
