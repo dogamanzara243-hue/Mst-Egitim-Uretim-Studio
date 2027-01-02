@@ -118,6 +118,24 @@
     </div>
     <p class="tiny muted">Bu ekranda e-posta ve hassas hesap bilgileri gösterilmez. Rol değiştirme işlemleri güvenlik doğrulaması tamamlanana kadar kapalıdır.</p>
   </section>
+  <section class="admin-panel admin-announcements-panel" aria-labelledby="adminAnnouncementsTitle">
+    <div class="admin-panel-head"><div><span class="section-kicker">İÇERİK YÖNETİMİ</span><h2 id="adminAnnouncementsTitle">Duyuru Yönetimi</h2></div><button id="refreshAdminAnnouncements" class="secondary" type="button">Duyuruları yenile</button></div>
+    <form id="adminAnnouncementForm" class="admin-announcement-form">
+      <input id="adminAnnouncementId" type="hidden">
+      <label for="adminAnnouncementTitle">Duyuru başlığı</label>
+      <input id="adminAnnouncementTitle" maxlength="160" required placeholder="Duyuru başlığı">
+      <label for="adminAnnouncementBody">Duyuru açıklaması</label>
+      <textarea id="adminAnnouncementBody" rows="4" maxlength="5000" required placeholder="Duyuru metnini yazın"></textarea>
+      <div class="admin-announcement-fields">
+        <label for="adminAnnouncementCategory">Kategori<select id="adminAnnouncementCategory"><option value="Bilgi">Bilgi</option><option value="Sistem">Sistem</option><option value="Eğitim">Eğitim</option><option value="Bakım">Bakım</option></select></label>
+        <label for="adminAnnouncementStatus">Durum<select id="adminAnnouncementStatus"><option value="draft">Taslak</option><option value="published">Yayınla</option></select></label>
+      </div>
+      <div class="admin-user-actions"><button id="saveAdminAnnouncement" class="primary" type="submit">Duyuruyu kaydet</button><button id="cancelAdminAnnouncementEdit" class="secondary" type="button">Formu temizle</button></div>
+    </form>
+    <p id="adminAnnouncementsStatus" class="muted" role="status" aria-live="polite">Duyuru kayıtları yüklenmeye hazır.</p>
+    <div id="adminAnnouncementsList" class="admin-announcements-list"><p class="muted">Duyurular yüklenmedi.</p></div>
+    <p class="tiny muted">Duyuru yönetimi için Supabase migration dosyasının SQL Editor üzerinden uygulanması gerekir. Yalnızca yönetici rolü kayıt ekleyebilir, düzenleyebilir veya silebilir.</p>
+  </section>
 </section>
 <main id="mainContent" class="wrap wizard-wrap">
   <section id="studio" class="studio-intro"><div><span class="section-kicker">ANA ÜRETİM ALANI</span><h2>Video üretim stüdyosu</h2><p>Ders fikrinden tamamlanmış eğitim videosuna beş adımda ilerleyin.</p></div><span class="studio-pill">5 adımlı üretim</span></section>
@@ -295,7 +313,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
   </div>
 </section>
 
-  <section id="announcements" class="info-section panel"><span class="section-kicker">BİLGİLENDİRME</span><h2>Duyurular</h2><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Stüdyo özellikleri</b><p>Seslendirme, sahne görselleri, altyazı ve sunumdan video araçları aynı çalışma alanında kullanılabilir. Yeni özellikler mevcut üretim akışını koruyacak şekilde aşamalı olarak eklenir.</p></div><span class="announcement-label">SİSTEM</span></div><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Çalışma ve dosya güvenliği</b><p>Tarayıcı üzerinde yürütülen işlemlerde dosyalarınız cihazınızda işlenir. Önemli çıktı dosyalarınızı ayrıca indirip saklayın.</p></div><span class="announcement-label">BİLGİ</span></div></section>
+  <section id="announcements" class="info-section panel"><span class="section-kicker">BİLGİLENDİRME</span><h2>Duyurular</h2><div id="publicAnnouncementsList"><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Stüdyo özellikleri</b><p>Seslendirme, sahne görselleri, altyazı ve sunumdan video araçları aynı çalışma alanında kullanılabilir. Yeni özellikler mevcut üretim akışını koruyacak şekilde aşamalı olarak eklenir.</p></div><span class="announcement-label">SİSTEM</span></div><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Çalışma ve dosya güvenliği</b><p>Tarayıcı üzerinde yürütülen işlemlerde dosyalarınız cihazınızda işlenir. Önemli çıktı dosyalarınızı ayrıca indirip saklayın.</p></div><span class="announcement-label">BİLGİ</span></div></div></section>
   <section id="about" class="info-section about-section panel"><span class="section-kicker">MST EĞİTİM ÜRETİM STÜDYOSU</span><h2>Hakkımızda</h2><p>MST Eğitim Üretim Stüdyosu; eğitim metinlerini, seslendirmeleri, görsel sahneleri, altyazıları ve sunumları tek bir dijital çalışma alanında bir araya getirmek amacıyla geliştirilen bir içerik üretim platformudur.</p><p>Hedefimiz, teknik bilgi gereksinimini azaltan, mobil cihazlarda da kullanılabilen ve eğitim materyali üretimini adım adım kolaylaştıran bir deneyim sunmaktır.</p><div class="about-feature-grid"><div><b>01 · Üretim</b><span>Metin, ses ve video araçları</span></div><div><b>02 · Esneklik</b><span>Slayt ve sahne düzenleme</span></div><div><b>03 · Erişilebilirlik</b><span>Telefon ve tablet uyumlu</span></div></div></section>
   <section id="contact" class="info-section contact-section panel"><span class="section-kicker">BİZE ULAŞIN</span><h2>İletişim ve geri bildirim</h2><p>Stüdyoda karşılaştığınız sorunları veya geliştirilmesini istediğiniz özellikleri paylaşarak platformun gelişimine katkıda bulunabilirsiniz.</p><div class="contact-note"><span>✉</span><div><b>Geri bildirim</b><small>İletişim kanalı yöneticinin kurumsal iletişim bilgileriyle ayrıca tanımlanabilir. Bu alanda doğrulanmamış bir e-posta adresi yayımlanmamıştır.</small></div></div></section>
   <footer>Giriş sistemi ve Supabase bağlantısı korunur. Sahne görselleri bu cihazın tarayıcı arşivinde saklanır; başka cihazlara otomatik aktarılmaz. Tarayıcı verilerini temizlerseniz kayıtlar silinebilir.</footer>
