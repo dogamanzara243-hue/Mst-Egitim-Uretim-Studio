@@ -29,3 +29,29 @@ test("element positions remain inside the canvas", () => {
   assert.equal(element.x, 700);
   assert.equal(element.y, 1173);
 });
+
+import { createHistory, pushHistory, undoHistory, redoHistory } from "../design-editor.mjs";
+
+test("design history supports undo and redo without mutating previous states", () => {
+  let history = createHistory({ title: "A", elements: [] });
+  history = pushHistory(history, { title: "B", elements: [{ id: "one" }] });
+  assert.deepEqual(undoHistory(history).present, { title: "A", elements: [] });
+  assert.deepEqual(redoHistory(history).present, { title: "B", elements: [{ id: "one" }] });
+  assert.equal(history.present.title, "B");
+});
+
+test("new edits after undo discard the redo branch", () => {
+  let history = createHistory({ value: 1 });
+  history = pushHistory(history, { value: 2 });
+  history = undoHistory(history);
+  history = pushHistory(history, { value: 3 });
+  assert.equal(history.present.value, 3);
+  assert.equal(redoHistory(history).present.value, 3);
+});
+
+test("rotation is normalized to a finite angle", () => {
+  const element = normalizeDesignElement({ type: "rect", rotation: 450 });
+  assert.equal(element.rotation, 450);
+  const invalid = normalizeDesignElement({ type: "rect", rotation: "bad" });
+  assert.equal(invalid.rotation, 0);
+});
