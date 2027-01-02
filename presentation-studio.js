@@ -420,6 +420,11 @@ async function createPresentationVideo() {
     await waitFor(stopped, "Video kaydını sonlandırma", 15000);
     const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
     if (!blob.size) throw new Error("Video dosyası boş oluştu.");
+    window.dispatchEvent(new CustomEvent("mst:video-ready", { detail: {
+      blob,
+      title: "Sunum videosu · " + (timeline.length || 0) + " slayt",
+      source: "presentation"
+    }}));
     if (lastVideoUrl) URL.revokeObjectURL(lastVideoUrl);
     lastVideoUrl = URL.createObjectURL(blob);
     const video = $("presentationVideoPreview");
