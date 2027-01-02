@@ -56,7 +56,7 @@ test("poster content is normalized into safe non-empty lines", async () => {
 test("poster text wraps long content into readable lines", async () => {
   const { wrapDesignText } = await import("../design-studio.mjs");
   assert.deepEqual(wrapDesignText("Ana emniyet noktalarının kontrol edilmesi", 14), [
-    "Ana emniyet", "noktalarının", "kontrol edilmesi"
+    "Ana emniyet", "noktalarının", "kontrol", "edilmesi"
   ]);
 });
 
