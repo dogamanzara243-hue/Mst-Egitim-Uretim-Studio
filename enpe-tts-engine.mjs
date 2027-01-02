@@ -53,6 +53,19 @@ export async function releaseEnpeModelsExcept(mode) {
     ENGINES.delete(directory);
   }
 }
+// Create ONNX sessions transactionally: if any model fails, release the sessions already opened.
+export async function createSessionsSafely(createSession, models, options) {
+  const sessions = [];
+  try {
+    for (const model of models) sessions.push(await createSession(model, options));
+    return sessions;
+  } catch (error) {
+    await Promise.all(sessions.map(async session => {
+      try { await session.release(); } catch {}
+    }));
+    throw error;
+  }
+}
 async function loadEngine(directory, onProgress = () => {}) {
   if (ENGINES.has(directory)) return ENGINES.get(directory);
   const ort = await getOrt();
@@ -64,9 +77,11 @@ async function loadEngine(directory, onProgress = () => {}) {
   onProgress("vocos", 0.7); const vocBuffer = await fetchBuf(`${BASE}/${directory}/vocos_spec.onnx`);
   onProgress("onnx", 0.82); await tick();
   const options = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
-  const enc = await ort.InferenceSession.create(new Uint8Array(encBuffer), options);
-  const dec = await ort.InferenceSession.create(new Uint8Array(decBuffer), options);
-  const voc = await ort.InferenceSession.create(new Uint8Array(vocBuffer), options);
+  const [enc, dec, voc] = await createSessionsSafely(
+    (buffer, sessionOptions) => ort.InferenceSession.create(new Uint8Array(buffer), sessionOptions),
+    [encBuffer, decBuffer, vocBuffer],
+    options
+  );
   const stoi = Object.fromEntries(cfg.vocab.map((character, index) => [character, index]));
   const engine = { cfg, enc, dec, voc, stoi, mean: new Float32Array(cfg.mel_mean), std: new Float32Array(cfg.mel_std), ort };
   ENGINES.set(directory, engine); onProgress("ready", 1); return engine;
