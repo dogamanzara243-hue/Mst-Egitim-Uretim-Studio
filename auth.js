@@ -240,7 +240,6 @@ function showApp(session, profile) {
     announcementForm?.reset();
     const id = document.getElementById("adminAnnouncementId");
     if (id) id.value = "";
-    document.querySelectorAll('input[name="adminAdPlacement"]').forEach(input => { input.checked = false; });
     const save = document.getElementById("saveAdminAnnouncement");
     if (save) save.textContent = "Duyuruyu kaydet";
   };
