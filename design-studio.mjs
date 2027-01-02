@@ -57,3 +57,14 @@ export function buildCoverPrompt({ templateId, title, subtitle = "", institution
     "Başlık metnini görselin içinde doğru ve eksiksiz yaz."
   ].filter(Boolean).join(" ");
 }
+
+
+export function normalizeDesignColor(value, fallback) {
+  const color = String(value || "").trim();
+  return /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(color) ? color : fallback;
+}
+
+export function getDesignPalette(templateId, overrides = []) {
+  const defaults = getDesignTemplate(templateId).colors;
+  return defaults.map((fallback, index) => normalizeDesignColor(overrides[index], fallback));
+}
