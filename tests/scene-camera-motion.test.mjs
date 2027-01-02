@@ -13,8 +13,8 @@ test("camera motion accepts only supported scene modes", () => {
 test("camera motion modes produce stable transforms without changing legacy default", () => {
   const legacy = getKenBurnsTransform(0.5, 0);
   assert.deepEqual(getKenBurnsTransform(0.5, 0, "none"), { scale: 1, offsetX: 0, offsetY: 0 });
-  assert.ok(getKenBurnsTransform(1, 0, "zoom-in").scale > 1);
-  assert.ok(getKenBurnsTransform(1, 0, "zoom-out").scale < 1);
+  assert.ok(getKenBurnsTransform(1, 0, "zoom-in").scale > getKenBurnsTransform(0, 0, "zoom-in").scale);
+  assert.ok(getKenBurnsTransform(0, 0, "zoom-out").scale > getKenBurnsTransform(1, 0, "zoom-out").scale);
   assert.notEqual(getKenBurnsTransform(1, 0, "pan").offsetX, 0);
   assert.deepEqual(legacy, getKenBurnsTransform(0.5, 0));
 });
