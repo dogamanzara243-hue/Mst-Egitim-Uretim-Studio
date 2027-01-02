@@ -177,6 +177,192 @@ function showApp(session, profile) {
       if (refresh) refresh.disabled = false;
     }
   };
+  const announcementStatus = document.getElementById("adminAnnouncementsStatus");
+  const announcementList = document.getElementById("adminAnnouncementsList");
+  const announcementForm = document.getElementById("adminAnnouncementForm");
+  let announcementCache = [];
+
+  const renderPublicAnnouncements = rows => {
+    const target = document.getElementById("publicAnnouncementsList");
+    if (!target) return;
+    target.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Şu anda yayınlanmış duyuru bulunmuyor.";
+      target.append(empty);
+      return;
+    }
+    for (const item of rows) {
+      const article = document.createElement("article");
+      article.className = "announcement-item";
+      const bullet = document.createElement("span");
+      bullet.className = "announcement-bullet";
+      bullet.textContent = "●";
+      const content = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = item.title || "Duyuru";
+      const body = document.createElement("p");
+      body.textContent = item.body || "";
+      content.append(title, body);
+      const category = document.createElement("span");
+      category.className = "announcement-label";
+      category.textContent = String(item.category || "BİLGİ").toLocaleUpperCase("tr-TR");
+      article.append(bullet, content, category);
+      target.append(article);
+    }
+  };
+
+  const loadPublicAnnouncements = async () => {
+    try {
+      const { data, error } = await supabase.from("studio_announcements")
+        .select("id,title,body,category,published_at")
+        .eq("status", "published")
+        .order("published_at", { ascending: false });
+      if (error) throw error;
+      renderPublicAnnouncements(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.warn("Yayınlanmış duyurular alınamadı:", error?.message || error);
+    }
+  };
+
+  const resetAnnouncementForm = () => {
+    announcementForm?.reset();
+    const id = document.getElementById("adminAnnouncementId");
+    if (id) id.value = "";
+    const save = document.getElementById("saveAdminAnnouncement");
+    if (save) save.textContent = "Duyuruyu kaydet";
+  };
+
+  const renderAdminAnnouncements = () => {
+    if (!announcementList) return;
+    announcementList.replaceChildren();
+    if (!announcementCache.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Henüz duyuru kaydı bulunmuyor.";
+      announcementList.append(empty);
+      return;
+    }
+    for (const item of announcementCache) {
+      const card = document.createElement("article");
+      card.className = "admin-announcement-card";
+      const heading = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = item.title;
+      const meta = document.createElement("small");
+      meta.textContent = (item.category || "Bilgi") + " · " + (item.status === "published" ? "Yayında" : "Taslak");
+      heading.append(title, meta);
+      const body = document.createElement("p");
+      body.textContent = item.body;
+      const actions = document.createElement("div");
+      actions.className = "admin-user-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "secondary";
+      edit.textContent = "Düzenle";
+      edit.addEventListener("click", () => {
+        document.getElementById("adminAnnouncementId").value = item.id;
+        document.getElementById("adminAnnouncementTitle").value = item.title;
+        document.getElementById("adminAnnouncementBody").value = item.body;
+        document.getElementById("adminAnnouncementCategory").value = item.category || "Bilgi";
+        document.getElementById("adminAnnouncementStatus").value = item.status;
+        document.getElementById("saveAdminAnnouncement").textContent = "Değişiklikleri kaydet";
+        announcementForm?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "secondary";
+      remove.textContent = "Sil";
+      remove.addEventListener("click", async () => {
+        if (!canAccessAdminCenter(profile.role) || !window.confirm("Bu duyuruyu silmek istediğinize emin misiniz?")) return;
+        remove.disabled = true;
+        try {
+          const { error } = await supabase.from("studio_announcements").delete().eq("id", item.id);
+          if (error) throw error;
+          await loadAdminAnnouncements();
+          await loadPublicAnnouncements();
+        } catch (error) {
+          if (announcementStatus) {
+            announcementStatus.textContent = "Duyuru silinemedi: " + (error?.message || "Bilinmeyen hata");
+            announcementStatus.dataset.state = "error";
+          }
+        } finally {
+          remove.disabled = false;
+        }
+      });
+      actions.append(edit, remove);
+      card.append(heading, body, actions);
+      announcementList.append(card);
+    }
+  };
+
+  const loadAdminAnnouncements = async () => {
+    if (!canAccessAdminCenter(profile.role) || !announcementStatus) return;
+    const refresh = document.getElementById("refreshAdminAnnouncements");
+    if (refresh) refresh.disabled = true;
+    announcementStatus.textContent = "Duyurular yükleniyor…";
+    try {
+      const { data, error } = await supabase.from("studio_announcements")
+        .select("id,title,body,category,status,created_at,published_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      announcementCache = Array.isArray(data) ? data : [];
+      renderAdminAnnouncements();
+      announcementStatus.textContent = "Duyurular güncellendi.";
+      announcementStatus.dataset.state = "success";
+    } catch (error) {
+      announcementCache = [];
+      renderAdminAnnouncements();
+      announcementStatus.textContent = "Duyurular alınamadı. Önce supabase/migrations/20270102150000_admin_announcements.sql dosyasını Supabase SQL Editor'de çalıştırın. Teknik bilgi: " + (error?.message || "Bilinmeyen hata");
+      announcementStatus.dataset.state = "error";
+    } finally {
+      if (refresh) refresh.disabled = false;
+    }
+  };
+
+  announcementForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!canAccessAdminCenter(profile.role)) return;
+    const save = document.getElementById("saveAdminAnnouncement");
+    const id = document.getElementById("adminAnnouncementId").value;
+    const title = document.getElementById("adminAnnouncementTitle").value.trim();
+    const body = document.getElementById("adminAnnouncementBody").value.trim();
+    const status = document.getElementById("adminAnnouncementStatus").value;
+    const payload = {
+      title,
+      body,
+      category: document.getElementById("adminAnnouncementCategory").value,
+      status,
+      updated_at: new Date().toISOString(),
+      published_at: status === "published" ? new Date().toISOString() : null
+    };
+    if (title.length < 3 || body.length < 5) {
+      announcementStatus.textContent = "Başlık en az 3, açıklama en az 5 karakter olmalıdır.";
+      announcementStatus.dataset.state = "error";
+      return;
+    }
+    save.disabled = true;
+    announcementStatus.textContent = "Duyuru kaydediliyor…";
+    try {
+      const result = id
+        ? await supabase.from("studio_announcements").update(payload).eq("id", id)
+        : await supabase.from("studio_announcements").insert({ ...payload, created_by: session.user.id });
+      if (result.error) throw result.error;
+      resetAnnouncementForm();
+      await loadAdminAnnouncements();
+      await loadPublicAnnouncements();
+    } catch (error) {
+      announcementStatus.textContent = "Duyuru kaydedilemedi: " + (error?.message || "Bilinmeyen hata");
+      announcementStatus.dataset.state = "error";
+    } finally {
+      save.disabled = false;
+    }
+  });
+
+  document.getElementById("cancelAdminAnnouncementEdit")?.addEventListener("click", resetAnnouncementForm);
+  document.getElementById("refreshAdminAnnouncements")?.addEventListener("click", loadAdminAnnouncements);
+
   document.getElementById("refreshAdminUsers")?.addEventListener("click", loadAdminUsers);
   document.getElementById("exportAdminUsers")?.addEventListener("click", () => {
     if (!canAccessAdminCenter(profile.role) || !adminUsersCache.length) return;
