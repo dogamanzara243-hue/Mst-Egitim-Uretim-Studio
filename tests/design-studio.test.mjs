@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DESIGN_TEMPLATES, getDesignTemplate, buildCoverPrompt, getCoverDimensions } from "../design-studio.mjs";
+
+test("design studio exposes the four education template categories", () => {
+  assert.deepEqual(DESIGN_TEMPLATES.map(item => item.id), ["military", "rescue", "academic", "infographic"]);
+});
+
+test("unknown template safely falls back to the academic template", () => {
+  assert.equal(getDesignTemplate("not-real").id, "academic");
+});
+
+test("cover dimensions support landscape, portrait and square formats", () => {
+  assert.deepEqual(getCoverDimensions("16:9"), { width: 1280, height: 720 });
+  assert.deepEqual(getCoverDimensions("9:16"), { width: 720, height: 1280 });
+  assert.deepEqual(getCoverDimensions("1:1"), { width: 1080, height: 1080 });
+});
+
+test("AI visual prompt includes the selected style and user supplied title", () => {
+  const prompt = buildCoverPrompt({ templateId: "rescue", title: "Afet Farkındalık Eğitimi", subtitle: "Temel bilgiler" });
+  assert.match(prompt, /Afet Farkındalık Eğitimi/);
+  assert.match(prompt, /afet ve arama kurtarma/);
+  assert.match(prompt, /Temel bilgiler/);
+});
