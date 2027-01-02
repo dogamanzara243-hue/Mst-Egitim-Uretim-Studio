@@ -372,3 +372,9 @@ footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#778
 .design-prompt-panel button{width:100%;margin-top:8px}
 @media(max-width:760px){.design-studio-grid{grid-template-columns:minmax(0,1fr)}.design-preview-panel{position:static;order:-1}}
 @media(max-width:480px){.design-page-header{padding:18px 15px}.design-template-choices{grid-template-columns:minmax(0,1fr)}.design-actions{flex-direction:column}.design-actions button{width:100%}}
+
+
+.design-color-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:8px 0 12px}
+.design-color-controls label{display:grid;gap:6px;margin:0;font-size:.76rem;font-weight:700;color:#40546a}
+.design-color-controls input[type=color]{width:100%;height:44px;min-height:44px;padding:4px;border:1px solid #d5dfeb;border-radius:9px;background:#fff;cursor:pointer}
+@media(max-width:480px){.design-color-controls{grid-template-columns:1fr}.design-color-controls label{grid-template-columns:1fr 64px;align-items:center}.design-color-controls input[type=color]{height:40px}}
