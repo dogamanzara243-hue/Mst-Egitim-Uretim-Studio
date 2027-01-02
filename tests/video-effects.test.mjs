@@ -21,3 +21,12 @@ test("slide and zoom transitions move smoothly and clamp progress", () => {
   assert.equal(getTransitionFrame("zoom", 1).scale, 1);
   assert.equal(getTransitionFrame("unknown", 0.5).alpha, 0.5);
 });
+
+test("all supported transition types return bounded animation values", () => {
+  for (const type of ["fade", "cut", "slide-left", "slide-right", "zoom"]) {
+    const frame = getTransitionFrame(type, 0.4);
+    assert.ok(frame.alpha >= 0 && frame.alpha <= 1);
+    assert.ok(frame.scale >= 1 && frame.scale <= 1.08);
+    assert.ok(Math.abs(frame.offsetX) <= 1);
+  }
+});
