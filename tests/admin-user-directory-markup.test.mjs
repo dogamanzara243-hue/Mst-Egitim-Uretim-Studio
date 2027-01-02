@@ -7,6 +7,11 @@ test("admin page contains the controls required by the user directory", async ()
   for (const id of [
     "adminUsersTitle",
     "refreshAdminUsers",
+    "exportAdminUsers",
+    "adminTotalUsers",
+    "adminCountAdmins",
+    "adminCountInstructors",
+    "adminCountUsers",
     "adminUsersStatus",
     "adminUserSummary",
     "adminUserSearch",
