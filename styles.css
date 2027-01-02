@@ -321,3 +321,6 @@ footer{margin:32px 0 18px;padding:20px 0;border-top:1px solid #dce5ef;color:#778
 .subtitle-output-choice label { display: block; margin-bottom: 8px; font-weight: 700; }
 .subtitle-output-choice select { width: 100%; }
 .subtitle-output-choice p { margin: 8px 0 0; }
+
+
+.video-audio-options{margin:0 0 16px;padding:15px;border:1px solid #dce5ef;border-radius:13px;background:#f8fafc}.video-audio-options h3{margin:0 0 12px;color:#20354e;font-size:1rem}.video-audio-options input[type=file]{width:100%;min-height:42px;padding:8px}.video-audio-options input[type=range]{padding:0;accent-color:#1765b2}.video-audio-options output{float:right;color:#1765b2;font-variant-numeric:tabular-nums}

@@ -4,6 +4,7 @@ import { getImageFitRect, getSceneLayout } from "./video-layout.mjs";
 import { getActiveSubtitle, isSubtitleEnabled } from "./video-subtitles.mjs";
 import { normalizeSubtitleStyle } from "./subtitle-style.mjs";
 import { stopRecorderSafely } from "./media-recorder-safety.mjs";
+import { getTransitionFrame, normalizeMusicVolume } from "./video-effects.mjs";
 const $ = id => document.getElementById(id);
 let lastUrl = null, busy = false;
 
@@ -112,8 +113,8 @@ async function getSceneImageFile(card, sceneNumber, files) {
   return null;
 }
 
-function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration,subtitleText=null) {
-  ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
+function drawScene(ctx,scene,image,sceneIndex,total,width,height,elapsed,duration,subtitleText=null,clearBackground=true) {
+  if(clearBackground){ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);}
   const layout=getSceneLayout(width,height);
   const {margin,imageY,imageHeight,panelY,panelHeight}=layout;
   const boxX=margin,boxY=imageY,boxW=width-margin*2,boxH=imageHeight;
@@ -191,7 +192,7 @@ async function createVideo() {
   busy=true;const button=$("renderVideo");button.disabled=true;
   const progress=$("videoProgress");progress.hidden=false;progress.value=0;
   const progressText=$("videoProgressText");if(progressText){progressText.hidden=false;progressText.textContent="Video hazırlanıyor…";}
-  let audioContext, recorder, stream;
+  let audioContext, recorder, stream, backgroundSource;
   try {
     setStatus("Sahne görselleri arşivden ve yüklenen dosyalardan alınıyor…");
     const scenes=cards.map(card=>({
@@ -239,6 +240,18 @@ async function createVideo() {
     const videoStream=canvas.captureStream(24);
     const audioDestination=audioContext.createMediaStreamDestination();
     const source=audioContext.createBufferSource();source.buffer=decoded;source.connect(audioDestination);
+    const musicFile=$("backgroundMusicFile")?.files?.[0];
+    if(musicFile) {
+      const musicBytes=await musicFile.arrayBuffer();
+      const musicBuffer=await audioContext.decodeAudioData(musicBytes);
+      backgroundSource=audioContext.createBufferSource();
+      backgroundSource.buffer=musicBuffer;
+      backgroundSource.loop=true;
+      const musicGain=audioContext.createGain();
+      musicGain.gain.value=normalizeMusicVolume(Number($("backgroundMusicVolume")?.value)/100);
+      backgroundSource.connect(musicGain);
+      musicGain.connect(audioDestination);
+    }
     stream=new MediaStream([...videoStream.getVideoTracks(),...audioDestination.stream.getAudioTracks()]);
     const chunks=[];
     recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.min(5000000,width*height*3)});
@@ -250,6 +263,7 @@ async function createVideo() {
     setStatus("Video oluşturuluyor. Sayfayı kapatmayın; işlem telefonunuzda sürüyor…");
     recorder.start(1000);
     source.start();
+    backgroundSource?.start();
     const startTime=performance.now();
     await new Promise((resolve,reject)=>{
       function frame(){
@@ -259,18 +273,27 @@ async function createVideo() {
         const sceneStart=starts[index]||0, sceneEnd=Math.max(sceneStart+.1,ends[index]||duration);
         const sceneElapsed=elapsed-sceneStart;
         const sceneDuration=sceneEnd-sceneStart;
-        const fade=scenes[index].transition==="cut"?1:getTransitionProgress(elapsed,sceneStart,scenes[index].transitionDuration);
+        const transitionType=scenes[index].transition||"fade";
+        const transitionProgress=scenes[index].transition==="cut"?1:getTransitionProgress(elapsed,sceneStart,scenes[index].transitionDuration);
+        const transition=getTransitionFrame(transitionType,transitionProgress);
         ctx.globalAlpha=1;
         ctx.fillStyle="#101c2c";ctx.fillRect(0,0,width,height);
-        if(index>0 && fade<1) {
+        if(index>0 && transitionProgress<1) {
           const previousStart=starts[index-1]||0;
           const previousEnd=Math.max(previousStart+.1,ends[index-1]||sceneStart);
           drawScene(ctx,scenes[index-1],images[index-1],index-1,scenes.length,width,height,
             Math.min(previousEnd-previousStart,elapsed-previousStart),previousEnd-previousStart,(subtitlesEnabled ? (cues.length ? getActiveSubtitle(cues,elapsed,index-1) : null) : ""));
         }
-        ctx.globalAlpha=fade;
-        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,(subtitlesEnabled ? (cues.length ? getActiveSubtitle(cues,elapsed,index) : null) : ""));
-        ctx.globalAlpha=1;
+        ctx.save();
+        ctx.globalAlpha=transition.alpha;
+        if(transition.offsetX) ctx.translate(transition.offsetX*width,0);
+        if(transition.scale!==1) {
+          ctx.translate(width/2,height/2);
+          ctx.scale(transition.scale,transition.scale);
+          ctx.translate(-width/2,-height/2);
+        }
+        drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,(subtitlesEnabled ? (cues.length ? getActiveSubtitle(cues,elapsed,index) : null) : ""),false);
+        ctx.restore();
         const percent=Math.min(100,Math.floor(elapsed/duration*100));
         progress.value=percent;
         if(progressText)progressText.textContent=`%${percent} · Sahne ${index + 1}/${scenes.length}`;
@@ -299,6 +322,7 @@ async function createVideo() {
     console.error(error);if(progressText)progressText.textContent="İşlem tamamlanamadı. Ayrıntı için hata mesajını kontrol edin.";setStatus("Video oluşturulamadı: "+(error.message||error),true);
   } finally {
     stopRecorderSafely(recorder);
+    try { backgroundSource?.stop(); } catch {}
     stream?.getTracks().forEach(track=>track.stop());
     await audioContext?.close().catch(()=>{});
     busy=false;button.disabled=false;
@@ -328,6 +352,13 @@ function updateSubtitleStylePreview(){
 }
 ["subtitleSize","subtitlePosition","subtitleColor","subtitleBackground"].forEach(id=>$(id)?.addEventListener("change",updateSubtitleStylePreview));
 updateSubtitleStylePreview();
+function updateBackgroundMusicVolumeLabel(){
+  const value=Number($("backgroundMusicVolume")?.value)||0;
+  const output=$("backgroundMusicVolumeValue");
+  if(output) output.textContent=value+"%";
+}
+$("backgroundMusicVolume")?.addEventListener("input",updateBackgroundMusicVolumeLabel);
+updateBackgroundMusicVolumeLabel();
 $("renderVideo").addEventListener("click",createVideo);
 window.addEventListener("mst:audio-cleared",updateAvailability);
 window.addEventListener("mst:audio-ready",updateAvailability);

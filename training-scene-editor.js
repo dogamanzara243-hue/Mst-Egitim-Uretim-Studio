@@ -8,7 +8,7 @@ function addSceneControls(card) {
   controls.dataset.trainingSceneControls = "";
   controls.innerHTML = `
     <div class="training-scene-control"><label>Sahne süresi (saniye)<input type="number" min="1" max="600" step="1" value="${estimated}" data-training-duration></label></div>
-    <div class="training-scene-control"><label>Sahne geçişi<select data-training-transition><option value="fade">Yumuşak geçiş</option><option value="cut">Doğrudan kesme</option></select></label></div>`;
+    <div class="training-scene-control"><label>Sahne geçişi<select data-training-transition><option value="fade">Yumuşak geçiş</option><option value="cut">Doğrudan kesme</option><option value="slide-left">Sağa kayarak giriş</option><option value="slide-right">Sola kayarak giriş</option><option value="zoom">Yakınlaşarak giriş</option></select></label></div>`;
   const visual = card.querySelector(".scene-visual");
   if (visual) visual.before(controls); else card.append(controls);
 }
