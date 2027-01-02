@@ -187,6 +187,7 @@ async function createVideo() {
   if(!mime || !HTMLCanvasElement.prototype.captureStream){setStatus("Bu tarayıcı video kaydını desteklemiyor. Chrome'un güncel sürümünü deneyin.",true);return;}
   busy=true;const button=$("renderVideo");button.disabled=true;
   const progress=$("videoProgress");progress.hidden=false;progress.value=0;
+  const progressText=$("videoProgressText");if(progressText){progressText.hidden=false;progressText.textContent="Video hazırlanıyor…";}
   let audioContext, recorder, stream;
   try {
     setStatus("Sahne görselleri arşivden ve yüklenen dosyalardan alınıyor…");
@@ -266,7 +267,9 @@ async function createVideo() {
         ctx.globalAlpha=fade;
         drawScene(ctx,scenes[index],images[index],index,scenes.length,width,height,sceneElapsed,sceneDuration,(cues.length ? getActiveSubtitle(cues,elapsed,index) : null));
         ctx.globalAlpha=1;
-        progress.value=Math.round(elapsed/duration*100);
+        const percent=Math.min(100,Math.floor(elapsed/duration*100));
+        progress.value=percent;
+        if(progressText)progressText.textContent=`%${percent} · Sahne ${index + 1}/${scenes.length}`;
         if(elapsed>=duration){resolve();return;}
         requestAnimationFrame(frame);
       }
@@ -281,9 +284,10 @@ async function createVideo() {
     const video=$("videoPreview");video.src=lastUrl;video.hidden=false;
     const link=$("downloadVideo");link.href=lastUrl;link.download="mst-egitim-video.webm";link.textContent="WebM videoyu indir";link.hidden=false;
     progress.value=100;
+    if(progressText)progressText.textContent="Tamamlandı · %100 · "+scenes.length+" sahne işlendi.";
     setStatus("Video hazır. Biçim: "+(recorder.mimeType||mime)+" · Süre: "+Math.floor(duration/60)+" dk "+Math.round(duration%60)+" sn. MP4 değil, WebM çıktısıdır.");
   } catch(error) {
-    console.error(error);setStatus("Video oluşturulamadı: "+(error.message||error),true);
+    console.error(error);if(progressText)progressText.textContent="İşlem tamamlanamadı. Ayrıntı için hata mesajını kontrol edin.";setStatus("Video oluşturulamadı: "+(error.message||error),true);
   } finally {
     stopRecorderSafely(recorder);
     stream?.getTracks().forEach(track=>track.stop());
