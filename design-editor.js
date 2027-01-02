@@ -12,25 +12,27 @@ if (canvas) {
     ctx.fillStyle = state.background;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     for (const item of state.elements) {
+      ctx.save();
+      ctx.translate(item.x + item.width / 2, item.y + item.height / 2);
+      ctx.rotate((Number(item.rotation) || 0) * Math.PI / 180);
+      ctx.translate(-item.width / 2, -item.height / 2);
       if (item.type === "rect" || item.type === "circle") {
         ctx.fillStyle = item.color;
         if (item.type === "circle") {
-          ctx.beginPath();
-          ctx.ellipse(item.x + item.width / 2, item.y + item.height / 2, item.width / 2, item.height / 2, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else ctx.fillRect(item.x, item.y, item.width, item.height);
-      } else if (item.type === "image" && item.image) {
-        ctx.drawImage(item.image, item.x, item.y, item.width, item.height);
-      } else if (item.type === "text") {
-        ctx.fillStyle = item.color;
-        ctx.font = "700 " + item.fontSize + "px system-ui, sans-serif";
-        ctx.textBaseline = "top";
-        String(item.text || "").split("\n").forEach((line, index) => ctx.fillText(line, item.x, item.y + index * item.fontSize * 1.2, item.width));
+          ctx.beginPath(); ctx.ellipse(item.width / 2, item.height / 2, item.width / 2, item.height / 2, 0, 0, Math.PI * 2); ctx.fill();
+        } else ctx.fillRect(0, 0, item.width, item.height);
+      } else if (item.type === "image" && item.image) ctx.drawImage(item.image, 0, 0, item.width, item.height);
+      else if (item.type === "text") {
+        ctx.fillStyle = item.color; ctx.font = "700 " + item.fontSize + "px system-ui, sans-serif"; ctx.textBaseline = "top";
+        String(item.text || "").split("\n").forEach((line, index) => ctx.fillText(line, 0, index * item.fontSize * 1.2, item.width));
       }
       if (item.id === state.selectedId) {
-        ctx.save(); ctx.strokeStyle = "#e87524"; ctx.lineWidth = Math.max(3, canvas.width / 300);
-        ctx.setLineDash([12, 8]); ctx.strokeRect(item.x, item.y, item.width, item.height); ctx.restore();
+        ctx.strokeStyle = "#e87524"; ctx.lineWidth = Math.max(3, canvas.width / 300);
+        ctx.setLineDash([12, 8]); ctx.strokeRect(0, 0, item.width, item.height);
+        ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.fillRect(item.width - 10, item.height - 10, 20, 20);
+        ctx.strokeRect(item.width - 10, item.height - 10, 20, 20);
       }
+      ctx.restore();
     }
     renderLayers(); syncProperties();
   }
