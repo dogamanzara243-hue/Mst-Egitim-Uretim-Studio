@@ -54,6 +54,7 @@
   <h1>MST Eğitim Üretim Stüdyosu</h1>
   <p>Bir ders fikrinden seslendirilmiş, görselli ve altyazılı eğitim videosuna adım adım ilerleyin.</p>
 </div></header>
+<div class="page-ad-slot" data-ad-page="home"></div>
 <section class="welcome-section wrap" aria-labelledby="welcomeTitle">
   <div class="welcome-copy"><span class="welcome-kicker">FİKRİ EĞİTİME DÖNÜŞTÜR</span><h2 id="welcomeTitle">Eğitim içeriklerinizi<br><em>tek merkezden üretin.</em></h2><p>Metninizi hazırlayın, yapay zekâ ile seslendirin, görsellerinizi ekleyin ve eğitim videonuzu oluşturun.</p><div class="welcome-actions"><a class="welcome-primary" href="#studio">Stüdyoyu keşfet <span>→</span></a><a class="welcome-secondary" href="#presentation">Sunumdan video</a></div><div class="welcome-points"><span>✓ Mobil uyumlu</span><span>✓ Adım adım üretim</span><span>✓ Cihazınızda işleme</span></div></div>
   <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-card art-card-back">✦ <small>GÖRSEL</small></div><div class="art-card art-card-front"><span class="art-play">▶</span><b>Eğitim videosu</b><small>SES · GÖRSEL · ALTYAZI</small><div class="art-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="art-chip">AI destekli üretim</span></div>
@@ -136,9 +137,37 @@
     <div id="adminAnnouncementsList" class="admin-announcements-list"><p class="muted">Duyurular yüklenmedi.</p></div>
     <p class="tiny muted">Duyuru yönetimi için Supabase migration dosyasının SQL Editor üzerinden uygulanması gerekir. Yalnızca yönetici rolü kayıt ekleyebilir, düzenleyebilir veya silebilir.</p>
   </section>
+  <section class="admin-panel admin-ads-panel" aria-labelledby="adminAdsTitle">
+    <div class="admin-panel-head"><div><span class="section-kicker">TANITIM YÖNETİMİ</span><h2 id="adminAdsTitle">Reklam Yönetimi</h2></div><button id="refreshAdminAds" class="secondary" type="button">Reklamları yenile</button></div>
+    <form id="adminAdForm" class="admin-ad-form">
+      <input id="adminAdId" type="hidden">
+      <label for="adminAdTitle">Reklam başlığı</label><input id="adminAdTitle" maxlength="120" required placeholder="Reklam başlığı">
+      <label for="adminAdDescription">Açıklama</label><textarea id="adminAdDescription" rows="3" maxlength="500" placeholder="Kısa açıklama (isteğe bağlı)"></textarea>
+      <label for="adminAdImageUrl">Görsel bağlantısı (HTTP/HTTPS)</label><input id="adminAdImageUrl" type="url" required placeholder="https://.../banner.jpg">
+      <label for="adminAdTargetUrl">Yönlendirme bağlantısı (HTTP/HTTPS)</label><input id="adminAdTargetUrl" type="url" required placeholder="https://...">
+      <fieldset class="admin-ad-placement-group"><legend>Reklamın gösterileceği sayfalar</legend><p class="tiny muted">Bir veya birden fazla sayfa seçebilirsiniz.</p>
+        <div class="admin-ad-placement-options">
+          <label><input type="checkbox" name="adminAdPlacement" value="home"> Ana sayfa</label>
+          <label><input type="checkbox" name="adminAdPlacement" value="studio"> Eğitim üretim stüdyosu</label>
+          <label><input type="checkbox" name="adminAdPlacement" value="presentation"> Sunumdan video</label>
+          <label><input type="checkbox" name="adminAdPlacement" value="designStudio"> Eğitim Tasarım Stüdyosu</label>
+          <label><input type="checkbox" name="adminAdPlacement" value="designWorkshop"> Profesyonel Tasarım Atölyesi</label>
+          <label><input type="checkbox" name="adminAdPlacement" value="announcements"> Duyurular</label>
+          <label><input type="checkbox" name="adminAdPlacement" value="about"> Hakkımızda</label>
+          <label><input type="checkbox" name="adminAdPlacement" value="contact"> İletişim</label>
+        </div>
+      </fieldset>
+      <label for="adminAdStatus">Durum<select id="adminAdStatus"><option value="draft">Taslak</option><option value="published">Yayında</option></select></label>
+      <div class="admin-user-actions"><button id="saveAdminAd" class="primary" type="submit">Reklamı kaydet</button><button id="cancelAdminAdEdit" class="secondary" type="button">Formu temizle</button></div>
+    </form>
+    <p id="adminAdsStatus" class="muted" role="status" aria-live="polite">Reklam kayıtları yüklenmeye hazır.</p>
+    <div id="adminAdsList" class="admin-ads-list"><p class="muted">Reklamlar yüklenmedi.</p></div>
+    <p class="tiny muted">Reklamlar yalnızca yönetici tarafından yönetilir. Yayındaki reklamlar seçtiğiniz sol menü sayfalarında gösterilir.</p>
+  </section>
 </section>
 <main id="mainContent" class="wrap wizard-wrap">
   <section id="studio" class="studio-intro"><div><span class="section-kicker">ANA ÜRETİM ALANI</span><h2>Video üretim stüdyosu</h2><p>Ders fikrinden tamamlanmış eğitim videosuna beş adımda ilerleyin.</p></div><span class="studio-pill">5 adımlı üretim</span></section>
+  <div class="page-ad-slot" data-ad-page="studio"></div>
   <div class="notice"><strong>Üretim akışı:</strong> Her aşamayı ayrı ekranda tamamlayın. İstediğiniz zaman önceki aşamaya dönerek düzenleme yapabilirsiniz.</div>
   <nav class="wizard-nav" aria-label="Video üretim adımları">
     <button class="wizard-nav-item active" type="button" data-go-step="1"><span>01</span><b>Ders</b><small>Bilgiler ve metin</small></button>
@@ -278,6 +307,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
     </aside>
   </div>
   
+<div class="page-ad-slot" data-ad-page="presentation"></div>
 <section id="presentation" class="presentation-studio panel" aria-labelledby="presentationTitle">
   <div class="wizard-heading">
     <span>EK MODÜL · SUNUMDAN VİDEO</span>
@@ -313,11 +343,15 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
   </div>
 </section>
 
-  <section id="announcements" class="info-section panel"><span class="section-kicker">BİLGİLENDİRME</span><h2>Duyurular</h2><div id="publicAnnouncementsList"><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Stüdyo özellikleri</b><p>Seslendirme, sahne görselleri, altyazı ve sunumdan video araçları aynı çalışma alanında kullanılabilir. Yeni özellikler mevcut üretim akışını koruyacak şekilde aşamalı olarak eklenir.</p></div><span class="announcement-label">SİSTEM</span></div><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Çalışma ve dosya güvenliği</b><p>Tarayıcı üzerinde yürütülen işlemlerde dosyalarınız cihazınızda işlenir. Önemli çıktı dosyalarınızı ayrıca indirip saklayın.</p></div><span class="announcement-label">BİLGİ</span></div></div></section>
-  <section id="about" class="info-section about-section panel"><span class="section-kicker">MST EĞİTİM ÜRETİM STÜDYOSU</span><h2>Hakkımızda</h2><p>MST Eğitim Üretim Stüdyosu; eğitim metinlerini, seslendirmeleri, görsel sahneleri, altyazıları ve sunumları tek bir dijital çalışma alanında bir araya getirmek amacıyla geliştirilen bir içerik üretim platformudur.</p><p>Hedefimiz, teknik bilgi gereksinimini azaltan, mobil cihazlarda da kullanılabilen ve eğitim materyali üretimini adım adım kolaylaştıran bir deneyim sunmaktır.</p><div class="about-feature-grid"><div><b>01 · Üretim</b><span>Metin, ses ve video araçları</span></div><div><b>02 · Esneklik</b><span>Slayt ve sahne düzenleme</span></div><div><b>03 · Erişilebilirlik</b><span>Telefon ve tablet uyumlu</span></div></div></section>
-  <section id="contact" class="info-section contact-section panel"><span class="section-kicker">BİZE ULAŞIN</span><h2>İletişim ve geri bildirim</h2><p>Stüdyoda karşılaştığınız sorunları veya geliştirilmesini istediğiniz özellikleri paylaşarak platformun gelişimine katkıda bulunabilirsiniz.</p><div class="contact-note"><span>✉</span><div><b>Geri bildirim</b><small>İletişim kanalı yöneticinin kurumsal iletişim bilgileriyle ayrıca tanımlanabilir. Bu alanda doğrulanmamış bir e-posta adresi yayımlanmamıştır.</small></div></div></section>
+  <div class="page-ad-slot" data-ad-page="announcements"></div>
+<section id="announcements" class="info-section panel"><span class="section-kicker">BİLGİLENDİRME</span><h2>Duyurular</h2><div id="publicAnnouncementsList"><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Stüdyo özellikleri</b><p>Seslendirme, sahne görselleri, altyazı ve sunumdan video araçları aynı çalışma alanında kullanılabilir. Yeni özellikler mevcut üretim akışını koruyacak şekilde aşamalı olarak eklenir.</p></div><span class="announcement-label">SİSTEM</span></div><div class="announcement-item"><span class="announcement-bullet">●</span><div><b>Çalışma ve dosya güvenliği</b><p>Tarayıcı üzerinde yürütülen işlemlerde dosyalarınız cihazınızda işlenir. Önemli çıktı dosyalarınızı ayrıca indirip saklayın.</p></div><span class="announcement-label">BİLGİ</span></div></div></section>
+  <div class="page-ad-slot" data-ad-page="about"></div>
+<section id="about" class="info-section about-section panel"><span class="section-kicker">MST EĞİTİM ÜRETİM STÜDYOSU</span><h2>Hakkımızda</h2><p>MST Eğitim Üretim Stüdyosu; eğitim metinlerini, seslendirmeleri, görsel sahneleri, altyazıları ve sunumları tek bir dijital çalışma alanında bir araya getirmek amacıyla geliştirilen bir içerik üretim platformudur.</p><p>Hedefimiz, teknik bilgi gereksinimini azaltan, mobil cihazlarda da kullanılabilen ve eğitim materyali üretimini adım adım kolaylaştıran bir deneyim sunmaktır.</p><div class="about-feature-grid"><div><b>01 · Üretim</b><span>Metin, ses ve video araçları</span></div><div><b>02 · Esneklik</b><span>Slayt ve sahne düzenleme</span></div><div><b>03 · Erişilebilirlik</b><span>Telefon ve tablet uyumlu</span></div></div></section>
+  <div class="page-ad-slot" data-ad-page="contact"></div>
+<section id="contact" class="info-section contact-section panel"><span class="section-kicker">BİZE ULAŞIN</span><h2>İletişim ve geri bildirim</h2><p>Stüdyoda karşılaştığınız sorunları veya geliştirilmesini istediğiniz özellikleri paylaşarak platformun gelişimine katkıda bulunabilirsiniz.</p><div class="contact-note"><span>✉</span><div><b>Geri bildirim</b><small>İletişim kanalı yöneticinin kurumsal iletişim bilgileriyle ayrıca tanımlanabilir. Bu alanda doğrulanmamış bir e-posta adresi yayımlanmamıştır.</small></div></div></section>
   <footer>Giriş sistemi ve Supabase bağlantısı korunur. Sahne görselleri bu cihazın tarayıcı arşivinde saklanır; başka cihazlara otomatik aktarılmaz. Tarayıcı verilerini temizlerseniz kayıtlar silinebilir.</footer>
 </main>
+<div class="page-ad-slot" data-ad-page="designStudio"></div>
 <section id="designStudio" class="design-studio design-studio-page wrap" aria-labelledby="designStudioTitle">
   <div class="design-page-header">
     <span class="section-kicker">BAĞIMSIZ TASARIM MODÜLÜ</span>
@@ -377,6 +411,7 @@ Bir yapısal unsurun sağlam görünmesi, onun otomatik olarak güvenilir bir an
     </div>
   </div>
 </section>
+<div class="page-ad-slot" data-ad-page="designWorkshop"></div>
 <section id="designWorkshop" class="design-workshop-page wrap" aria-labelledby="designWorkshopTitle">
   <header class="design-page-header"><span class="section-kicker">BAĞIMSIZ TASARIM MODÜLÜ</span><h1 id="designWorkshopTitle">Profesyonel Tasarım Atölyesi</h1><p>Sıfırdan eğitim afişleri, posterler ve infografikler oluşturun. Metinleri ve şekilleri tuval üzerinde taşıyarak kendi tasarımınızı hazırlayın.</p></header>
   <div class="panel workshop-panel">
