@@ -18,6 +18,12 @@ function showMessage(text, isError = false) {
   message.dataset.state = isError ? "error" : "success";
 }
 
+function setAdPlacement(placement) {
+  document.querySelectorAll(".page-ad-slot[data-ad-page]").forEach(slot => {
+    slot.hidden = !placement || slot.dataset.adPage !== placement;
+  });
+}
+
 function normalizeRole(role) {
   return typeof role === "string" ? role.trim().toLowerCase() : "";
 }
@@ -33,6 +39,7 @@ function showLogin(text = "Oturum açmanız gerekiyor.", isError = false) {
 }
 
 function showProfilePage(session, profile) {
+  setAdPlacement(null);
   window.dispatchEvent(new CustomEvent("mst:profile-opened"));
   const page = document.getElementById("profilePage");
   const menu = document.getElementById("accountMenu");
@@ -59,6 +66,7 @@ function showProfilePage(session, profile) {
 }
 
 function hideProfilePage() {
+  setAdPlacement("home");
   const page = document.getElementById("profilePage");
   if (!page) return;
   page.hidden = true;
@@ -94,6 +102,7 @@ function showApp(session, profile) {
   if (adminNav) adminNav.hidden = !canAccessAdminCenter(profile.role);
   const adminPage = document.getElementById("adminPage");
   const openAdmin = () => {
+    setAdPlacement(null);
     if (!canAccessAdminCenter(profile.role) || !adminPage) return;
     document.getElementById("profilePage").hidden = true;
     document.getElementById("home").hidden = true;
@@ -570,6 +579,7 @@ function showApp(session, profile) {
   adminUserRoleFilter?.addEventListener("change", renderAdminUsers);
   adminNav?.addEventListener("click", event => { event.preventDefault(); openAdmin(); loadAdminUsers(); loadAdminAnnouncements(); loadAdminAds(); });
   document.getElementById("adminBack")?.addEventListener("click", () => {
+    setAdPlacement("home");
     if (!adminPage) return;
     adminPage.hidden = true;
     document.getElementById("home").hidden = false;
