@@ -10,6 +10,7 @@ const pageElements = {
   welcome: [],
   mainContent: [document.getElementById("mainContent")],
   designStudio: [document.getElementById("designStudio")],
+  designWorkshop: [document.getElementById("designWorkshop")],
   studio: [document.getElementById("studio")],
   notice: [document.querySelector(".notice")],
   wizardNav: [document.querySelector(".wizard-nav")],
@@ -20,7 +21,7 @@ const pageElements = {
   contact: [document.getElementById("contact")],
   footer: [document.querySelector("#mainContent footer")]
 };
-const pageKeys = ["home", "studio", "presentation", "design", "announcements", "about", "contact"];
+const pageKeys = ["home", "studio", "presentation", "design", "workshop", "announcements", "about", "contact"];
 
 function setMenu(open) {
   document.body.classList.toggle("menu-open", open);
