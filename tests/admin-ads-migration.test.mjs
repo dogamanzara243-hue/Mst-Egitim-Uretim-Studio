@@ -17,3 +17,11 @@ test("advertisement URLs are constrained to HTTP or HTTPS", async () => {
   assert.match(sql, /image_url\s+text[^,]*https\?/i);
   assert.match(sql, /target_url\s+text[^,]*https\?/i);
 });
+
+test("advertisements can target multiple sidebar pages", async () => {
+  const sql = await readFile(new URL("../supabase/migrations/20270103100000_admin_ads.sql", import.meta.url), "utf8");
+  assert.match(sql, /placements\s+text\[\]/i);
+  assert.match(sql, /designStudio/);
+  assert.match(sql, /designWorkshop/);
+  assert.match(sql, /using gin \(placements\)/i);
+});
