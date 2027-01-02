@@ -90,26 +90,30 @@ if (canvas) {
     }
     if (isPoster) {
       const items = normalizeDesignContent(byId("designCoverContent").value);
-      const itemSize = Math.max(22, Math.min(38, w * 0.026));
-      const itemLineHeight = itemSize * 1.35;
-      const itemGap = itemSize * 0.7;
       const contentTop = Math.max(subtitleY + (subtitle ? 64 : 20), h * 0.45);
       const contentBottom = h * 0.81;
-      const availableHeight = Math.max(itemLineHeight, contentBottom - contentTop);
-      const lineCapacity = Math.max(1, Math.floor(availableHeight / (itemLineHeight + itemGap)));
-      const allLines = items.map(item => wrapDesignText(item, Math.max(12, Math.floor((maxWidth - 54) / (itemSize * 0.55)))));
-      const totalLines = allLines.reduce((sum, lines) => sum + lines.length, 0);
-      const scale = totalLines > lineCapacity ? Math.max(0.68, Math.sqrt(lineCapacity / totalLines)) : 1;
-      const fontSize = Math.max(18, Math.floor(itemSize * scale));
+      const availableHeight = Math.max(1, contentBottom - contentTop);
+      let fontSize = Math.max(16, Math.min(38, w * 0.026));
+      let layout = [];
+      let totalHeight = Infinity;
+      while (fontSize >= 16) {
+        const lineHeight = fontSize * 1.35;
+        const gap = fontSize * 0.7;
+        const maxChars = Math.max(12, Math.floor((maxWidth - 54) / (fontSize * 0.55)));
+        layout = items.map(item => wrapDesignText(item, maxChars));
+        totalHeight = layout.reduce((sum, lines) => sum + lines.length * lineHeight, 0)
+          + Math.max(0, layout.length - 1) * gap;
+        if (totalHeight <= availableHeight) break;
+        fontSize -= 1;
+      }
       const lineHeight = fontSize * 1.35;
       const gap = fontSize * 0.7;
       ctx.font = "600 " + fontSize + "px system-ui, sans-serif";
-      let y = contentTop + fontSize * 0.35;
-      items.forEach((item, index) => {
-        const lines = wrapDesignText(item, Math.max(12, Math.floor((maxWidth - 54) / (fontSize * 0.55))));
-        if (y + lines.length * lineHeight > contentBottom) return;
+      ctx.textBaseline = "middle";
+      let y = contentTop + fontSize * 0.5;
+      layout.forEach(lines => {
         ctx.fillStyle = accent;
-        ctx.beginPath(); ctx.arc(left + 8, y, Math.max(5, fontSize * 0.12), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(left + 8, y, Math.max(4, fontSize * 0.12), 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = textColor;
         lines.forEach((part, lineIndex) => ctx.fillText(part, left + 30, y + lineIndex * lineHeight, maxWidth - 30));
         y += lines.length * lineHeight + gap;
