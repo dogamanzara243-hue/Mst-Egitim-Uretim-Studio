@@ -31,3 +31,9 @@ test("profile and admin views hide page-specific advertisements and return to ho
   assert.match(source, /setAdPlacement\(null\)/);
   assert.match(source, /setAdPlacement\(["']home["']\)/);
 });
+
+test("resetting an announcement form does not alter advertisement placement selections", async () => {
+  const source = await readFile(new URL("../auth.js", import.meta.url), "utf8");
+  const resetBlock = source.match(/const resetAnnouncementForm = \(\) => \{([\s\S]*?)\n  \};/)?.[1] || "";
+  assert.doesNotMatch(resetBlock, /adminAdPlacement/);
+});
