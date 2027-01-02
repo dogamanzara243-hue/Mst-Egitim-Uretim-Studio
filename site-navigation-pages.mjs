@@ -1,10 +1,11 @@
 export const PAGE_SECTIONS = {
-  home: ["home", "welcome"],
-  studio: ["studio", "notice", "wizardNav", "wizardLayout", "footer"],
-  presentation: ["presentation", "footer"],
-  announcements: ["announcements", "footer"],
-  about: ["about", "footer"],
-  contact: ["contact", "footer"]
+  home: ["mainContent", "home", "welcome"],
+  studio: ["mainContent", "studio", "notice", "wizardNav", "wizardLayout", "footer"],
+  presentation: ["mainContent", "presentation", "footer"],
+  design: ["designStudio"],
+  announcements: ["mainContent", "announcements", "footer"],
+  about: ["mainContent", "about", "footer"],
+  contact: ["mainContent", "contact", "footer"]
 };
 
 export function getVisibleSections(page) {
