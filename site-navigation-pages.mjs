@@ -3,6 +3,7 @@ export const PAGE_SECTIONS = {
   studio: ["mainContent", "studio", "notice", "wizardNav", "wizardLayout", "footer"],
   presentation: ["mainContent", "presentation", "footer"],
   design: ["designStudio"],
+  workshop: ["designWorkshop"],
   announcements: ["mainContent", "announcements", "footer"],
   about: ["mainContent", "about", "footer"],
   contact: ["mainContent", "contact", "footer"]
