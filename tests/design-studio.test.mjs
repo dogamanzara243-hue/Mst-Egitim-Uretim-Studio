@@ -40,7 +40,7 @@ test("cover palette uses template colors unless valid overrides are supplied", a
 test("design output presets define cover, poster and infographic dimensions", async () => {
   const { getDesignOutput } = await import("../design-studio.mjs");
   assert.deepEqual(getDesignOutput("cover"), { id: "cover", label: "Eğitim kapağı", width: 1280, height: 720 });
-  assert.deepEqual(getDesignOutput("poster"), { id: "poster", label: "Eğitim posteri", width: 2480, height: 3508 });
+  assert.deepEqual(getDesignOutput("poster"), { id: "poster", label: "Eğitim posteri", width: 1240, height: 1754 });
   assert.deepEqual(getDesignOutput("infographic"), { id: "infographic", label: "Dikey infografik", width: 1080, height: 1920 });
   assert.equal(getDesignOutput("unknown").id, "cover");
 });
