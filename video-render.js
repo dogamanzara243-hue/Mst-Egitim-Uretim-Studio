@@ -25,6 +25,9 @@ function wrapText(ctx,text,maxWidth) {
 }
 async function decodeSceneImage(file) {
   if (!file) return null;
+  // A rendered preview is already a decoded image; use it directly if mobile
+  // browsers cannot turn its blob URL back into a File/Blob.
+  if (file.tagName === "IMG" && file.naturalWidth && file.naturalHeight) return file;
   let bitmapError = null;
   if (typeof createImageBitmap === "function") {
     try {
@@ -95,7 +98,12 @@ async function getSceneImageFile(card, sceneNumber, files) {
       const extension = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
       return new File([blob], "sahne-" + sceneNumber + "-preview." + extension, { type });
     } catch (error) {
-      console.warn("Sahne " + sceneNumber + " önizlemesinden dosya alınamadı.", error);
+      console.warn("Sahne " + sceneNumber + " önizlemesinden dosya alınamadı; yüklü önizleme doğrudan kullanılacak.", error);
+      // Keep the visible image as a last-resort source. drawImage accepts an
+      // HTMLImageElement, so rebuilding a File is not required for rendering.
+      if (previewImage.complete && previewImage.naturalWidth && previewImage.naturalHeight) {
+        return previewImage;
+      }
     }
   }
   return null;
