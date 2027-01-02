@@ -7,3 +7,7 @@ export function getActiveSubtitle(cues, elapsed, sceneIndex) {
   );
   return cue ? String(cue.text || "").replace(/\\s+/g, " ").trim() : "";
 }
+
+export function isSubtitleEnabled(value) {
+  return value !== "off";
+}
