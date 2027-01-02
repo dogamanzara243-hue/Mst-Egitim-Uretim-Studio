@@ -23,3 +23,10 @@ test("returns no subtitle in pauses and outside cue intervals", () => {
 test("does not show a cue belonging to another scene", () => {
   assert.equal(getActiveSubtitle(cues, 5, 0), "");
 });
+
+test("subtitle rendering is enabled by default and can be disabled explicitly", async () => {
+  const { isSubtitleEnabled } = await import("../video-subtitles.mjs");
+  assert.equal(isSubtitleEnabled(undefined), true);
+  assert.equal(isSubtitleEnabled("on"), true);
+  assert.equal(isSubtitleEnabled("off"), false);
+});
