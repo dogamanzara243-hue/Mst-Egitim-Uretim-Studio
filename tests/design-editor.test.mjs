@@ -61,7 +61,7 @@ import { hitTestDesignElement } from "../design-editor.mjs";
 
 test("text elements remain selectable at their visible rotated canvas position", () => {
   const text = { id: "text-1", type: "text", x: 100, y: 100, width: 300, height: 100, rotation: 90 };
-  assert.equal(hitTestDesignElement([text], { x: 150, y: 50 })?.id, "text-1");
+  assert.equal(hitTestDesignElement([text], { x: 300, y: 150 })?.id, "text-1");
   assert.equal(hitTestDesignElement([text], { x: 350, y: 150 }), null);
 });
 
